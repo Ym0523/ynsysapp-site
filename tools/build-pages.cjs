@@ -55,7 +55,7 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
@@ -103,7 +103,7 @@ pages.push(page({
       { '@type': 'Offer', name: 'ホームページ保守', price: '3000', priceCurrency: 'JPY', description: '月額。' } ] })],
   body: `<section>
   <div class="wrap">
-    <div class="eyebrow reveal">For you</div>
+    <div class="eyebrow reveal">こんな方に</div>
     <h2 class="reveal">こんな方からご相談をいただいています</h2>
     <ul class="checks reveal">
       <li>はじめてホームページを作りたい</li>
@@ -118,7 +118,7 @@ pages.push(page({
 
 <section style="background:var(--bg-soft)">
   <div class="wrap">
-    <div class="eyebrow reveal">Price</div>
+    <div class="eyebrow reveal">料金</div>
     <h2 class="reveal">料金の目安</h2>
     <table class="price-table reveal">
       <tr><th>ホームページ作成</th><td><b>50,000円〜</b><br>1ページ構成（お店の紹介・メニューや料金・アクセス・お問い合わせ）の目安です。ページ数や内容に合わせてお見積りします。</td></tr>
@@ -131,7 +131,7 @@ pages.push(page({
 
 <section>
   <div class="wrap">
-    <div class="eyebrow reveal">Included</div>
+    <div class="eyebrow reveal">含まれるもの</div>
     <h2 class="reveal">標準でおこなうこと</h2>
     <div class="feature-grid">
       <div class="feature reveal"><h3>スマホ・パソコン両対応</h3><p>お客様の多くはスマホで見ています。小さな画面でも読みやすく、電話やLINEにすぐつながる作りにします。</p></div>
@@ -146,7 +146,7 @@ pages.push(page({
 
 <section style="background:var(--bg-soft)">
   <div class="wrap">
-    <div class="eyebrow reveal">Flow</div>
+    <div class="eyebrow reveal">進め方</div>
     <h2 class="reveal">制作の流れ</h2>
     <ol class="flow">
       <li class="reveal"><h3>お問い合わせ</h3><p>フォームやLINEで、気軽にご連絡ください。</p></li>
@@ -172,7 +172,7 @@ pages.push(page({
     offers: { '@type': 'Offer', name: 'LINE予約システム', price: '3000', priceCurrency: 'JPY', description: '初期0円・月額3,000円〜。内容によりお見積り。' } })],
   body: `<section>
   <div class="wrap">
-    <div class="eyebrow reveal">Features</div>
+    <div class="eyebrow reveal">できること</div>
     <h2 class="reveal">できること</h2>
     <div class="feature-grid">
       <div class="feature reveal"><h3>LINEからそのまま予約</h3><p>お店のLINE公式アカウントから、メニューと空いている日時を選んで予約できます。アプリのインストールや会員登録はいりません。</p></div>
@@ -188,7 +188,7 @@ pages.push(page({
 
 <section style="background:var(--bg-soft)">
   <div class="wrap">
-    <div class="eyebrow reveal">Demo</div>
+    <div class="eyebrow reveal">デモ</div>
     <h2 class="reveal">実際に触って試せます</h2>
     <div class="prose reveal">
       <p>架空のサロン「ひだまり」で、お客様のスマホ画面とお店の管理画面を並べて表示します。左で予約すると、右の予約一覧に届きます。</p>
@@ -199,7 +199,7 @@ pages.push(page({
 
 <section>
   <div class="wrap">
-    <div class="eyebrow reveal">Price</div>
+    <div class="eyebrow reveal">料金</div>
     <h2 class="reveal">料金の目安</h2>
     <table class="price-table reveal">
       <tr><th>初期費用</th><td><b>0円〜</b></td></tr>
@@ -225,7 +225,7 @@ pages.push(page({
     offers: { '@type': 'Offer', name: 'レジ（POS）', price: '100000', priceCurrency: 'JPY', description: '初期10万円〜・月額5,000円〜。内容によりお見積り。' } })],
   body: `<section>
   <div class="wrap">
-    <div class="eyebrow reveal">POS</div>
+    <div class="eyebrow reveal">レジ（POS）</div>
     <h2 class="reveal">時間で料金が決まるお店のレジ</h2>
     <div class="prose reveal"><p>ビリヤード・ダーツなど、遊んだ時間で料金が決まるお店のために作ったタブレットレジです。実際のお店で毎日使われています。</p></div>
     <div class="feature-grid">
@@ -242,7 +242,7 @@ pages.push(page({
 
 <section style="background:var(--bg-soft)">
   <div class="wrap">
-    <div class="eyebrow reveal">QR Order</div>
+    <div class="eyebrow reveal">QRオーダー</div>
     <h2 class="reveal">飲食店のQRオーダー＋ハンディ＋レジ</h2>
     <div class="prose reveal"><p>席のQRコードからお客様のスマホで注文でき、スマホが苦手なお客様にはスタッフがハンディで注文を受けられます。注文は厨房とレジにそのまま届きます。</p></div>
     <div class="feature-grid">
@@ -256,7 +256,7 @@ pages.push(page({
 
 <section>
   <div class="wrap">
-    <div class="eyebrow reveal">Price</div>
+    <div class="eyebrow reveal">料金</div>
     <h2 class="reveal">料金の目安</h2>
     <table class="price-table reveal">
       <tr><th>時間料金のレジ（POS）</th><td><b>初期 10万円〜</b>／月額 5,000円〜</td></tr>
