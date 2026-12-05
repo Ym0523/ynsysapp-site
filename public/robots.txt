@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://yodakiya.com/sitemap.xml
+
+# AI向けのサイト概要
+# https://yodakiya.com/llms.txt
