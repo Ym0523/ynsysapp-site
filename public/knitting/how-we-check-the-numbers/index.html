@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we check the numbers: the formula, a worked example and the test behind every calculator</title>
+<meta name="description" content="For each knitting, crochet, weaving and dyeing calculator on this site: the formula it uses, one example worked by hand, and the automated test that keeps it right.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/how-we-check-the-numbers/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+</header>
+<main>
+<h1>How we check the numbers</h1>
+<p class="lead">For every tool: the formula, one example you can work with a pencil, and the test that guards it.</p>
+
+<h2>How the checking works</h2>
+<p>All the maths on this site lives in one file, <a href="/knitting/calc.js">calc.js</a>, which your browser loads when you open a tool. Before a change is published, a set of automated tests runs against that same file. If one fails, the change does not go out.</p>
+<p>There are two kinds of test.</p>
+<ul>
+<li><strong>Worked examples.</strong> A case small enough to do by hand, with the answer written into the test. Every worked example on this page is one of them: the test named <code class="t">worked examples on the how-we-check page</code> runs each example below and compares the result with the figure printed here.</li>
+<li><strong>Sweeps.</strong> For tools that write a row or a round, one example is not enough. The test tries every combination in a range (for instance, every stitch count from 1 to 200 with every possible target) and checks a rule that must always hold: every stitch is used, the row ends on the target count, the groups differ by no more than one stitch.</li>
+</ul>
+<p>Under each tool below, the name in <code>this style</code> is the name of the test that covers it.</p>
+
+<h2>What the tests do not prove</h2>
+<ul>
+<li><strong>They prove the arithmetic, not the rule of thumb.</strong> A test can confirm that 10% take-up was added correctly. It cannot confirm that 10% is right for your yarn. Loom waste, take-up, sett from wraps, turning chains, depth of shade and mordant percentages are conventions that differ between teachers and suppliers. Checking those against published references is a separate job that is still in progress, as the <a href="/knitting/about/">About page</a> says.</li>
+<li><strong>They cover the formulas, not the wording around them.</strong> The sentence a page builds from a result (rounding for display, "skein" or "skeins") is not tested automatically.</li>
+<li><strong>Unit switches on the dyeing pages are done in the page.</strong> Ounces are turned into grams with 1 oz = 28.3495 g before the formula runs. That constant is standard, but the step itself has no test of its own.</li>
+</ul>
+
+<h2 id="knitting">Knitting</h2>
+
+<h3><a href="/knitting/increase-decrease-evenly/">Increase or decrease evenly</a></h3>
+<p><strong>Formula.</strong> The stitches on the needle are split into as many groups as there are increases (or decreases), with group sizes that differ by at most one and the larger groups spread out. An increase is worked after each group; a decrease uses the last two stitches of each group. For flat knitting, half of the first group moves to the end of the row so no shaping lands on the edge.</p>
+<p><strong>Worked example.</strong> 80 stitches to 88, flat: 8 increases, so 8 groups of 10. Half of the first group goes to the end: K5, M1, (K10, M1) 7 times, K5. Stitches used: 5 + 70 + 5 = 80. Stitches made: 80 + 8 = 88.</p>
+<p><strong>Tests.</strong> <code class="t">increase evenly uses every stitch and lands on the target (round and flat)</code>, <code class="t">decrease evenly uses every stitch and lands on the target (round and flat)</code>, <code class="t">written rows read as expected</code>, <code class="t">uneven rows are folded into readable repeats and still parse back to the same steps</code>. The last one reads each written row back as a knitter would and counts the stitches again.</p>
+
+<h3><a href="/knitting/gauge-converter/">Gauge converter</a></h3>
+<p><strong>Formula.</strong> Your stitches = pattern stitches &times; your gauge &divide; pattern gauge, with both gauges measured over the same distance.</p>
+<p><strong>Worked example.</strong> The pattern says 100 stitches at 20 stitches to 4 in. You get 22 stitches to 4 in. 100 &times; 22 &divide; 20 = 110 stitches. Without the change, the piece would be 20 &divide; 22 = 0.909 of the width, about 9.1% narrower.</p>
+<p><strong>Test.</strong> <code class="t">gauge conversion</code></p>
+
+<h3><a href="/knitting/cast-on-calculator/">Cast on calculator</a></h3>
+<p><strong>Formula.</strong> Exact stitches = width &times; gauge &divide; the distance the gauge was measured over (4 in or 10 cm). If the stitch pattern is a multiple of M plus X, the tool takes the nearest whole number of repeats: stitches = repeats &times; M + X.</p>
+<p><strong>Worked example.</strong> 20 in wide at 22 stitches to 4 in: 20 &times; 22 &divide; 4 = 110. For a multiple of 4 plus 2: (110 &minus; 2) &divide; 4 = 27 repeats, and 27 &times; 4 + 2 = 110 stitches.</p>
+<p><strong>Test.</strong> <code class="t">castOn rounds to the stitch repeat</code></p>
+
+<h3><a href="/knitting/sleeve-shaping/">Shaping rows</a></h3>
+<p><strong>Formula.</strong> The rows are divided by the number of shaping rows. When it does not divide evenly, some intervals are one step longer than the others, and the longer ones are worked first. With "right side only" every interval is an even number of rows.</p>
+<p><strong>Worked example.</strong> 12 increases over 90 rows, right side only: 90 rows are 45 pairs, and 45 &divide; 12 = 3 with 9 left over. So 9 intervals of 4 pairs and 3 intervals of 3 pairs: every 8th row 9 times, then every 6th row 3 times. Check: 8 &times; 9 + 6 &times; 3 = 90 rows.</p>
+<p><strong>Test.</strong> <code class="t">shapeEvery uses the rows it is given and the right number of shaping rows</code></p>
+
+<h3><a href="/knitting/pick-up-stitches/">Pick up stitches</a></h3>
+<p><strong>Formula.</strong> Pick-up rate = stitch gauge &divide; row gauge. The tool then looks for the simplest "pick up P for every Q rows" (Q up to 8) closest to that rate.</p>
+<p><strong>Worked example.</strong> 20 stitches and 28 rows to 4 in: 20 &divide; 28 = 0.714, which is exactly 5 for every 7 rows. Along 100 rows: 100 &times; 0.714 = 71 stitches.</p>
+<p><strong>Test.</strong> <code class="t">pickUp finds the usual ratios</code></p>
+
+<h3><a href="/knitting/buttonhole-spacing/">Buttonhole spacing</a></h3>
+<p><strong>Formula.</strong> Stitches between buttonholes = band stitches &minus; 2 &times; edge &minus; buttonholes &times; buttonhole width, shared as evenly as possible over the gaps (one fewer than the number of buttonholes).</p>
+<p><strong>Worked example.</strong> 80 stitches, 5 buttonholes of 2 stitches, 3 stitches at each edge: 80 &minus; 6 &minus; 10 = 64, over 4 gaps = 16 each. K3, buttonhole over 2 sts, (K16, buttonhole over 2 sts) 4 times, K3. Check: 3 + 2 + 4 &times; 18 + 3 = 80.</p>
+<p><strong>Test.</strong> <code class="t">buttonholes fill the band exactly</code></p>
+
+<h3><a href="/knitting/yarn-yardage/">Yarn yardage and skeins</a></h3>
+<p><strong>Formula.</strong> Length needed = pattern length &times; (1 + margin). Skeins = length needed &divide; length of one skein, rounded up. Meters are converted with 1 m = 1.0936 yd.</p>
+<p><strong>Worked example.</strong> 1,000 yd with a 10% margin is 1,100 yd. With 220 yd skeins: 1,100 &divide; 220 = 5 skeins exactly, with nothing spare. One yard more would need a sixth skein.</p>
+<p><strong>Test.</strong> <code class="t">skeins</code></p>
+
+<h3><a href="/knitting/needle-size-chart/">Needle size chart</a></h3>
+<p><strong>Formula.</strong> None. This page is a lookup table, so there is nothing to calculate.</p>
+<p><strong>What is checked.</strong> A test reads the table from the page and confirms it is in order: millimeters and US sizes rise together, and old UK sizes fall as the needle gets thicker. That catches a mistyped row. It does not prove each pairing is the one printed on your needles; makers differ on a few sizes, as the chart page explains.</p>
+<p><strong>Test.</strong> <code class="t">needle size chart is in order in all three systems</code></p>
+
+<h2 id="crochet">Crochet</h2>
+
+<h3><a href="/knitting/crochet-increase-decrease-evenly/">Increase or decrease evenly</a></h3>
+<p><strong>Formula.</strong> The same even split as the knitting tool. An increase is two stitches in the last stitch of a group; a decrease joins the last two stitches of a group.</p>
+<p><strong>Worked example.</strong> 30 stitches to 36: 6 increases, 6 groups of 5. Each group is 4 single crochet and an increase: (sc 4, inc) 6 times. Check: 6 &times; 5 = 30 stitches used, 6 &times; 6 = 36 made.</p>
+<p><strong>Test.</strong> <code class="t">crochet increases and decreases use every stitch and land on the target</code></p>
+
+<h3><a href="/knitting/crochet-circle-calculator/">Flat circle</a></h3>
+<p><strong>Formula.</strong> Each round adds the starting count: stitches in round N = start &times; N. On even rounds the first increase is moved half a group along, so the increases do not stack into corners.</p>
+<p><strong>Worked example.</strong> Start with 6. Round 4 has 6 &times; 4 = 24 stitches and reads: 1 st, inc, (2 st, inc) 5 times, 1 st. Check against round 3 (18 stitches): 2 + 15 + 1 = 18 used, 3 + 20 + 1 = 24 made.</p>
+<p><strong>Test.</strong> <code class="t">circle rounds add the starting count every round and each round uses the previous one</code></p>
+
+<h3><a href="/knitting/crochet-foundation-chain-calculator/">Foundation chain</a></h3>
+<p><strong>Formula.</strong> Stitches = width &times; gauge &divide; the distance the gauge was measured over, rounded to the stitch repeat. Chain = stitches + extra chains for the first row: 1 for single and half double crochet, 2 for double, 3 for treble (US terms). Patterns differ on these extras; the tool page says which convention it follows.</p>
+<p><strong>Worked example.</strong> 40 in wide at 14 double crochet to 4 in: 40 &times; 14 &divide; 4 = 140 stitches, plus 2 = chain 142.</p>
+<p><strong>Test.</strong> <code class="t">foundation chain, swatch yarn and motif count</code></p>
+
+<h3><a href="/knitting/crochet-blanket-yarn-calculator/">Blanket yarn</a></h3>
+<p><strong>Formula.</strong> Yarn weight = blanket area &divide; swatch area &times; swatch weight &times; (1 + extra). Skeins = weight &divide; skein weight, rounded up.</p>
+<p><strong>Worked example.</strong> A 6 &times; 6 in swatch weighs 20 g. The blanket is 40 &times; 60 in: 2,400 &divide; 36 = 66.7 swatches, &times; 20 g = 1,333 g, plus 10% = 1,467 g. In 100 g skeins that is 15.</p>
+<p><strong>Test.</strong> <code class="t">foundation chain, swatch yarn and motif count</code></p>
+
+<h3><a href="/knitting/crochet-granny-square-calculator/">Granny square blanket</a></h3>
+<p><strong>Formula.</strong> Squares across = width &divide; square size, rounded to the nearest whole square; the same down. Total = across &times; down. Yarn = total &times; yarn for one square.</p>
+<p><strong>Worked example.</strong> About 50 &times; 60 in from 6 in squares: 50 &divide; 6 = 8.3, so 8 across; 60 &divide; 6 = 10 down. 80 squares, finished 48 &times; 60 in. At 25 yd a square: 2,000 yd before joining.</p>
+<p><strong>Test.</strong> <code class="t">foundation chain, swatch yarn and motif count</code></p>
+
+<h2 id="weaving">Weaving</h2>
+
+<h3><a href="/knitting/weaving-warp-calculator/">Warp calculator</a></h3>
+<p><strong>Formula.</strong> Length per item = woven length &times; (1 + take-up and shrinkage) + fringe. Warp length = length per item &times; items + loom waste. Width in the reed = finished width &times; (1 + draw-in and shrinkage). Ends = width in the reed &times; sett. Yarn = ends &times; warp length.</p>
+<p><strong>Worked example.</strong> Two 60 in scarves, 10% take-up, 6 in of fringe each, 18 in loom waste; 8 in wide, 10% draw-in, 10 ends per inch. Per scarf: 60 &times; 1.1 + 6 = 72 in. Warp: 72 &times; 2 + 18 = 162 in. In the reed: 8 &times; 1.1 = 8.8 in, so 88 ends. Yarn: 88 &times; 162 = 14,256 in = 396 yd.</p>
+<p><strong>Test.</strong> <code class="t">warp plan matches a hand calculation</code></p>
+
+<h3><a href="/knitting/weaving-weft-calculator/">Weft calculator</a></h3>
+<p><strong>Formula.</strong> One pick = width in the reed &times; (1 + take-up). Picks = picks per inch &times; woven length. Yarn = one pick &times; picks.</p>
+<p><strong>Worked example.</strong> 8.8 in in the reed with 10% take-up: 9.68 in a pick. 10 picks per inch over 144 in: 1,440 picks. 9.68 &times; 1,440 = 13,939 in = 387.2 yd.</p>
+<p><strong>Test.</strong> <code class="t">weft, sett and stripes</code></p>
+
+<h3><a href="/knitting/weaving-sett-calculator/">Sett calculator</a></h3>
+<p><strong>Formula.</strong> Plain weave starts at half the wraps per inch, twill at two thirds. The range shown is 10% either side. This is a rule of thumb for a first sample, not a measurement.</p>
+<p><strong>Worked example.</strong> 24 wraps per inch: plain weave 24 &divide; 2 = 12 (range 11 to 13); twill 24 &times; 2 &divide; 3 = 16 (range 14 to 18).</p>
+<p><strong>Test.</strong> <code class="t">weft, sett and stripes</code></p>
+
+<h3><a href="/knitting/weaving-reed-substitution/">Reed substitution</a></h3>
+<p><strong>Formula.</strong> Sett &divide; dents per inch, reduced to the smallest whole numbers, gives ends per repeat and dents per repeat. The ends are then shared over the dents as evenly as possible.</p>
+<p><strong>Worked example.</strong> 20 ends per inch in a 12-dent reed: 20 &divide; 12 = 5 &divide; 3, so 5 ends in every 3 dents, sleyed 1-2-2. Check: four repeats fill 12 dents with 20 ends.</p>
+<p><strong>Test.</strong> <code class="t">sley pattern gives the sett over one repeat</code></p>
+
+<h3><a href="/knitting/weaving-stripe-calculator/">Warp stripes</a></h3>
+<p><strong>Formula.</strong> Ends in a stripe = stripe width &times; sett. The total is fixed first (total width &times; sett, rounded); then each stripe is rounded down and the ends left over go to the stripes that lost the largest fraction. That way the stripes always add up to the total.</p>
+<p><strong>Worked example.</strong> Stripes of 1.5, 0.75 and 1.5 in at 10 ends per inch: 15, 7.5 and 15. The total is 3.75 &times; 10 = 37.5, rounded to 38. Rounded down the stripes give 15 + 7 + 15 = 37, so the one spare end goes to the middle stripe: 15, 8, 15.</p>
+<p><strong>Test.</strong> <code class="t">weft, sett and stripes</code></p>
+
+<h2 id="dyeing">Dyeing</h2>
+
+<h3><a href="/knitting/dye-calculator/">Dye calculator</a></h3>
+<p><strong>Formula.</strong> Dye powder = dry fiber weight &times; depth of shade (a percentage of the weight of fiber). With a stock solution: milliliters = powder &divide; stock strength, where a 1% stock holds 1 g in 100 ml.</p>
+<p><strong>Worked example.</strong> 100 g of yarn at 2% depth of shade: 100 &times; 0.02 = 2 g of powder. From a 1% stock: 2 &divide; 0.01 = 200 ml.</p>
+<p><strong>Test.</strong> <code class="t">dye amounts</code></p>
+
+<h3><a href="/knitting/dye-stock-solution-calculator/">Stock solution</a></h3>
+<p><strong>Formula.</strong> Powder = final volume in ml &times; strength &divide; 100. The stock dyes powder &times; 100 grams of fiber at 1% depth of shade.</p>
+<p><strong>Worked example.</strong> 500 ml of 1% stock: 500 &times; 1 &divide; 100 = 5 g of powder, enough for 500 g of fiber at 1% or 250 g at 2%.</p>
+<p><strong>Test.</strong> <code class="t">dye amounts</code></p>
+
+<h3><a href="/knitting/mordant-calculator/">Mordant calculator</a></h3>
+<p><strong>Formula.</strong> Each addition = dry fiber weight &times; its percentage of the weight of fiber.</p>
+<p><strong>Worked example.</strong> 200 g of fiber with alum at 15% and cream of tartar at 6%: 200 &times; 0.15 = 30 g of alum, 200 &times; 0.06 = 12 g of cream of tartar. The percentages are yours to set; the test only confirms the multiplication.</p>
+<p><strong>Test.</strong> <code class="t">dye amounts</code></p>
+
+<h3><a href="/knitting/dye-bath-water-calculator/">Dye bath water</a></h3>
+<p><strong>Formula.</strong> Water in ml = dry fiber weight in grams &times; liquor ratio. US gallons = ml &divide; 3,785.41.</p>
+<p><strong>Worked example.</strong> 100 g of fiber at 30:1: 100 &times; 30 = 3,000 ml = 3 liters, about 0.79 US gallons.</p>
+<p><strong>Test.</strong> <code class="t">dye amounts</code></p>
+
+<h2>Check a result yourself</h2>
+<p>Put the numbers from a worked example above into the tool. You should see the same answer. Then change one number and work the formula by hand. If the tool and your pencil disagree, one of them is wrong, and we would like to know which.</p>
+<p>Write to <a href="mailto:info@yodakiya.com">info@yodakiya.com</a> with the page, the numbers you entered, and the result you expected. A confirmed mistake becomes a new test, so it cannot come back.</p>
+</main>
+<footer><p>Free to use. Nothing you type leaves your browser. <a href="/knitting/about/">About this site</a></p></footer>
+</body>
+</html>
