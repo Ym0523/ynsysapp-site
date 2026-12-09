@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warp calculator for weaving: warp length, number of ends and yarn</title>
+<meta name="description" content="Plan a warp for a rigid heddle, table or floor loom. Enter the finished size and sett to get the warp length, the number of ends and the warp yarn, with every step of the working shown.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/weaving-warp-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+  <a href="/knitting/weaving-warp-calculator/" aria-current="page">Warp</a>
+  <a href="/knitting/weaving-weft-calculator/">Weft</a>
+  <a href="/knitting/weaving-sett-calculator/">Sett</a>
+  <a href="/knitting/weaving-reed-substitution/">Reed substitution</a>
+  <a href="/knitting/weaving-stripe-calculator/">Stripes</a>
+  <a href="/knitting/">All tools</a>
+</header>
+<main>
+<h1>Warp calculator</h1>
+<p class="lead">Warp length, number of ends and warp yarn for your project, with the working shown line by line.</p>
+<div class="card">
+<form id="f" novalidate>
+  <fieldset><legend>Units</legend>
+    <label><input type="radio" name="u" value="in" checked> Inches and yards</label>
+    <label><input type="radio" name="u" value="cm"> Centimeters and meters</label>
+  </fieldset>
+  <div class="row">
+    <label for="len">Finished length of one item<input id="len" type="number" inputmode="decimal" min="1" step="1" value="60"></label>
+    <label for="wid">Finished width<input id="wid" type="number" inputmode="decimal" min="0.5" step="0.5" value="8"></label>
+    <label for="items">Number of items<input id="items" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
+  </div>
+  <div class="row">
+    <label for="sett">Sett <small>ends per inch, or per cm</small><input id="sett" type="number" inputmode="decimal" min="0.5" step="0.5" value="10"></label>
+    <label for="fringe">Fringe or hems per item <small>both ends together</small><input id="fringe" type="number" inputmode="decimal" min="0" step="1" value="8"></label>
+    <label for="extra">Extra ends <small>floating selvedges</small><input id="extra" type="number" inputmode="numeric" min="0" step="1" value="0"></label>
+  </div>
+  <label for="loom">Loom<select id="loom"><option value="18">Rigid heddle (about 18 in / 46 cm waste)</option><option value="24">Table loom (about 24 in / 61 cm)</option><option value="36">Floor loom (about 36 in / 91 cm)</option></select></label>
+  <div class="row">
+    <label for="waste">Loom waste<input id="waste" type="number" inputmode="decimal" min="0" step="1" value="18"></label>
+    <label for="tu">Take-up and shrinkage in length <small>percent</small><input id="tu" type="number" inputmode="decimal" min="0" step="1" value="10"></label>
+    <label for="di">Draw-in and shrinkage in width <small>percent</small><input id="di" type="number" inputmode="decimal" min="0" step="1" value="10"></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>How the numbers are worked out</h2>
+<p><b>Length on the loom for one item</b> = finished length × (1 + take-up %) + fringe or hems. The warp bends over and under the weft, and the cloth shrinks when it is washed, so you weave more than you end up with.</p>
+<p><b>Warp length</b> = length for one item × number of items + loom waste. Loom waste is the warp you cannot weave: the part tied to the front and the part behind the heddles at the end.</p>
+<p><b>Width in the reed</b> = finished width × (1 + draw-in %). The weft pulls the edges in as you weave, and washing narrows the cloth further.</p>
+<p><b>Ends</b> = width in the reed × sett, rounded to a whole thread, plus any extra ends. <b>Warp yarn</b> = ends × warp length.</p>
+<h2>Why sources disagree about loom waste</h2>
+<p>You will see figures from 18 to 36 inches. The difference is the loom. A rigid heddle loom wastes little because the heddle sits close to the cloth. A floor loom with several shafts needs much more warp behind the heddles to keep a workable shed. Tying on to an old warp or lashing on instead of knotting saves several inches. Measure your own waste after a project and use that number from then on.</p>
+<h2>Take-up and shrinkage are estimates</h2>
+<p>10% each way is a common starting point for wool and cotton in plain weave. Linen draws in less. Wool that will be fulled, elastic yarns and collapse weaves can shrink 20% or more. If the finished size matters, weave and wash a sample first, then enter the percentages you measured.</p>
+<p>Next, work out the weft with the <a href="/knitting/weaving-weft-calculator/">weft calculator</a>, using the width in the reed and the warp length from this page.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out');
+  function n(id){return Number(f[id].value);}
+  function wasteFor(){var cm=f.u.value==='cm';f.waste.value=cm?Math.round(Number(f.loom.value)*2.54):f.loom.value;}
+  function show(){
+    var cm=f.u.value==='cm',u=cm?' cm':' in',big=cm?' m':' yd';
+    var r=KnitCalc.warpPlan({length:n('len'),width:n('wid'),items:n('items'),sett:n('sett'),waste:n('waste'),takeup:n('tu'),drawin:n('di'),fringe:n('fringe'),extraEnds:n('extra'),yarnUnit:cm?100:36});
+    if(KnitCalc.showError(out,r))return;
+    out.className='result';out.innerHTML='<div class="big"></div><p></p><p></p><p></p><p></p>';
+    out.children[0].textContent='Wind '+r.ends+' ends, each '+(r.warpLength/(cm?100:36)).toFixed(2)+big+' long';
+    out.children[1].textContent='Length on the loom per item: '+r.perItem.toFixed(1)+u+'.';
+    out.children[2].textContent='Warp length: '+r.perItem.toFixed(1)+' × '+n('items')+' + '+n('waste')+' waste = '+r.warpLength.toFixed(1)+u+'.';
+    out.children[3].textContent='Width in the reed: '+r.widthInReed.toFixed(1)+u+', which is '+r.ends+' ends at your sett.';
+    out.children[4].textContent='Warp yarn: about '+Math.ceil(r.yarn)+big+'.';
+  }
+  f.loom.addEventListener('change',wasteFor);
+  Array.prototype.forEach.call(f.u,function(x){x.addEventListener('change',wasteFor);});
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Loom waste and shrinkage vary with the loom, the yarn and the weaver: sample before a large project.</p></footer>
+</body>
+</html>

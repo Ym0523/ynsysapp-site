@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weft calculator for weaving: how much weft yarn do I need</title>
+<meta name="description" content="Enter the width in the reed, your picks per inch and the length you will weave. Get the weft yarn in yards or meters, with the working shown.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/weaving-weft-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+  <a href="/knitting/weaving-warp-calculator/">Warp</a>
+  <a href="/knitting/weaving-weft-calculator/" aria-current="page">Weft</a>
+  <a href="/knitting/weaving-sett-calculator/">Sett</a>
+  <a href="/knitting/weaving-reed-substitution/">Reed substitution</a>
+  <a href="/knitting/weaving-stripe-calculator/">Stripes</a>
+  <a href="/knitting/">All tools</a>
+</header>
+<main>
+<h1>Weft calculator</h1>
+<p class="lead">How much weft yarn a project takes, from the width in the reed and your picks per inch.</p>
+<div class="card">
+<form id="f" novalidate>
+  <fieldset><legend>Units</legend>
+    <label><input type="radio" name="u" value="in" checked> Inches and yards</label>
+    <label><input type="radio" name="u" value="cm"> Centimeters and meters</label>
+  </fieldset>
+  <div class="row">
+    <label for="w">Width in the reed<input id="w" type="number" inputmode="decimal" min="0.5" step="0.5" value="8.8"></label>
+    <label for="p">Picks <small>weft rows per inch, or per cm</small><input id="p" type="number" inputmode="decimal" min="0.5" step="0.5" value="10"></label>
+  </div>
+  <div class="row">
+    <label for="l">Length you will weave <small>all items, without loom waste</small><input id="l" type="number" inputmode="decimal" min="1" step="1" value="74"></label>
+    <label for="t">Weft take-up <small>percent</small><input id="t" type="number" inputmode="decimal" min="0" step="1" value="10"></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>How the weft is worked out</h2>
+<p><b>Yarn in one pick</b> = width in the reed × (1 + take-up %). The weft does not lie straight: it curves over and under the warp, so each pick uses a little more than the width. Laying the weft in at an angle or in an arc before beating is what provides that extra.</p>
+<p><b>Number of picks</b> = picks per inch × length woven. <b>Weft yarn</b> = yarn in one pick × number of picks.</p>
+<h2>Which numbers to use</h2>
+<p>Use the width in the reed, not the finished width, because that is how far the shuttle travels. Use the woven length on the loom, including the extra for take-up, but leave out the loom waste: no weft goes there. The <a href="/knitting/weaving-warp-calculator/">warp calculator</a> gives both figures.</p>
+<h2>Picks per inch</h2>
+<p>For a balanced plain weave the picks per inch match the sett. A weft-faced fabric such as a rug has many more picks than ends, and a warp-faced band has fewer. If you are not sure, weave an inch on your sample and count.</p>
+<h2>Add a margin</h2>
+<p>Buy about 10% more than the figure shown. Weft is lost at bobbin changes and in the header, and a beat that is slightly firmer than planned uses more yarn across a long warp.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out');
+  function show(){
+    var cm=f.u.value==='cm',u=cm?' cm':' in',big=cm?' m':' yd';
+    var r=KnitCalc.weftNeed(Number(f.w.value),Number(f.p.value),Number(f.l.value),Number(f.t.value),cm?100:36);
+    if(KnitCalc.showError(out,r))return;
+    out.className='result';out.innerHTML='<div class="big"></div><p></p><p></p>';
+    out.children[0].textContent='About '+Math.ceil(r.yarn)+big+' of weft';
+    out.children[1].textContent='One pick uses '+r.perPick.toFixed(2)+u+'. You will weave about '+Math.round(r.picks)+' picks.';
+    out.children[2].textContent='With a 10% margin: '+Math.ceil(r.yarn*1.1)+big+'.';
+  }
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Loom waste and shrinkage vary with the loom, the yarn and the weaver: sample before a large project.</p></footer>
+</body>
+</html>

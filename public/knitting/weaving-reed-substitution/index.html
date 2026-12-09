@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reed substitution calculator: how to sley a reed for any sett</title>
+<meta name="description" content="Enter the sett you want and the reed you own. Get the sleying order written out, such as 2-2-1, so you can reach any ends per inch without buying another reed.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/weaving-reed-substitution/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+  <a href="/knitting/weaving-warp-calculator/">Warp</a>
+  <a href="/knitting/weaving-weft-calculator/">Weft</a>
+  <a href="/knitting/weaving-sett-calculator/">Sett</a>
+  <a href="/knitting/weaving-reed-substitution/" aria-current="page">Reed substitution</a>
+  <a href="/knitting/weaving-stripe-calculator/">Stripes</a>
+  <a href="/knitting/">All tools</a>
+</header>
+<main>
+<h1>Reed substitution calculator</h1>
+<p class="lead">Get the sett you want from the reed you own, with the sleying order written out.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="s">Sett you want <small>ends per inch</small><input id="s" type="number" inputmode="numeric" min="1" step="1" value="20"></label>
+    <label for="d">Your reed <small>dents per inch</small><input id="d" type="number" inputmode="numeric" min="1" step="1" value="12"></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>How to read the result</h2>
+<p>The numbers are the ends to thread through each dent, in order. <b>2-2-1</b> means two ends in the first dent, two in the second, one in the third, then start again. A <b>0</b> means leave that dent empty.</p>
+<h2>How it is worked out</h2>
+<p>Divide the sett by the dents per inch. 20 ends per inch in a 12 dent reed is 20 ÷ 12 = 1.67 ends per dent. You cannot thread two thirds of an end, so the calculator finds the shortest run of dents that holds a whole number of ends: 5 ends in 3 dents. It then spreads them as evenly as possible.</p>
+<h2>Will the uneven spacing show?</h2>
+<p>Usually not. Reed marks from mixed sleying mostly disappear when the cloth is washed, especially in wool and cotton. They can stay visible in linen, in very fine silk and in cloth that is not wet finished. If that matters, choose a reed that gives a simpler order, such as 1-1-2 instead of a long irregular run.</p>
+<h2>Common reeds</h2>
+<p>An 8, 10 or 12 dent reed covers most setts. A 12 dent reed gives 6 (every other dent), 12, 18 (1-2), 24 (2 per dent) and 36 (3 per dent) with simple orders. A 10 dent reed gives 5, 10, 15, 20 and 30. For a rigid heddle loom the heddle is the reed, and you can also combine two heddles to double the sett.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out');
+  function show(){
+    var r=KnitCalc.sleyPattern(Number(f.s.value),Number(f.d.value));
+    if(KnitCalc.showError(out,r))return;
+    out.className='result';out.innerHTML='<div class="big"></div><p></p>';
+    out.children[0].textContent=r.dents===1?'Sley '+r.ends+' per dent':'Sley '+r.pattern.join('-')+', then repeat';
+    out.children[1].textContent=r.dents===1?'Every dent holds '+r.ends+(r.ends===1?' end.':' ends.'):r.ends+' ends in every '+r.dents+' dents.';
+  }
+  f.addEventListener('input',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Loom waste and shrinkage vary with the loom, the yarn and the weaver: sample before a large project.</p></footer>
+</body>
+</html>

@@ -242,7 +242,65 @@
     return { across: across, down: down, total: across * down, width: across * size, height: down * size, yarn: perMotif > 0 ? across * down * perMotif : null };
   }
 
+  // ---- Weaving ----
+  // Warp plan. Lengths in one unit (in or cm); sett per that unit; yarnUnit is 36 (in -> yd) or 100 (cm -> m).
+  function warpPlan(o) {
+    var need = ['length', 'width', 'items', 'sett', 'yarnUnit'];
+    for (var i = 0; i < need.length; i++) if (!(o[need[i]] > 0)) return { error: 'Enter numbers greater than zero.' };
+    var opt = ['waste', 'takeup', 'drawin', 'fringe', 'extraEnds'];
+    for (var j = 0; j < opt.length; j++) if (!(o[opt[j]] >= 0)) return { error: 'Allowances must be 0 or more.' };
+    if (!isPosInt(o.items) || !Number.isInteger(o.extraEnds)) return { error: 'Items and extra ends must be whole numbers.' };
+    var perItem = o.length * (1 + o.takeup / 100) + o.fringe;
+    var warpLength = perItem * o.items + o.waste;
+    var widthInReed = o.width * (1 + o.drawin / 100);
+    var ends = Math.round(widthInReed * o.sett) + o.extraEnds;
+    return { perItem: perItem, warpLength: warpLength, widthInReed: widthInReed, ends: ends, yarn: ends * warpLength / o.yarnUnit };
+  }
+
+  function weftNeed(widthInReed, picks, wovenLength, takeup, yarnUnit) {
+    if (!(widthInReed > 0) || !(picks > 0) || !(wovenLength > 0) || !(yarnUnit > 0)) return { error: 'Enter numbers greater than zero.' };
+    if (!(takeup >= 0)) return { error: 'The allowance must be 0 or more.' };
+    var perPick = widthInReed * (1 + takeup / 100), count = picks * wovenLength;
+    return { perPick: perPick, picks: count, yarn: perPick * count / yarnUnit };
+  }
+
+  function settFromWraps(wraps) {
+    if (!(wraps > 0)) return { error: 'Enter a number greater than zero.' };
+    function band(x) { return { low: Math.round(x * 0.9), mid: Math.round(x), high: Math.round(x * 1.1) }; }
+    return { plain: band(wraps / 2), twill: band(wraps * 2 / 3) };
+  }
+
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  // How to thread a reed of \`dent\` dents per unit to get \`sett\` ends per unit: ends in each dent of one repeat.
+  function sleyPattern(sett, dent) {
+    if (!isPosInt(sett) || !isPosInt(dent)) return { error: 'Enter whole numbers greater than zero.' };
+    var g = gcd(sett, dent), ends = sett / g, dents = dent / g;
+    if (dents > 24) return { error: 'That repeat would be longer than 24 dents. Choose a different reed.' };
+    var pattern = ends >= dents ? spread(ends, dents) : spread(dents, ends).reduce(function (a, gap) {
+      a.push(1); for (var k = 1; k < gap; k++) a.push(0); return a;
+    }, []);
+    return { pattern: pattern, dents: dents, ends: ends };
+  }
+
+  // Ends for each stripe so the total matches the sett exactly (largest remainder).
+  function stripeEnds(widths, sett) {
+    if (!widths.length || !(sett > 0) || widths.some(function (w) { return !(w > 0); })) return { error: 'Enter stripe widths greater than zero, separated by commas.' };
+    var sum = widths.reduce(function (a, b) { return a + b; }, 0), total = Math.round(sum * sett);
+    var raw = widths.map(function (w) { return w * sett; }), ends = raw.map(Math.floor);
+    var left = total - ends.reduce(function (a, b) { return a + b; }, 0);
+    raw.map(function (r, i) { return { i: i, f: r - Math.floor(r) }; }).sort(function (a, b) { return b.f - a.f || a.i - b.i; })
+      .slice(0, Math.max(0, left)).forEach(function (x) { ends[x.i]++; });
+    return { ends: ends, total: total, width: sum };
+  }
+
+  // Shared by the pages: show an error in the result box. Returns true when there was one.
+  function showError(out, r) {
+    if (!r.error) return false;
+    out.className = 'result error'; out.innerHTML = '<p></p>'; out.firstChild.textContent = r.error; return true;
+  }
+
   return {
+    warpPlan: warpPlan, weftNeed: weftNeed, settFromWraps: settFromWraps, sleyPattern: sleyPattern, stripeEnds: stripeEnds, showError: showError,
     crochetEvenly: crochetEvenly, circleRounds: circleRounds, foundationChain: foundationChain, yarnFromSwatch: yarnFromSwatch, motifCount: motifCount,
     castOn: castOn, shapeEvery: shapeEvery, pickUp: pickUp, buttonholes: buttonholes, writeButtonholeRow: writeButtonholeRow,
     spread: spread, runs: runs, increaseEvenly: increaseEvenly, decreaseEvenly: decreaseEvenly,

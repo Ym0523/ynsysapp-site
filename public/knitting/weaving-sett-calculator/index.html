@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sett calculator for weaving: ends per inch from wraps per inch</title>
+<meta name="description" content="Wrap your yarn around a ruler, count the wraps per inch, and get a starting sett for plain weave and twill, with a range for drapey or firm cloth.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/weaving-sett-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+  <a href="/knitting/weaving-warp-calculator/">Warp</a>
+  <a href="/knitting/weaving-weft-calculator/">Weft</a>
+  <a href="/knitting/weaving-sett-calculator/" aria-current="page">Sett</a>
+  <a href="/knitting/weaving-reed-substitution/">Reed substitution</a>
+  <a href="/knitting/weaving-stripe-calculator/">Stripes</a>
+  <a href="/knitting/">All tools</a>
+</header>
+<main>
+<h1>Sett calculator</h1>
+<p class="lead">A starting sett for plain weave and twill from your yarn’s wraps per inch.</p>
+<div class="card">
+<form id="f" novalidate>
+  <label for="w">Wraps per inch <small>or wraps per cm: the answer is in the same unit</small><input id="w" type="number" inputmode="decimal" min="1" step="1" value="24"></label>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>How to count wraps per inch</h2>
+<p>Wind the yarn around a ruler for one inch. Lay each wrap next to the last so they touch without overlapping and without being squeezed together. Do not pull the yarn tight, because stretching makes it thinner. Count the wraps. Measuring over two inches and halving the count is more accurate for thick yarn.</p>
+<h2>The rule of thumb</h2>
+<p><b>Plain weave: half the wraps per inch.</b> In plain weave every warp end has a weft thread passing between it and its neighbor, so each end needs its own width plus a space of the same width.</p>
+<p><b>Twill: two thirds of the wraps per inch.</b> In a 2/2 twill the weft passes between the warp ends only half as often, so the ends can sit closer together.</p>
+<h2>Choosing within the range</h2>
+<table>
+<thead><tr><th>Cloth</th><th>Where to start</th></tr></thead>
+<tbody>
+<tr><td>Scarves and shawls that should drape</td><td>The lower figure</td></tr>
+<tr><td>Towels, garment fabric</td><td>The middle figure</td></tr>
+<tr><td>Bags, upholstery, hard-wearing cloth</td><td>The higher figure</td></tr>
+</tbody>
+</table>
+<p>The rule assumes a balanced cloth with the same yarn in warp and weft. Sticky wool can be set a little more open, and slippery yarns such as silk or bamboo a little closer. Lace weaves are usually set like plain weave or slightly more open.</p>
+<h2>If your reed does not have that number</h2>
+<p>You do not need a reed for every sett. The <a href="/knitting/weaving-reed-substitution/">reed substitution calculator</a> shows how to thread the reed you have.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out');
+  function show(){
+    var r=KnitCalc.settFromWraps(Number(f.w.value));
+    if(KnitCalc.showError(out,r))return;
+    out.className='result';out.innerHTML='<div class="big"></div><p></p><div class="big"></div><p></p>';
+    out.children[0].textContent='Plain weave: start at '+r.plain.mid;
+    out.children[1].textContent='Range '+r.plain.low+' (drapey) to '+r.plain.high+' (firm).';
+    out.children[2].textContent='Twill: start at '+r.twill.mid;
+    out.children[3].textContent='Range '+r.twill.low+' (drapey) to '+r.twill.high+' (firm).';
+  }
+  f.addEventListener('input',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Loom waste and shrinkage vary with the loom, the yarn and the weaver: sample before a large project.</p></footer>
+</body>
+</html>
