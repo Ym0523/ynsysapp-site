@@ -217,13 +217,19 @@
     return { rounds: out };
   }
 
-  var TURNING = { sc: 1, hdc: 1, dc: 2, tr: 3 };
+  // Height of the turning chain in chains (US terms). The first stitch of row 1 goes into chain HEIGHT + 1 from the hook.
+  var HEIGHT = { sc: 1, hdc: 2, dc: 3, tr: 4 };
   // Chains to make for a width: stitches (rounded to the repeat) plus the extra chains the first row needs.
-  function foundationChain(width, gauge, span, stitch, multiple, extra) {
-    if (!(stitch in TURNING)) return { error: 'Choose a stitch.' };
+  // When the skipped chains count as the first stitch (the default for hdc, dc and tr) one of them is already
+  // a stitch, so the extra is HEIGHT - 1. Single crochet never counts its chain. Pass notCounted = true for
+  // patterns whose turning chain is not a stitch: then the extra is the full HEIGHT.
+  function foundationChain(width, gauge, span, stitch, multiple, extra, notCounted) {
+    if (!(stitch in HEIGHT)) return { error: 'Choose a stitch.' };
     var r = castOn(width, gauge, span, multiple, extra);
     if (r.error) return r;
-    return { stitches: r.stitches, chain: r.stitches + TURNING[stitch], turning: TURNING[stitch], actualWidth: r.actualWidth, exact: r.exact };
+    var counts = stitch !== 'sc' && !notCounted;
+    var turning = counts ? HEIGHT[stitch] - 1 : HEIGHT[stitch];
+    return { stitches: r.stitches, chain: r.stitches + turning, turning: turning, counts: counts, firstInto: HEIGHT[stitch] + 1, actualWidth: r.actualWidth, exact: r.exact };
   }
 
   // Yarn for a blanket from a weighed swatch. Sizes in one unit, weights in one unit.

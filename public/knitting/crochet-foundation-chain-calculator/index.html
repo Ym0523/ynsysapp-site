@@ -36,21 +36,25 @@
     <label for="m">Stitch repeat <small>1 if the pattern has none</small><input id="m" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
     <label for="x">Extra stitches <small>the “plus” in “multiple of 6 plus 1”</small><input id="x" type="number" inputmode="numeric" min="0" step="1" value="0"></label>
   </div>
+  <label><input id="nc" type="checkbox"> My pattern says the turning chain does not count as a stitch</label>
 </form>
 <div id="out" class="result" role="status" aria-live="polite"></div>
 </div>
 <h2>Why the chain is longer than the stitch count</h2>
-<p>The first row needs a few extra chains to reach the height of the stitch. This calculator uses the most common convention:</p>
+<p>The first row needs a few extra chains to reach the height of the stitch: the turning chain. It is 1 chain for single crochet, 2 for half double, 3 for double and 4 for treble. How many of those you add to the stitch count depends on whether the pattern counts the turning chain as the first stitch.</p>
 <table>
-<thead><tr><th>Stitch</th><th>Extra chains</th><th>Work the first stitch in</th></tr></thead>
+<thead><tr><th>Stitch</th><th>Work the first stitch in</th><th>Extra chains if the turning chain counts</th><th>Extra chains if it does not</th></tr></thead>
 <tbody>
-<tr><td>Single crochet</td><td>1</td><td>2nd chain from the hook</td></tr>
-<tr><td>Half double crochet</td><td>1</td><td>3rd chain from the hook (skipped chains count as a stitch)</td></tr>
-<tr><td>Double crochet</td><td>2</td><td>4th chain from the hook (skipped chains count as a stitch)</td></tr>
-<tr><td>Treble crochet</td><td>3</td><td>5th chain from the hook (skipped chains count as a stitch)</td></tr>
+<tr><td>Single crochet</td><td>2nd chain from the hook</td><td>(never counts)</td><td>1</td></tr>
+<tr><td>Half double crochet</td><td>3rd chain from the hook</td><td>1</td><td>2</td></tr>
+<tr><td>Double crochet</td><td>4th chain from the hook</td><td>2</td><td>3</td></tr>
+<tr><td>Treble crochet</td><td>5th chain from the hook</td><td>3</td><td>4</td></tr>
 </tbody>
 </table>
-<p>Some patterns do not count the turning chain as a stitch. If yours says so, follow the pattern's number for the extra chains and use the stitch count shown here.</p>
+<p>When the skipped chains count as the first stitch, one of them is already a stitch, so you add one chain fewer. The chain for single crochet is too narrow to stand in for a stitch, so it is always added on top.</p>
+<h2>Where published instructions differ</h2>
+<p>For double and treble crochet the turning chain usually counts as a stitch, and that is what this calculator assumes unless you tick the box. Half double crochet is taught both ways: one yarn company's instructions say to chain one more than the number of stitches, while a crochet guild's practice swatch chains 14 for 12 stitches and ignores the chain 2 at the end of each row. The two differ by one chain. If your pattern gives a stitch count for row 1, tick or clear the box until the chain shown here matches the pattern's.</p>
+<p>The stitch names here are US terms. In UK terms a US single crochet is a double crochet, a US half double is a half treble, a US double is a treble and a US treble is a double treble.</p>
 <h2>The formula</h2>
 <p>Stitches = width × gauge ÷ 4 in inches, or ÷ 10 in centimeters. A 40 inch blanket at 14 double crochet per 4 inches needs 40 × 14 ÷ 4 = 140 stitches, so chain 142.</p>
 <h2>Make the chain loose</h2>
@@ -62,13 +66,15 @@
   var f=document.getElementById('f'),out=document.getElementById('out');
   function show(){
     var cm=f.u.value==='cm';
-    var r=KnitCalc.foundationChain(Number(f.w.value),Number(f.g.value),cm?10:4,f.s.value,Number(f.m.value),Number(f.x.value));
+    var r=KnitCalc.foundationChain(Number(f.w.value),Number(f.g.value),cm?10:4,f.s.value,Number(f.m.value),Number(f.x.value),f.nc.checked);
     if(r.error){out.className='result error';out.innerHTML='<p></p>';out.firstChild.textContent=r.error;return;}
-    out.className='result';out.innerHTML='<div class="big"></div><p></p>';
+    out.className='result';out.innerHTML='<div class="big"></div><p></p><p></p>';
     out.children[0].textContent='Chain '+r.chain;
     out.children[1].textContent='That is '+r.stitches+' stitches plus '+r.turning+' for the turn. It gives about '+r.actualWidth.toFixed(1)+(cm?' cm.':' in.');
+    var ord={2:'2nd',3:'3rd',4:'4th',5:'5th'}[r.firstInto];
+    out.children[2].textContent='Work the first stitch into the '+ord+' chain from the hook. '+(r.counts?'The skipped chains count as the first stitch, so the row has '+r.stitches+' stitches with them.':'The skipped chains do not count, so work '+r.stitches+' stitches into the chain.');
   }
-  f.addEventListener('input',show);show();
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
 })();
 </script>
 <footer><p>Free to use. Nothing you type leaves your browser. Patterns use US crochet terms. Always check a count against your own swatch. <a href="/knitting/about/">About this site</a></p></footer>
