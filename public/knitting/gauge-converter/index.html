@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knitting gauge converter: adjust a pattern to your gauge</title>
+<meta name="description" content="Your gauge does not match the pattern? Enter both gauges and the pattern's stitch count to get the number of stitches that gives the same finished width, plus how far off the size would be.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/gauge-converter/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Knitting Calculators</a>
+  <a href="/knitting/increase-decrease-evenly/">Increase / decrease evenly</a>
+  <a href="/knitting/gauge-converter/" aria-current="page">Gauge converter</a>
+  <a href="/knitting/yarn-yardage/">Yarn yardage</a>
+</header>
+<main>
+<h1>Gauge converter</h1>
+<p class="lead">Your swatch came out different from the pattern. Find the stitch count that gives the same width.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="pg">Pattern gauge <small>stitches over 4 in / 10 cm</small><input id="pg" type="number" inputmode="decimal" min="1" step="0.5" value="20"></label>
+    <label for="yg">Your gauge <small>stitches over 4 in / 10 cm</small><input id="yg" type="number" inputmode="decimal" min="1" step="0.5" value="22"></label>
+  </div>
+  <label for="pc">Stitches the pattern tells you to cast on<input id="pc" type="number" inputmode="numeric" min="1" step="1" value="100"></label>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+
+<h2>The formula</h2>
+<p>Stitches to cast on = pattern stitches × your gauge ÷ pattern gauge. A pattern that casts on 100 stitches at 20 stitches per 4 inches is 20 inches wide. At 22 stitches per 4 inches you need 110 stitches to reach the same 20 inches.</p>
+<p>The same formula works for rows: enter the two row gauges and the pattern's row count.</p>
+<h2>Why the size warning matters</h2>
+<p>A small difference in gauge adds up across a whole garment. If your gauge is 22 and the pattern's is 20, following the pattern unchanged gives a piece about 9% narrower. On a 40 inch sweater that is more than 3.5 inches.</p>
+<h2>Before you cast on</h2>
+<p>Check the result against the pattern's stitch repeat. If the pattern uses a 4 stitch rib or a lace repeat, round to the nearest multiple that works rather than to the nearest stitch. The calculator shows the nearest even number as a starting point for ribbing.</p>
+<p>Measure your gauge on a washed and dried swatch at least 6 inches wide. Stitches near the edge of a small swatch are distorted.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out');
+  function show(){
+    var r=KnitCalc.convertGauge(Number(f.pc.value),Number(f.pg.value),Number(f.yg.value));
+    if(r.error){out.className='result error';out.innerHTML='<p></p>';out.firstChild.textContent=r.error;return;}
+    var pct=r.sizeChangePct,abs=Math.abs(pct).toFixed(1);
+    var note=Math.abs(pct)<0.05?'Your gauge matches the pattern, so no change is needed.':
+      'Without adjusting, your piece would come out about '+abs+'% '+(pct<0?'narrower':'wider')+' than the pattern.';
+    out.className='result';
+    out.innerHTML='<div class="big"></div><p></p><p></p>';
+    out.children[0].textContent='Cast on '+r.rounded+' stitches';
+    out.children[1].textContent='Exact figure: '+r.exact.toFixed(1)+'. Nearest even number: '+r.even+'.';
+    out.children[2].textContent=note;
+  }
+  f.addEventListener('input',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Always check a count against your own swatch before you cast on.</p></footer>
+</body>
+</html>

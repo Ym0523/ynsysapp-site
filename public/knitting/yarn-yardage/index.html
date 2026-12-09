@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yarn yardage calculator: how many skeins do I need?</title>
+<meta name="description" content="Enter the yardage a pattern calls for and the length of your skein to find out how many skeins to buy. Works in yards or meters and adds a safety margin for swatching and dye lots.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/yarn-yardage/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Knitting Calculators</a>
+  <a href="/knitting/increase-decrease-evenly/">Increase / decrease evenly</a>
+  <a href="/knitting/gauge-converter/">Gauge converter</a>
+  <a href="/knitting/yarn-yardage/" aria-current="page">Yarn yardage</a>
+</header>
+<main>
+<h1>Yarn yardage and skeins</h1>
+<p class="lead">Substituting yarn, or the pattern only lists total yardage? Work out how many skeins to buy.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="pl">Yarn the pattern needs<input id="pl" type="number" inputmode="decimal" min="1" step="1" value="1000"></label>
+    <label for="pu">Unit<select id="pu"><option value="yd">yards</option><option value="m">meters</option></select></label>
+  </div>
+  <div class="row">
+    <label for="sl">Length of one skein<input id="sl" type="number" inputmode="decimal" min="1" step="1" value="220"></label>
+    <label for="su">Unit<select id="su"><option value="yd">yards</option><option value="m">meters</option></select></label>
+  </div>
+  <label for="ex">Safety margin <small>percent extra for swatching and mistakes</small><input id="ex" type="number" inputmode="decimal" min="0" step="1" value="10"></label>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+
+<h2>How it is worked out</h2>
+<p>Skeins to buy = yarn needed, plus the safety margin, divided by the length of one skein, rounded up to a whole skein. If the pattern is in meters and the label is in yards, the calculator converts first: 1 meter is 1.0936 yards.</p>
+<h2>Why add a margin</h2>
+<p>A gauge swatch uses 20 to 40 yards. Longer sleeves or body, a looser gauge, and ripped-out sections all use more. Ten percent covers most adjustments. Running short is worse than having a little left over, because a second purchase may come from a different dye lot and show as a visible line in the fabric.</p>
+<h2>Substituting a different yarn</h2>
+<p>Match by length, not by weight. Two yarns that both weigh 100 grams can differ by more than 100 yards. Check that the substitute is in the same weight category and knits to the same gauge, then use the total yardage from the pattern here.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out');
+  function fmt(n){return (Math.round(n*10)/10).toLocaleString('en-US');}
+  function show(){
+    var su=f.su.value,unitWord=su==='m'?'meters':'yards';
+    var need=KnitCalc.fromYards(KnitCalc.toYards(Number(f.pl.value),f.pu.value),su);
+    var r=KnitCalc.skeinsNeeded(need,Number(f.sl.value),f.ex.value===''?NaN:Number(f.ex.value));
+    if(r.error){out.className='result error';out.innerHTML='<p></p>';out.firstChild.textContent=r.error;return;}
+    out.className='result';
+    out.innerHTML='<div class="big"></div><p></p>';
+    out.children[0].textContent='Buy '+r.skeins+' skein'+(r.skeins>1?'s':'');
+    out.children[1].textContent='You need about '+fmt(r.needed)+' '+unitWord+' including the margin. '+r.skeins+' skein'+(r.skeins>1?'s give':' gives')+' '+fmt(r.skeins*Number(f.sl.value))+' '+unitWord+', leaving about '+fmt(r.leftover)+' spare.';
+  }
+  f.addEventListener('input',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Always check a count against your own swatch before you cast on.</p></footer>
+</body>
+</html>
