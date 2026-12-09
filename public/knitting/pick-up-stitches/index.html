@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick up stitches calculator: how many to pick up along an edge</title>
+<meta name="description" content="Enter your stitch and row gauge to get the pick-up rate for a button band or neckband, such as 3 stitches for every 4 rows, and the total for your edge.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/pick-up-stitches/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Knitting Calculators</a>
+  <a href="/knitting/increase-decrease-evenly/">Increase / decrease evenly</a>
+  <a href="/knitting/gauge-converter/">Gauge converter</a>
+  <a href="/knitting/cast-on-calculator/">Cast on</a>
+  <a href="/knitting/sleeve-shaping/">Shaping rows</a>
+  <a href="/knitting/pick-up-stitches/" aria-current="page">Pick up stitches</a>
+  <a href="/knitting/buttonhole-spacing/">Buttonholes</a>
+  <a href="/knitting/yarn-yardage/">Yarn yardage</a>
+  <a href="/knitting/needle-size-chart/">Needle sizes</a>
+</header>
+<main>
+<h1>Pick up stitches calculator</h1>
+<p class="lead">Find the pick-up rate for a band along a row edge, so it lies flat instead of flaring or puckering.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="sg">Stitch gauge of the band <small>stitches over 4 in / 10 cm</small><input id="sg" type="number" inputmode="decimal" min="1" step="0.5" value="20"></label>
+    <label for="rg">Row gauge of the body <small>rows over 4 in / 10 cm</small><input id="rg" type="number" inputmode="decimal" min="1" step="0.5" value="28"></label>
+  </div>
+  <label for="e">Rows along the edge <small>leave empty for the rate only</small><input id="e" type="number" inputmode="numeric" min="1" step="1" value="100"></label>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>Why you cannot pick up one stitch per row</h2>
+<p>Knit stitches are wider than they are tall. In stockinette, 4 inches is usually about 20 stitches but 28 rows. If you picked up one stitch in every row along a front edge, the band would have 28 stitches where only 20 fit, and it would ripple.</p>
+<h2>The formula</h2>
+<p>Pick-up rate = stitch gauge ÷ row gauge. 20 ÷ 28 is about 0.71, which is close to 5 stitches for every 7 rows. The calculator looks for the simplest fraction that matches, so you can repeat it without counting: pick up 5, skip 2.</p>
+<p>Common rates: 3 for every 4 rows for stockinette, 1 for every 2 rows for garter stitch.</p>
+<h2>If the band is in ribbing</h2>
+<p>Ribbing on smaller needles has a tighter gauge than the body. Use the gauge of the band stitch, measured slightly stretched, as the stitch gauge. Then adjust the total to fit your rib repeat.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out');
+  function show(){
+    var e=f.e.value===''?undefined:Number(f.e.value);
+    var r=KnitCalc.pickUp(Number(f.sg.value),Number(f.rg.value),e);
+    if(r.error){out.className='result error';out.innerHTML='<p></p>';out.firstChild.textContent=r.error;return;}
+    out.className='result';out.innerHTML='<div class="big"></div><p></p><p></p>';
+    out.children[0].textContent='Pick up '+r.pick+(r.pick===1?' stitch':' stitches')+' for every '+r.outOf+' rows';
+    out.children[1].textContent=r.pick===r.outOf?'Pick up in every row.':'Pick up '+r.pick+', skip '+(r.outOf-r.pick)+', and repeat. Exact ratio: '+r.ratio.toFixed(2)+'.';
+    out.children[2].textContent=r.total?'About '+r.total+' stitches along '+e+' rows.':'';
+  }
+  f.addEventListener('input',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Always check a count against your own swatch before you cast on.</p></footer>
+</body>
+</html>

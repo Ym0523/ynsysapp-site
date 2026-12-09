@@ -129,7 +129,69 @@
   function toYards(value, unit) { return unit === 'm' ? value * YARDS_PER_METER : value; }
   function fromYards(value, unit) { return unit === 'm' ? value / YARDS_PER_METER : value; }
 
+  // Stitches to cast on for a width. Rounds to a multiple of `multiple` plus `extra` edge stitches.
+  function castOn(width, gauge, span, multiple, extra) {
+    multiple = multiple || 1; extra = extra || 0;
+    if (!(width > 0) || !(gauge > 0) || !(span > 0)) return { error: 'Enter numbers greater than zero.' };
+    if (!isPosInt(multiple) || !Number.isInteger(extra) || extra < 0) return { error: 'The repeat must be a whole number of 1 or more, and the extra stitches 0 or more.' };
+    var exact = width * gauge / span;
+    var repeats = Math.max(1, Math.round((exact - extra) / multiple));
+    var stitches = repeats * multiple + extra;
+    return { exact: exact, stitches: stitches, repeats: repeats, actualWidth: stitches / gauge * span };
+  }
+
+  // Spread `times` shaping rows over `rows` rows. With `step` 2 every interval is an even number,
+  // so shaping always lands on the same side of the work.
+  function shapeEvery(rows, times, step) {
+    step = step || 1;
+    if (!isPosInt(rows) || !isPosInt(times)) return { error: 'Enter whole numbers greater than zero.' };
+    var units = Math.floor(rows / step);
+    if (times > units) return { error: step === 2 ? 'There are not enough rows to shape on every other row. Shape on every row, or use more rows.' : 'There are more shaping rows than rows. Use more rows or shape twice in a row.' };
+    var a = Math.floor(units / times), longer = units - a * times, parts = [];
+    if (longer) parts.push({ every: (a + 1) * step, times: longer });
+    if (times - longer) parts.push({ every: a * step, times: times - longer });
+    var used = parts.reduce(function (t, p) { return t + p.every * p.times; }, 0);
+    return { parts: parts, used: used, plain: rows - used };
+  }
+
+  // Pick up stitches along a row edge: the simplest "pick up p for every q rows" that matches the gauge.
+  function pickUp(stitchGauge, rowGauge, edgeRows) {
+    if (!(stitchGauge > 0) || !(rowGauge > 0)) return { error: 'Enter numbers greater than zero.' };
+    if (edgeRows !== undefined && !isPosInt(edgeRows)) return { error: 'Enter the rows along the edge as a whole number.' };
+    var ratio = stitchGauge / rowGauge, best = null;
+    for (var q = 1; q <= 8; q++) for (var p = 1; p <= q; p++) {
+      var err = Math.abs(p / q - ratio);
+      if (!best || err < best.err - 1e-9) best = { pick: p, outOf: q, err: err };
+    }
+    return { ratio: ratio, pick: best.pick, outOf: best.outOf, total: edgeRows ? Math.round(edgeRows * ratio) : null };
+  }
+
+  // Space buttonholes evenly along a band of `stitches`, with `edge` stitches before the first and after the last.
+  function buttonholes(stitches, holes, holeWidth, edge) {
+    if (!isPosInt(stitches) || !isPosInt(holes) || !isPosInt(holeWidth) || !Number.isInteger(edge) || edge < 0) return { error: 'Enter whole numbers. The edge can be 0.' };
+    var between = stitches - 2 * edge - holes * holeWidth;
+    if (holes === 1) {
+      if (between < 0) return { error: 'The band is too short for that buttonhole and edge.' };
+      var before = edge + Math.floor(between / 2);
+      return { gaps: [], before: before, after: stitches - before - holeWidth };
+    }
+    if (between < holes - 1) return { error: 'The band is too short. Use fewer buttonholes, a smaller edge, or more stitches.' };
+    return { gaps: spread(between, holes - 1), before: edge, after: edge };
+  }
+
+  function writeButtonholeRow(r, holeWidth) {
+    var hole = 'buttonhole over ' + holeWidth + (holeWidth === 1 ? ' st' : ' sts'), out = [];
+    if (r.before) out.push('K' + r.before);
+    out.push(hole);
+    runs(r.gaps).forEach(function (g) {
+      out.push(g.count === 1 ? 'K' + g.size + ', ' + hole : '(K' + g.size + ', ' + hole + ') ' + g.count + ' times');
+    });
+    if (r.after) out.push('K' + r.after);
+    return out.join(', ') + '.';
+  }
+
   return {
+    castOn: castOn, shapeEvery: shapeEvery, pickUp: pickUp, buttonholes: buttonholes, writeButtonholeRow: writeButtonholeRow,
     spread: spread, runs: runs, increaseEvenly: increaseEvenly, decreaseEvenly: decreaseEvenly,
     tally: tally, writeRow: writeRow, convertGauge: convertGauge, widthFor: widthFor,
     skeinsNeeded: skeinsNeeded, toYards: toYards, fromYards: fromYards, YARDS_PER_METER: YARDS_PER_METER
