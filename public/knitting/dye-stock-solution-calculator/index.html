@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dye stock solution calculator: how to mix a 1% dye stock</title>
+<meta name="description" content="Enter the volume and strength you want. Get the grams of dye powder to dissolve, and how much yarn that stock will dye.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/dye-stock-solution-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+  <a href="/knitting/dye-calculator/">Dye amount</a>
+  <a href="/knitting/dye-stock-solution-calculator/" aria-current="page">Stock solution</a>
+  <a href="/knitting/mordant-calculator/">Mordant</a>
+  <a href="/knitting/dye-bath-water-calculator/">Dye bath water</a>
+  <a href="/knitting/">All tools</a>
+</header>
+<main>
+<h1>Dye stock solution calculator</h1>
+<p class="lead">How much dye powder to dissolve for a stock solution of any strength.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="v">Volume to make <small>milliliters</small><input id="v" type="number" inputmode="decimal" min="1" step="50" value="500"></label>
+    <label for="s">Strength <small>percent</small><input id="s" type="number" inputmode="decimal" min="0.1" step="0.5" value="1"></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>What the percentage means</h2>
+<p>A 1% stock has 1 gram of dye powder in every 100 milliliters of solution. So 10 ml of a 1% stock carries 0.1 g of dye, enough for 100 g of yarn at a pale 0.1% depth of shade.</p>
+<h2>How to mix it</h2>
+<p>Put the powder in a jar and add a little hot water. Stir to a smooth paste with no dry lumps. Then add hot water up to the final volume, not the final volume on top of the paste: the mark on the jar is the total. Label the jar with the color, the strength and the date.</p>
+<h2>Which strength to choose</h2>
+<p>1% is the easiest to work with, because milliliters of stock equal the depth of shade for 100 g of fiber. For dark colors a 1% stock means measuring large volumes, so many dyers keep a 2% or 5% stock as well. Some colors, turquoise and some reds among them, are hard to dissolve above 2% or 3%.</p>
+<h2>How long it keeps</h2>
+<p>Acid dye stock keeps for months in a closed jar away from light, though some colors settle and need shaking or warming. Fiber-reactive dye mixed with water keeps for only a few days to a couple of weeks, and less once soda ash is added, so mix those in small amounts.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out');
+  function show(){
+    var r=KnitCalc.stockSolution(Number(f.v.value),Number(f.s.value));
+    if(KnitCalc.showError(out,r))return;
+    out.className='result';out.innerHTML='<div class="big"></div><p></p>';
+    out.children[0].textContent='Dissolve '+(r.powder>=10?r.powder.toFixed(1):r.powder.toFixed(2))+' g of dye, then top up to '+f.v.value+' ml';
+    out.children[1].textContent='Enough to dye about '+Math.round(r.dyesGramsAt1Pct)+' g of fiber at 1% depth of shade, or '+Math.round(r.dyesGramsAt1Pct/2)+' g at 2%.';
+  }
+  f.addEventListener('input',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Follow the safety sheet for your dye and mordant: wear a dust mask when handling powders, and keep dye pots and tools out of the kitchen.</p></footer>
+</body>
+</html>

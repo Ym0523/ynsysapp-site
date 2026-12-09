@@ -299,7 +299,37 @@
     out.className = 'result error'; out.innerHTML = '<p></p>'; out.firstChild.textContent = r.error; return true;
   }
 
+  // ---- Dyeing ----
+  var GRAMS_PER_OZ = 28.3495;
+  // Dye powder for a depth of shade (percent of the weight of fiber). Weight in grams.
+  function dyeAmount(fiberGrams, depthPct, stockPct) {
+    if (!(fiberGrams > 0) || !(depthPct > 0)) return { error: 'Enter numbers greater than zero.' };
+    if (stockPct !== undefined && stockPct !== 0 && !(stockPct > 0)) return { error: 'The stock strength must be greater than zero.' };
+    var powder = fiberGrams * depthPct / 100;
+    return { powder: powder, stockMl: stockPct ? powder / stockPct * 100 : null };
+  }
+  // Powder to dissolve for a stock solution: 1% means 1 g in 100 ml.
+  function stockSolution(volumeMl, strengthPct) {
+    if (!(volumeMl > 0) || !(strengthPct > 0)) return { error: 'Enter numbers greater than zero.' };
+    if (strengthPct > 10) return { error: 'Most dye powders will not dissolve above about 10%. Use a weaker stock.' };
+    var powder = volumeMl * strengthPct / 100;
+    return { powder: powder, dyesGramsAt1Pct: powder * 100 };
+  }
+  // Several additions as a percentage of the weight of fiber.
+  function percentOfFiber(fiberGrams, parts) {
+    if (!(fiberGrams > 0)) return { error: 'Enter a fiber weight greater than zero.' };
+    if (parts.some(function (p) { return !(p.pct >= 0); })) return { error: 'Percentages must be 0 or more.' };
+    return { amounts: parts.map(function (p) { return { name: p.name, grams: fiberGrams * p.pct / 100 }; }) };
+  }
+  // Water for a dye bath at a liquor ratio such as 30:1 (30 ml of water per gram of fiber).
+  function dyeBath(fiberGrams, ratio) {
+    if (!(fiberGrams > 0) || !(ratio > 0)) return { error: 'Enter numbers greater than zero.' };
+    var ml = fiberGrams * ratio;
+    return { ml: ml, liters: ml / 1000, usGallons: ml / 3785.41 };
+  }
+
   return {
+    dyeAmount: dyeAmount, stockSolution: stockSolution, percentOfFiber: percentOfFiber, dyeBath: dyeBath, GRAMS_PER_OZ: GRAMS_PER_OZ,
     warpPlan: warpPlan, weftNeed: weftNeed, settFromWraps: settFromWraps, sleyPattern: sleyPattern, stripeEnds: stripeEnds, showError: showError,
     crochetEvenly: crochetEvenly, circleRounds: circleRounds, foundationChain: foundationChain, yarnFromSwatch: yarnFromSwatch, motifCount: motifCount,
     castOn: castOn, shapeEvery: shapeEvery, pickUp: pickUp, buttonholes: buttonholes, writeButtonholeRow: writeButtonholeRow,
