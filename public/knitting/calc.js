@@ -190,7 +190,60 @@
     return out.join(', ') + '.';
   }
 
+  // ---- Crochet ----
+  // Increase (2 sc in one stitch) or decrease (sc2tog) evenly. Returns the written row.
+  function crochetEvenly(current, target) {
+    if (!isPosInt(current) || !isPosInt(target)) return { error: 'Enter whole numbers greater than zero.' };
+    if (target === current) return { error: 'The two counts are the same, so there is nothing to change.' };
+    var inc = target > current, n = Math.abs(target - current);
+    if (inc && n > current) return { error: 'That is more than one increase in every stitch. Split it over two rounds.' };
+    if (!inc && current < 2 * n) return { error: 'That is more than halving the stitches. Split it over two rounds.' };
+    var steps = spread(current, n).map(function (g) { return inc ? { knit: g - 1, action: 'inc' } : { knit: g - 2, action: 'sc2tog' }; });
+    var row = writeRow({ steps: steps, tail: 0 }).replace(/K([0-9]+)/g, function (m, d) { return 'sc ' + d; });
+    return { changes: n, increase: inc, total: target, steps: steps, row: row };
+  }
+
+  // Flat circle: `start` stitches in round 1, then `start` more in every round.
+  function circleRounds(start, rounds) {
+    if (!isPosInt(start) || !isPosInt(rounds)) return { error: 'Enter whole numbers greater than zero.' };
+    if (rounds > 60) return { error: 'Enter 60 rounds or fewer.' };
+    var out = [];
+    for (var r = 1; r <= rounds; r++) {
+      var text = r === 1 ? start + ' stitches into the ring' : r === 2 ? 'inc in every stitch' :
+        (r % 2 ? '(' + (r - 2) + ' st, inc) ' + start + ' times' :
+          Math.floor((r - 2) / 2) + ' st, inc, (' + (r - 2) + ' st, inc) ' + (start - 1) + ' times, ' + Math.ceil((r - 2) / 2) + ' st');
+      out.push({ round: r, text: text, total: start * r });
+    }
+    return { rounds: out };
+  }
+
+  var TURNING = { sc: 1, hdc: 1, dc: 2, tr: 3 };
+  // Chains to make for a width: stitches (rounded to the repeat) plus the extra chains the first row needs.
+  function foundationChain(width, gauge, span, stitch, multiple, extra) {
+    if (!(stitch in TURNING)) return { error: 'Choose a stitch.' };
+    var r = castOn(width, gauge, span, multiple, extra);
+    if (r.error) return r;
+    return { stitches: r.stitches, chain: r.stitches + TURNING[stitch], turning: TURNING[stitch], actualWidth: r.actualWidth, exact: r.exact };
+  }
+
+  // Yarn for a blanket from a weighed swatch. Sizes in one unit, weights in one unit.
+  function yarnFromSwatch(swatchW, swatchH, swatchWeight, width, height, skeinWeight, extraPct) {
+    var v = [swatchW, swatchH, swatchWeight, width, height, skeinWeight];
+    for (var i = 0; i < v.length; i++) if (!(v[i] > 0)) return { error: 'Enter numbers greater than zero.' };
+    if (!(extraPct >= 0)) return { error: 'The extra must be 0 or more.' };
+    var weight = (width * height) / (swatchW * swatchH) * swatchWeight * (1 + extraPct / 100);
+    return { weight: weight, skeins: Math.ceil(weight / skeinWeight - 1e-9) };
+  }
+
+  // Squares needed for a blanket of about width x height.
+  function motifCount(width, height, size, perMotif) {
+    if (!(width > 0) || !(height > 0) || !(size > 0)) return { error: 'Enter numbers greater than zero.' };
+    var across = Math.max(1, Math.round(width / size)), down = Math.max(1, Math.round(height / size));
+    return { across: across, down: down, total: across * down, width: across * size, height: down * size, yarn: perMotif > 0 ? across * down * perMotif : null };
+  }
+
   return {
+    crochetEvenly: crochetEvenly, circleRounds: circleRounds, foundationChain: foundationChain, yarnFromSwatch: yarnFromSwatch, motifCount: motifCount,
     castOn: castOn, shapeEvery: shapeEvery, pickUp: pickUp, buttonholes: buttonholes, writeButtonholeRow: writeButtonholeRow,
     spread: spread, runs: runs, increaseEvenly: increaseEvenly, decreaseEvenly: decreaseEvenly,
     tally: tally, writeRow: writeRow, convertGauge: convertGauge, widthFor: widthFor,

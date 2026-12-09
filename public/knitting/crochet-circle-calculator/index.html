@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crochet flat circle calculator: round-by-round increases</title>
+<meta name="description" content="Pick your stitch and the number of rounds. Get every round of a flat crochet circle written out with stitch counts, with the increases staggered so the circle stays round.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/crochet-circle-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Knitting &amp; Crochet Calculators</a>
+  <a href="/knitting/crochet-increase-decrease-evenly/">Increase / decrease evenly</a>
+  <a href="/knitting/crochet-circle-calculator/" aria-current="page">Flat circle</a>
+  <a href="/knitting/crochet-foundation-chain-calculator/">Foundation chain</a>
+  <a href="/knitting/crochet-blanket-yarn-calculator/">Blanket yarn</a>
+  <a href="/knitting/crochet-granny-square-calculator/">Granny squares</a>
+  <a href="./#knitting">Knitting tools</a>
+</header>
+<main>
+<h1>Crochet flat circle calculator</h1>
+<p class="lead">Every round of a flat circle written out, with the stitch count for each round.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="s">Stitch<select id="s"><option value="6">Single crochet (start with 6)</option><option value="8">Half double crochet (start with 8)</option><option value="12">Double crochet (start with 12)</option></select></label>
+    <label for="n">Rounds<input id="n" type="number" inputmode="numeric" min="1" max="60" step="1" value="8"></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>The rule behind a flat circle</h2>
+<p>Add the same number of stitches in every round as you started with. Start with 6 single crochet and every round gains 6: 6, 12, 18, 24. Taller stitches need a bigger start, because each round adds more height: about 8 for half double crochet and 12 for double crochet.</p>
+<h2>Why some rounds start with a few plain stitches</h2>
+<p>If every increase sits directly above the one below, the circle grows six corners. In the even rounds the calculator moves the first increase half a group later, which hides the corners. The stitch count is the same.</p>
+<h2>If your circle will not lie flat</h2>
+<p>A circle that ruffles has too many stitches: start with one or two fewer, or go down a hook size. A circle that curls into a bowl has too few: start with one or two more. Yarn and tension change the right number, so treat 6, 8 and 12 as starting points.</p>
+<p>In the result, <b>st</b> means one of your chosen stitch in each stitch, and <b>inc</b> means two in the same stitch.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out');
+  function show(){
+    var r=KnitCalc.circleRounds(Number(f.s.value),Number(f.n.value));
+    if(r.error){out.className='result error';out.innerHTML='<p></p>';out.firstChild.textContent=r.error;return;}
+    out.className='result';out.innerHTML='<table><thead><tr><th>Round</th><th>Work</th><th>Stitches</th></tr></thead><tbody></tbody></table>';
+    var tb=out.querySelector('tbody');
+    r.rounds.forEach(function(x){var tr=document.createElement('tr');[x.round,x.text,x.total].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);});
+  }
+  f.addEventListener('input',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Patterns use US crochet terms. Always check a count against your own swatch.</p></footer>
+</body>
+</html>
