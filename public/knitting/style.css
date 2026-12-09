@@ -26,6 +26,11 @@ fieldset label{display:flex;align-items:center;gap:8px;font-weight:400;min-heigh
 .result{margin-top:18px;padding:18px;border-radius:8px;background:var(--soft);font-family:system-ui,sans-serif}
 .result .big{font-size:24px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
 .result p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.result ol{margin:10px 0 0;padding-left:22px;font-size:15px}
+.result li{margin:6px 0}
+.figure{margin-top:14px;font-family:system-ui,sans-serif}
+.figure svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}
+.figure p{margin:8px 0 0;color:var(--muted);font-size:14px;text-align:center}
 .result.error{background:transparent;border:1px solid var(--err);color:var(--err)}
 .result.error p{color:var(--err);margin:0}
 ul.tools{list-style:none;padding:0;display:grid;gap:14px}

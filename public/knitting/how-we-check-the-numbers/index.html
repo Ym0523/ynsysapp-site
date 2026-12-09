@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How we check the numbers: the formula, a worked example and the test behind every calculator</title>
-<meta name="description" content="For each knitting, crochet, weaving and dyeing calculator on this site: the formula it uses, one example worked by hand, and the automated test that keeps it right.">
+<meta name="description" content="For each knitting, crochet, weaving, dyeing and quilting calculator on this site: the formula it uses, one example worked by hand, and the automated test that keeps it right.">
 <link rel="stylesheet" href="/knitting/style.css">
 <link rel="canonical" href="https://yodakiya.com/knitting/how-we-check-the-numbers/">
 </head>
@@ -27,7 +27,7 @@
 
 <h2>What the tests do not prove</h2>
 <ul>
-<li><strong>They prove the arithmetic, not the rule of thumb.</strong> A test can confirm that 10% take-up was added correctly. It cannot confirm that 10% is right for your yarn. Loom waste, take-up, sett from wraps, turning chains, depth of shade and mordant percentages are conventions that differ between teachers and suppliers. Checking those against published references is a separate job that is still in progress, as the <a href="/knitting/about/">About page</a> says.</li>
+<li><strong>They prove the arithmetic, not the rule of thumb.</strong> A test can confirm that 10% take-up was added correctly. It cannot confirm that 10% is right for your yarn. Loom waste, take-up, sett from wraps, turning chains, depth of shade, mordant percentages, and the extra allowed on a quilt backing or binding are conventions that differ between teachers and suppliers. Checking those against published references is a separate job that is still in progress, as the <a href="/knitting/about/">About page</a> says.</li>
 <li><strong>They cover the formulas, not the wording around them.</strong> The sentence a page builds from a result (rounding for display, "skein" or "skeins") is not tested automatically.</li>
 <li><strong>Unit switches on the dyeing pages are done in the page.</strong> Ounces are turned into grams with 1 oz = 28.3495 g before the formula runs. That constant is standard, but the step itself has no test of its own.</li>
 </ul>
@@ -149,6 +149,33 @@
 <p><strong>Formula.</strong> Water in ml = dry fiber weight in grams &times; liquor ratio. US gallons = ml &divide; 3,785.41.</p>
 <p><strong>Worked example.</strong> 100 g of fiber at 30:1: 100 &times; 30 = 3,000 ml = 3 liters, about 0.79 US gallons.</p>
 <p><strong>Test.</strong> <code class="t">dye amounts</code></p>
+
+<h2 id="quilting">Quilting</h2>
+
+<h3><a href="/knitting/quilt-backing-calculator/">Quilt backing</a></h3>
+<p><strong>Formula.</strong> Backing size = quilt top + twice the extra, each way. Panels of full fabric width are added until they cover the distance, with each seam taking one seam allowance from both panels. Fabric = panels &times; the other backing measurement, rounded up to 1/8 yard. Both seam directions are worked and compared.</p>
+<p><strong>Worked example.</strong> A 60 &times; 80 in top with 4 in extra, 40 in usable width and 1/2 in seams needs 68 &times; 88 in. Seams up and down: 2 panels make 79 in, each cut 88 in long: 176 in, so 5 yards. Seams side to side: 2 panels make only 79 in, so 3 panels, each 68 in long: 204 in, so 5 3/4 yards.</p>
+<p><strong>Test.</strong> <code class="t">quilt backing covers the quilt plus the extra in both layouts</code></p>
+
+<h3><a href="/knitting/quilt-binding-calculator/">Quilt binding</a></h3>
+<p><strong>Formula.</strong> Length needed = perimeter + extra. Strips cut across the fabric are added until strips &times; usable width, less one strip width for each diagonal join, reaches that length. Bias square side = square root of (length needed &times; strip width), rounded up to a whole inch.</p>
+<p><strong>Worked example.</strong> 60 &times; 80 in with 10 in extra: 280 + 10 = 290 in. With 2 1/2 in strips from 40 in fabric, 7 strips make 7 &times; 40 &minus; 6 &times; 2.5 = 265 in, so 8 strips (302.5 in), which use 20 in of fabric: 5/8 yard. Bias square: 290 &times; 2.5 = 725, and 27 &times; 27 = 729, so 27 in.</p>
+<p><strong>Test.</strong> <code class="t">quilt binding strips reach round the quilt and the bias square has the area</code></p>
+
+<h3><a href="/knitting/quilt-border-calculator/">Quilt borders</a></h3>
+<p><strong>Formula.</strong> Side borders = length of the top. Top and bottom borders = width of the top + 2 &times; (cut width &minus; 1/2 in). The new length grows by the same amount. Strips are joined end to end, losing 1/2 in a join, until they cover all four borders; if every border fits in one strip, four strips are used with no joins.</p>
+<p><strong>Worked example.</strong> A 48 1/2 &times; 60 1/2 in top with 4 1/2 in strips: sides 60 1/2 in; top and bottom 48.5 + 8 = 56 1/2 in; new size 56 1/2 &times; 68 1/2 in. Total 234 in; 6 strips make 6 &times; 40 &minus; 5 &times; 0.5 = 237.5 in. 6 &times; 4.5 = 27 in of fabric: 3/4 yard.</p>
+<p><strong>Test.</strong> <code class="t">quilt borders: the top and bottom strips span the quilt after the side borders are on</code></p>
+
+<h3><a href="/knitting/setting-triangles-calculator/">Setting triangles</a></h3>
+<p><strong>Formula.</strong> Side triangle square = finished block &times; 1.414 + 1 1/4 in, cut twice diagonally (4 triangles). Corner square = finished block &divide; 1.414 + 7/8 in, cut once (2 triangles). Both are rounded up to 1/8 in. Blocks = across &times; down + (across &minus; 1) &times; (down &minus; 1). Side triangles = 2 &times; (across &minus; 1) + 2 &times; (down &minus; 1).</p>
+<p><strong>Worked example.</strong> 12 in blocks, 3 across and 4 down: 12 + 6 = 18 blocks in diagonal rows of 1, 3, 5, 5, 3, 1. Side triangles: 4 + 6 = 10, from 3 squares of 18 1/4 in (16.97 + 1.25 = 18.22). Corners: 2 squares of 9 3/8 in (8.49 + 0.875 = 9.36). Size about 50.9 &times; 67.9 in.</p>
+<p><strong>Tests.</strong> <code class="t">setting triangles: block and triangle counts match the diagonal rows</code>, <code class="t">inch fractions read like a ruler</code></p>
+
+<h3><a href="/knitting/half-square-triangle-calculator/">Half-square triangles</a></h3>
+<p><strong>Formula.</strong> Exact cuts: finished + 7/8 in (2 at a time), unfinished &times; 1.414 + 1/2 in (4 at a time), 2 &times; finished + 1 3/4 in (8 at a time). Oversize cuts: finished + 1, unfinished &divide; 0.64 + 1/4, and 2 &times; finished + 2. Pairs of squares = units needed &divide; units per pair, rounded up.</p>
+<p><strong>Worked example.</strong> 3 in finished units (3 1/2 in unfinished), 30 needed. Exact: 3 7/8, 5 1/2 (4.95 + 0.5 = 5.45) and 7 3/4 in. Oversize: 4, 5 3/4 (5.47 + 0.25 = 5.72) and 8 in. Pairs: 15, 8 and 4; 8 at a time makes 32, two spare.</p>
+<p><strong>Test.</strong> <code class="t">half-square triangles: enough units, and the oversize cut is never smaller than the exact one</code>. It also checks by geometry that every exact cut from 1/2 to 12 in yields a unit of at least the unfinished size.</p>
 
 <h2>Check a result yourself</h2>
 <p>Put the numbers from a worked example above into the tool. You should see the same answer. Then change one number and work the formula by hand. If the tool and your pencil disagree, one of them is wrong, and we would like to know which.</p>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quilt border calculator: strip lengths, cutting list and yardage for butted borders</title>
+<meta name="description" content="Enter your quilt top's measurements and the border width. Get the length to cut each border, how many strips to cut and join, the yardage, the new size of the top and the order to sew.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/quilt-border-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+  <a href="/knitting/quilt-backing-calculator/">Backing</a>
+  <a href="/knitting/quilt-binding-calculator/">Binding</a>
+  <a href="/knitting/quilt-border-calculator/" aria-current="page">Borders</a>
+  <a href="/knitting/setting-triangles-calculator/">Setting triangles</a>
+  <a href="/knitting/half-square-triangle-calculator/">Half-square triangles</a>
+  <a href="/knitting/">All tools</a>
+</header>
+<main>
+<h1>Quilt border calculator</h1>
+<p class="lead">The exact length to cut each border, the strips to cut for them, and the size of the top afterward, ready for the next border.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="w">Quilt top width <small>inches, measured across the center, edge to edge</small><input id="w" type="number" inputmode="decimal" min="1" step="0.125" value="48.5"></label>
+    <label for="l">Quilt top length <small>inches, measured down the center</small><input id="l" type="number" inputmode="decimal" min="1" step="0.125" value="60.5"></label>
+  </div>
+  <div class="row">
+    <label for="c">Border strip, cut width <small>finished width + 1/2 in</small><input id="c" type="number" inputmode="decimal" min="1" step="0.25" value="4.5"></label>
+    <label for="usable">Usable fabric width<input id="usable" type="number" inputmode="decimal" min="10" step="1" value="40"></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>How the numbers are worked out</h2>
+<p>This page plans <b>butted borders</b>: the two side borders go on first, then the top and bottom borders run across the full width, covering the ends of the side borders.</p>
+<p><b>Side borders</b> are cut to the length of the quilt top, measured down the center: 60 1/2 in in the example.</p>
+<p><b>Top and bottom borders</b> are cut to the width of the top after the side borders are on. Each side border adds its cut width less 1/2 in (1/4 in is lost in the seam on the border and 1/4 in on the quilt edge it covers). With 4 1/2 in strips: 48.5 + 2 × 4 = 56 1/2 in.</p>
+<p><b>New size</b>: 56 1/2 × 68 1/2 in, edge to edge. Enter these numbers again to plan a second border.</p>
+<p><b>Strips.</b> The four borders total 60.5 + 60.5 + 56.5 + 56.5 = 234 in. Strips cut across 40 in fabric are sewn end to end, losing 1/2 in at each join. Six strips make 6 × 40 − 5 × 0.5 = 237.5 in, enough for 234. Six strips of 4 1/2 in use 27 in of fabric: 3/4 yard. When every border is shorter than the fabric is wide, the page gives one strip per border instead, with no joins.</p>
+<h2>Why you measure through the center</h2>
+<p>The edges of a pieced top stretch as it is handled and are often longer than the middle. If you sew a strip along the edge and cut off whatever is left, the border takes on that extra length and the quilt ripples. Cutting the border to the center measurement and easing the edge to fit pulls the quilt back to square.</p>
+<h2>Where instructions differ</h2>
+<p><b>One measurement or three.</b> Some instructions measure once through the center. Others measure in three places (the center and a few inches in from each edge) and use the average. If your three numbers differ a lot, look for the cause in the piecing before adding a border.</p>
+<p><b>Sides first or top first.</b> Sides first is the more common order, and it is what this page assumes. For top and bottom first, swap the width and length above and read "side" as "top and bottom".</p>
+<p><b>Joining strips.</b> This page allows for a straight join with 1/4 in seams. A diagonal join is less visible on a plain fabric but uses a strip width of length each time: allow one more strip if you are close. Borders cut along the length of the fabric need no joins and stretch less, at the cost of buying the full border length in yardage.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Measuring along the outside edge instead of across the middle.</li>
+<li>Sewing on a long strip and trimming the end, rather than cutting to length first and pinning at both ends, the center and the quarter points.</li>
+<li>Not measuring again after the side borders are on. The calculated top and bottom length assumes perfect 1/4 in seams. Check it against the quilt before you cut.</li>
+<li>Entering the finished border width. A border that shows 4 in is cut 4 1/2 in.</li>
+</ul>
+<p>Mitered borders need longer strips: each one is the edge it is sewn to plus twice the border width, plus a few inches to handle. This page does not plan them. For what comes after, see the <a href="/knitting/quilt-backing-calculator/">backing</a> and <a href="/knitting/quilt-binding-calculator/">binding</a> calculators.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out'),F=KnitCalc.inchFraction;
+  function n(id){return Number(f[id].value);}
+  function show(){
+    var r=KnitCalc.quiltBorders(n('w'),n('l'),n('c'),n('usable'));
+    if(KnitCalc.showError(out,r))return;
+    var c=F(n('c'));
+    var lines=['The top will then measure '+F(r.width)+' × '+F(r.length)+' in, edge to edge.',
+      r.pieced?'Total border length: '+F(r.total)+' in, from '+r.strips+' strips joined end to end. Buy '+F(r.yards)+' yd.':'Each border fits in one strip: 4 strips, no joins. Buy '+F(r.yards)+' yd.'];
+    var steps=['Cut '+r.strips+' strips '+c+' in wide across the fabric ('+F(r.fabric)+' in of fabric). Trim off the selvages.'];
+    if(r.pieced)steps.push('Sew the strips end to end with 1/4 in seams into one long strip. Press the seams open.');
+    steps.push('Cut 2 side borders '+F(r.side)+' in long.');
+    steps.push('Pin each one to a side of the quilt at both ends and the center, then in between. Sew, easing the quilt to fit. Press toward the border.');
+    steps.push('Measure across the center again, borders included. It should be '+F(r.topBottom)+' in. If not, use your measurement.');
+    steps.push('Cut 2 borders that length for the top and bottom. Pin, sew and press the same way.');
+    KnitCalc.showList(out,'Sides: 2 strips '+F(r.side)+' in. Top and bottom: 2 strips '+F(r.topBottom)+' in',lines,steps);
+  }
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Measure your own quilt top before cutting: seams vary. <a href="/knitting/about/">About this site</a></p></footer>
+</body>
+</html>

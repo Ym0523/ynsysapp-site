@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setting triangles calculator for on-point quilts: cut sizes, counts and row order</title>
+<meta name="description" content="For a quilt set on point: the size of square to cut for side and corner setting triangles, how many of each, the number of blocks, the finished size, a layout diagram and the diagonal rows to sew.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/setting-triangles-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+  <a href="/knitting/quilt-backing-calculator/">Backing</a>
+  <a href="/knitting/quilt-binding-calculator/">Binding</a>
+  <a href="/knitting/quilt-border-calculator/">Borders</a>
+  <a href="/knitting/setting-triangles-calculator/" aria-current="page">Setting triangles</a>
+  <a href="/knitting/half-square-triangle-calculator/">Half-square triangles</a>
+  <a href="/knitting/">All tools</a>
+</header>
+<main>
+<h1>Setting triangles calculator</h1>
+<p class="lead">For blocks set on point: what to cut for the side and corner triangles, how many blocks you need, and the diagonal rows in sewing order.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="b">Finished block size <small>inches, without seam allowances</small><input id="b" type="number" inputmode="decimal" min="1" step="0.5" value="12"></label>
+    <label for="a">Blocks across <small>points along the top edge</small><input id="a" type="number" inputmode="numeric" min="1" step="1" value="3"></label>
+    <label for="d">Blocks down <small>points along the side edge</small><input id="d" type="number" inputmode="numeric" min="1" step="1" value="4"></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+<div id="fig" class="figure"></div>
+</div>
+<h2>How the numbers are worked out</h2>
+<p>A square turned on point is as wide as its diagonal: finished block size × 1.414. A 12 in block measures 16.97 in from point to point.</p>
+<p><b>Side triangles</b> fill the gaps along the edges. Cut a square of finished block size × 1.414 + 1 1/4 in, then cut it from corner to corner both ways to get four triangles. For a 12 in block: 16.97 + 1.25 = 18.22, rounded up to 18 1/4 in. Cutting this way puts the straight grain on the long edge, which becomes the outside edge of the quilt, so the edge does not stretch.</p>
+<p><b>Corner triangles.</b> Cut a square of finished block size ÷ 1.414 + 7/8 in, then cut it once from corner to corner to get two triangles. For a 12 in block: 8.49 + 0.875 = 9.36, rounded up to 9 3/8 in. You always need four corner triangles, so cut two squares.</p>
+<p><b>Counts.</b> With 3 blocks across and 4 down there are 3 × 4 = 12 blocks in the main rows and 2 × 3 = 6 in the gaps between them: 18 blocks. Side triangles: 2 along the top, 2 along the bottom and 3 down each side, 10 in all, from 3 squares (2 triangles left over).</p>
+<p><b>Finished size</b> = blocks across × block × 1.414 by blocks down × block × 1.414, before any border: about 50.9 × 67.9 in for this example.</p>
+<h2>Where instructions differ</h2>
+<p><b>Rounding.</b> Some instructions round the cut size up to the next 1/8 in, as this page does. Others round up to the next 1/4 or 1/2 in on purpose, so the triangles are oversize and the blocks "float" inside the edge; the quilt is then trimmed square, leaving a 1/4 in seam allowance beyond the block points. If you are new to on-point settings, cutting a little large and trimming is the forgiving choice.</p>
+<p><b>1.414 or 1.41.</b> Both appear in print. The difference is less than 1/16 in on a 12 in block and disappears in the rounding.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Cutting the side triangles by halving a square once. That puts the stretchy bias edge on the outside of the quilt, and the edge ripples.</li>
+<li>Using the unfinished block size (with seam allowances) in the formula. Use the finished size: a block that measures 12 1/2 in before sewing is a 12 in block.</li>
+<li>Sewing in straight rows. An on-point quilt is sewn in diagonal rows, each ending in a setting triangle, and the four corners go on last.</li>
+<li>Planning alternate plain squares and forgetting they are counted here as blocks: the 6 "in between" blocks in the example can be plain squares, cut at finished size + 1/2 in.</li>
+</ul>
+<p>When the top is together, the <a href="/knitting/quilt-border-calculator/">border calculator</a> gives the strips to cut for its edges.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out'),fig=document.getElementById('fig'),F=KnitCalc.inchFraction;
+  var NS='http://www.w3.org/2000/svg';
+  function n(id){return Number(f[id].value);}
+  function el(name,attrs,style){var e=document.createElementNS(NS,name);for(var k in attrs)e.setAttribute(k,attrs[k]);if(style)e.setAttribute('style',style);return e;}
+  function draw(a,d,r){
+    fig.textContent='';
+    if(a>12||d>12){var p=document.createElement('p');p.textContent='The diagram is drawn for layouts up to 12 blocks each way.';fig.appendChild(p);return;}
+    var h=Math.min(150/a,190/d),pad=6,W=2*a*h,H=2*d*h;
+    var svg=el('svg',{viewBox:'0 0 '+(W+pad*2)+' '+(H+pad*2),role:'img'});
+    svg.setAttribute('aria-label','On-point layout: '+r.blocks+' blocks shown as diamonds in '+r.rows.length+' diagonal rows, with '+r.sideTriangles+' side triangles along the edges and 4 corner triangles.');
+    svg.appendChild(el('rect',{x:pad,y:pad,width:W,height:H},'fill:var(--soft);stroke:var(--ink);stroke-width:1.5'));
+    function diamond(cx,cy,alt){svg.appendChild(el('polygon',{points:[cx,cy-h,cx+h,cy,cx,cy+h,cx-h,cy].map(function(v,i){return (v+pad).toFixed(1);}).join(' ')},'fill:'+(alt?'var(--bg)':'var(--card)')+';stroke:var(--ink);stroke-width:1'));}
+    for(var j=0;j<d;j++)for(var i=0;i<a;i++)diamond((2*i+1)*h,(2*j+1)*h,false);
+    for(j=0;j<d-1;j++)for(i=0;i<a-1;i++)diamond((2*i+2)*h,(2*j+2)*h,true);
+    fig.appendChild(svg);
+    var cap=document.createElement('p');cap.textContent='Diamonds: blocks. Tinted triangles along the edges and in the corners: setting triangles.';fig.appendChild(cap);
+  }
+  function show(){
+    var a=n('a'),d=n('d'),r=KnitCalc.settingTriangles(n('b'),a,d);
+    if(KnitCalc.showError(out,r)){fig.textContent='';return;}
+    var lines=[r.blocks+' blocks in all: '+(a*d)+' in the main rows and '+((a-1)*(d-1))+' between them.',
+      'Finished size before borders: about '+r.width.toFixed(1)+' × '+r.height.toFixed(1)+' in.'];
+    var steps=[];
+    if(r.sideSquares)steps.push('Side triangles: cut '+r.sideSquares+' square'+(r.sideSquares>1?'s':'')+' '+F(r.sideSquare)+' × '+F(r.sideSquare)+' in. Cut each from corner to corner both ways: '+(r.sideSquares*4)+' triangles (you need '+r.sideTriangles+').');
+    steps.push('Corner triangles: cut 2 squares '+F(r.cornerSquare)+' × '+F(r.cornerSquare)+' in. Cut each once from corner to corner: 4 triangles.');
+    steps.push('Lay everything out as in the diagram. Sew '+r.rows.length+' diagonal row'+(r.rows.length>1?'s':'')+' with this many blocks: '+r.rows.join(', ')+'.');
+    if(r.sideSquares)steps.push('Sew a side triangle to each end of every row, except the two row ends that finish at a corner of the quilt.');
+    steps.push('Join the rows, then sew the 4 corner triangles on last.');
+    steps.push('Trim the edges straight, leaving 1/4 in beyond the block points.');
+    KnitCalc.showList(out,(r.sideSquares?'Side triangles from '+F(r.sideSquare)+' in squares, corners':'Corner triangles')+' from '+F(r.cornerSquare)+' in squares',lines,steps);
+    draw(a,d,r);
+  }
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Cut one test square before cutting them all. <a href="/knitting/about/">About this site</a></p></footer>
+</body>
+</html>

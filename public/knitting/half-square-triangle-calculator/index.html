@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half-square triangle calculator: squares to cut for 2, 4 or 8 at a time, with steps</title>
+<meta name="description" content="Enter the finished size and how many half-square triangles you need. Get the size and number of squares to cut for the 2, 4 or 8 at a time method, exact or oversize for trimming, with the sewing steps.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/half-square-triangle-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+  <a href="/knitting/quilt-backing-calculator/">Backing</a>
+  <a href="/knitting/quilt-binding-calculator/">Binding</a>
+  <a href="/knitting/quilt-border-calculator/">Borders</a>
+  <a href="/knitting/setting-triangles-calculator/">Setting triangles</a>
+  <a href="/knitting/half-square-triangle-calculator/" aria-current="page">Half-square triangles</a>
+  <a href="/knitting/">All tools</a>
+</header>
+<main>
+<h1>Half-square triangle calculator</h1>
+<p class="lead">How big to cut the squares, how many pairs you need for the number of units you want, and the steps for the method you choose.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="fin">Finished size <small>inches, as sewn into the quilt</small><input id="fin" type="number" inputmode="decimal" min="0.5" step="0.25" value="3"></label>
+    <label for="cnt">Units needed<input id="cnt" type="number" inputmode="numeric" min="1" step="1" value="30"></label>
+  </div>
+  <label for="m">Method<select id="m"><option value="2">2 at a time (one diagonal)</option><option value="4">4 at a time (sew round the edge)</option><option value="8" selected>8 at a time (both diagonals)</option></select></label>
+  <fieldset><legend>Cutting</legend>
+    <label><input type="radio" name="t" value="trim" checked> Oversize, then trim each unit</label>
+    <label><input type="radio" name="t" value="exact"> Exact, no trimming</label>
+  </fieldset>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>How the numbers are worked out</h2>
+<p>A half-square triangle unit is a square made of two triangles. Its <b>unfinished size</b>, before it is sewn to its neighbors, is the finished size + 1/2 in. A 3 in finished unit is trimmed to 3 1/2 in.</p>
+<table>
+<thead><tr><th>Method</th><th>Exact cut</th><th>Oversize cut</th><th>3 in finished</th></tr></thead>
+<tbody>
+<tr><td>2 at a time</td><td>finished + 7/8</td><td>finished + 1</td><td>3 7/8 or 4</td></tr>
+<tr><td>4 at a time</td><td>unfinished × 1.414 + 1/2</td><td>unfinished ÷ 0.64 + 1/4</td><td>5 1/2 or 5 3/4</td></tr>
+<tr><td>8 at a time</td><td>2 × finished + 1 3/4</td><td>2 × finished + 2</td><td>7 3/4 or 8</td></tr>
+</tbody>
+</table>
+<p>Exact cuts are rounded up to the next 1/8 in. The oversize cut for 4 at a time is rounded up to the next 1/4 in.</p>
+<p><b>Pairs of squares</b> = units needed ÷ units per pair, rounded up. Thirty units, 8 at a time, need 4 pairs (4 squares of each fabric), which make 32: two spare.</p>
+<p><b>Where 7/8 comes from.</b> A square cut in half on the diagonal needs 1/4 in for the seam on each short side and a little over 3/8 in where the seam runs across the points. Together that is 7/8 in. The 8 at a time method is four of the same thing side by side, so it is twice the size: 2 × (finished + 7/8).</p>
+<h2>Where instructions differ</h2>
+<p><b>Exact or oversize.</b> The 7/8 in rule is exact only if the cutting, the 1/4 in seam and the pressing are all exact. Many teachers add a full inch instead, and trim each unit to size with the diagonal of a square ruler on the seam. That costs a little fabric and a lot less frustration.</p>
+<p><b>8 at a time.</b> Charts that allow for trimming give 2 × finished + 2 (a 6 in square for 2 in finished units). One publisher writes it as 2 × (finished + 7/8) + 1/4, which is the same number. Some charts list smaller squares; check any chart against the exact figure here before you cut, because a square below it cannot give units of the right size.</p>
+<p><b>4 at a time.</b> Charts use "unfinished size ÷ 0.64", some with 1/4 in added, and round to the nearest or the next 1/4 in, so two charts can differ by 1/4 in for the same unit. The exact figure on this page comes from the geometry: the units come out at the cut size ÷ 1.414, less about 3/8 in. For small units the ÷ 0.64 rule without the extra 1/4 in gives a square that is slightly too small.</p>
+<h2>Which method to choose</h2>
+<ul>
+<li><b>2 at a time</b> keeps the outside edges of every unit on the straight grain. Best for a few units or scrappy quilts where every pair is different.</li>
+<li><b>4 at a time</b> is quick, but all four outside edges of each unit are on the bias and stretch easily. Starch the fabric first and handle the units lightly.</li>
+<li><b>8 at a time</b> is the fastest way to make many identical units, and the outside edges are on the straight grain.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li>Entering the unfinished size. If the pattern says "trim to 3 1/2 in", the finished size is 3 in.</li>
+<li>Ironing back and forth along the diagonal seam, which stretches it. Press by setting the iron down and lifting it.</li>
+<li>Trimming without lining the ruler's diagonal up with the seam. The seam must run exactly into two corners.</li>
+</ul>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out'),F=KnitCalc.inchFraction;
+  function show(){
+    var m=Number(f.m.value),trim=f.t.value==='trim',cnt=Number(f.cnt.value),r=KnitCalc.hstCut(Number(f.fin.value),cnt,m,trim);
+    if(KnitCalc.showError(out,r))return;
+    var c=F(r.cut),u=F(r.unfinished);
+    var lines=[r.pairs+' pair'+(r.pairs>1?'s':'')+' × '+m+' = '+r.made+' units'+(r.spare?' ('+r.spare+' spare).':'.'),'Each unit must measure '+u+' in square before it is sewn into the quilt.'];
+    var steps=['Cut '+r.pairs+' square'+(r.pairs>1?'s':'')+' '+c+' × '+c+' in from each of the two fabrics.'];
+    if(m===2)steps.push('Draw one diagonal line on the wrong side of the lighter square of each pair.','Place the pair right sides together. Sew 1/4 in from the line on both sides of it.','Cut on the drawn line: 2 units.');
+    else if(m===4)steps.push('Place each pair right sides together. Sew 1/4 in from the edge all the way round the square.','Cut from corner to corner both ways: 4 units.','Handle gently: the outside edges are on the bias.');
+    else steps.push('Draw both diagonal lines on the wrong side of the lighter square of each pair.','Place the pair right sides together. Sew 1/4 in from each line, on both sides of it: 4 lines of stitching.','Cut the square in half top to bottom and side to side through the center, then cut on both drawn lines: 8 units.');
+    steps.push('Press each unit open, seam toward the darker fabric.');
+    steps.push(trim?'Trim each unit to '+u+' × '+u+' in, with the ruler\'s diagonal line on the seam.':'Check each unit measures '+u+' × '+u+' in. There is nothing to trim, so cut and sew accurately.');
+    KnitCalc.showList(out,'Cut '+r.pairs+' pair'+(r.pairs>1?'s':'')+' of '+c+' in squares',lines,steps);
+  }
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Sew one test pair and measure it before cutting the rest. <a href="/knitting/about/">About this site</a></p></footer>
+</body>
+</html>

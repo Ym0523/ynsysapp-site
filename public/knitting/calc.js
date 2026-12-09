@@ -334,7 +334,96 @@
     return { ml: ml, liters: ml / 1000, usGallons: ml / 3785.41 };
   }
 
+  // ---- Quilting (all lengths in inches) ----
+  function ceilTo(x, step) { return Math.ceil(x / step - 1e-9) * step; }
+  // Nearest 1/8 written the way a ruler reads: 9.375 -> "9 3/8".
+  function inchFraction(x) {
+    var e = Math.round(x * 8), whole = Math.floor(e / 8), r = e % 8, d = 8;
+    if (!r) return String(whole);
+    while (r % 2 === 0) { r /= 2; d /= 2; }
+    return (whole ? whole + ' ' : '') + r + '/' + d;
+  }
+  // Smallest number of pieces, each `usable` long, that reach `need` when every join loses `loss`.
+  function piecesFor(need, usable, loss) {
+    var n = 1;
+    while (n * usable - (n - 1) * loss < need - 1e-9) n++;
+    return n;
+  }
+  // Backing: the quilt plus `extra` on every side, pieced from fabric `usable` wide with seams of `seam`.
+  // "vertical" has seams running top to bottom; "horizontal" has them running side to side.
+  function quiltBacking(width, length, extra, usable, seam) {
+    if (!(width > 0) || !(length > 0) || !(usable > 0)) return { error: 'Enter numbers greater than zero.' };
+    if (!(extra >= 0) || !(seam >= 0)) return { error: 'Allowances must be 0 or more.' };
+    if (usable <= 2 * seam + 1) return { error: 'The fabric is too narrow for that seam allowance.' };
+    var needW = width + 2 * extra, needL = length + 2 * extra;
+    function layout(across, along) {
+      var n = piecesFor(across, usable, 2 * seam);
+      return { panels: n, cut: along, total: n * along, yards: ceilTo(n * along / 36, 0.125), pieced: n * usable - (n - 1) * 2 * seam };
+    }
+    var v = layout(needW, needL), h = layout(needL, needW);
+    return { needWidth: needW, needLength: needL, vertical: v, horizontal: h, best: h.total <= v.total ? 'horizontal' : 'vertical' };
+  }
+  // Binding: perimeter plus `extra`. Straight strips cut across the fabric lose one strip width at each diagonal join.
+  // The bias square uses the area rule: side = square root of (length x strip width), rounded up to a whole inch.
+  function quiltBinding(width, length, stripWidth, usable, extra) {
+    if (!(width > 0) || !(length > 0) || !(stripWidth > 0) || !(usable > 0)) return { error: 'Enter numbers greater than zero.' };
+    if (!(extra >= 0)) return { error: 'The extra length must be 0 or more.' };
+    if (usable <= stripWidth * 2) return { error: 'The fabric must be more than twice as wide as the strip.' };
+    var perimeter = 2 * (width + length), need = perimeter + extra, strips = piecesFor(need, usable, stripWidth);
+    var side = Math.ceil(Math.sqrt(need * stripWidth) - 1e-9);
+    return { perimeter: perimeter, need: need, strips: strips, made: strips * usable - (strips - 1) * stripWidth,
+      fabric: strips * stripWidth, yards: ceilTo(strips * stripWidth / 36, 0.125), biasSquare: side, biasYield: side * side / stripWidth };
+  }
+  // On-point setting: `across` blocks in each full row and `down` full rows, with one fewer in the rows between.
+  function settingTriangles(block, across, down) {
+    if (!(block > 0)) return { error: 'Enter a block size greater than zero.' };
+    if (!isPosInt(across) || !isPosInt(down)) return { error: 'Blocks across and down must be whole numbers.' };
+    if (across > 30 || down > 30) return { error: 'Enter 30 blocks or fewer each way.' };
+    var side = 2 * (across - 1) + 2 * (down - 1), rows = [];
+    for (var k = 1; k <= across + down - 1; k++) rows.push(2 * Math.min(k, across + down - k, across, down) - 1);
+    return { blocks: across * down + (across - 1) * (down - 1), sideTriangles: side, sideSquares: Math.ceil(side / 4),
+      sideSquare: ceilTo(block * 1.414 + 1.25, 0.125), cornerSquares: 2, cornerSquare: ceilTo(block / 1.414 + 0.875, 0.125),
+      width: across * block * 1.414, height: down * block * 1.414, rows: rows };
+  }
+  // Half-square triangles made 2, 4 or 8 at a time from pairs of squares. `trim` cuts oversize so each unit can be squared up.
+  function hstCut(finished, count, method, trim) {
+    if (!(finished > 0)) return { error: 'Enter a finished size greater than zero.' };
+    if (!isPosInt(count)) return { error: 'Enter how many units you need as a whole number.' };
+    if (method !== 2 && method !== 4 && method !== 8) return { error: 'Choose 2, 4 or 8 at a time.' };
+    var unfinished = finished + 0.5, cut;
+    if (method === 2) cut = ceilTo(finished + (trim ? 1 : 0.875), 0.125);
+    else if (method === 8) cut = ceilTo(2 * finished + (trim ? 2 : 1.75), 0.125);
+    else {
+      // Geometry: the unit comes out at cut / 1.414 - 0.354. Charts use unfinished / 0.64 (+ 1/4) and trim down.
+      var exact = ceilTo(unfinished * Math.SQRT2 + 0.5, 0.125);
+      cut = trim ? Math.max(ceilTo(unfinished / 0.64 + 0.25, 0.25), exact) : exact;
+    }
+    var pairs = Math.ceil(count / method);
+    return { unfinished: unfinished, cut: cut, pairs: pairs, made: pairs * method, spare: pairs * method - count };
+  }
+  // Butted borders, sides first. Width and length are the quilt top measured through the center, raw edge to raw edge.
+  // `cut` is the cut width of the border strip; seams are 1/4 in.
+  function quiltBorders(width, length, cut, usable) {
+    if (!(width > 0) || !(length > 0) || !(usable > 0)) return { error: 'Enter numbers greater than zero.' };
+    if (!(cut > 0.5)) return { error: 'The cut width must be more than 1/2 in, or nothing shows after the seams.' };
+    if (usable <= 1) return { error: 'The fabric is too narrow.' };
+    var newW = width + 2 * cut - 1, newL = length + 2 * cut - 1, total = 2 * length + 2 * newW;
+    var pieced = length > usable || newW > usable, strips = pieced ? piecesFor(total, usable, 0.5) : 4;
+    return { side: length, topBottom: newW, width: newW, length: newL, total: total, pieced: pieced, strips: strips,
+      fabric: strips * cut, yards: ceilTo(strips * cut / 36, 0.125) };
+  }
+  // Shared by the pages: a headline, plain lines, then numbered steps. Text only, never HTML.
+  function showList(out, big, lines, steps) {
+    out.className = 'result'; out.textContent = '';
+    function add(parent, tag, text) { var e = out.ownerDocument.createElement(tag); if (text) e.textContent = text; parent.appendChild(e); return e; }
+    add(out, 'div', big).className = 'big';
+    (lines || []).forEach(function (t) { add(out, 'p', t); });
+    if (steps && steps.length) { var ol = add(out, 'ol'); steps.forEach(function (t) { add(ol, 'li', t); }); }
+  }
+
   return {
+    quiltBacking: quiltBacking, quiltBinding: quiltBinding, settingTriangles: settingTriangles, hstCut: hstCut, quiltBorders: quiltBorders,
+    inchFraction: inchFraction, ceilTo: ceilTo, piecesFor: piecesFor, showList: showList,
     dyeAmount: dyeAmount, stockSolution: stockSolution, percentOfFiber: percentOfFiber, dyeBath: dyeBath, GRAMS_PER_OZ: GRAMS_PER_OZ,
     warpPlan: warpPlan, weftNeed: weftNeed, settFromWraps: settFromWraps, sleyPattern: sleyPattern, stripeEnds: stripeEnds, showError: showError,
     crochetEvenly: crochetEvenly, circleRounds: circleRounds, foundationChain: foundationChain, yarnFromSwatch: yarnFromSwatch, motifCount: motifCount,

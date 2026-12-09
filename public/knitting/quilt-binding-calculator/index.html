@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quilt binding calculator: strips to cut, yardage, and the square for bias binding</title>
+<meta name="description" content="Enter your quilt size and strip width to get a cutting list for straight-grain binding (how many strips, how much fabric) or the size of square to cut for continuous bias binding, with the steps.">
+<link rel="stylesheet" href="/knitting/style.css">
+<link rel="canonical" href="https://yodakiya.com/knitting/quilt-binding-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/knitting/">Fiber Craft Calculators</a>
+  <a href="/knitting/quilt-backing-calculator/">Backing</a>
+  <a href="/knitting/quilt-binding-calculator/" aria-current="page">Binding</a>
+  <a href="/knitting/quilt-border-calculator/">Borders</a>
+  <a href="/knitting/setting-triangles-calculator/">Setting triangles</a>
+  <a href="/knitting/half-square-triangle-calculator/">Half-square triangles</a>
+  <a href="/knitting/">All tools</a>
+</header>
+<main>
+<h1>Quilt binding calculator</h1>
+<p class="lead">A cutting list for straight-grain binding, or the square to cut for continuous bias binding, with the joins counted.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="w">Quilt width <small>inches</small><input id="w" type="number" inputmode="decimal" min="1" step="0.5" value="60"></label>
+    <label for="l">Quilt length <small>inches</small><input id="l" type="number" inputmode="decimal" min="1" step="0.5" value="80"></label>
+  </div>
+  <div class="row">
+    <label for="sw">Strip width <small>cut width, inches</small><select id="sw"><option value="2">2</option><option value="2.25">2 1/4</option><option value="2.5" selected>2 1/2</option><option value="3">3</option></select></label>
+    <label for="extra">Extra length <small>for corners and the final join</small><input id="extra" type="number" inputmode="decimal" min="0" step="1" value="10"></label>
+    <label for="usable">Usable fabric width<input id="usable" type="number" inputmode="decimal" min="10" step="1" value="40"></label>
+  </div>
+  <fieldset><legend>Binding</legend>
+    <label><input type="radio" name="kind" value="straight" checked> Straight grain, cut across the fabric</label>
+    <label><input type="radio" name="kind" value="bias"> Continuous bias from a square</label>
+  </fieldset>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>How the numbers are worked out</h2>
+<p><b>Length needed</b> = 2 × width + 2 × length + the extra. A 60 × 80 in quilt has a perimeter of 280 in; with 10 in extra you need 290 in of binding.</p>
+<p><b>Straight-grain strips.</b> Strips are cut from selvage to selvage and joined end to end with diagonal seams. A diagonal join overlaps the two strips by one strip width, so every join costs that much length. Seven 40 in strips of 2 1/2 in binding make 7 × 40 − 6 × 2.5 = 265 in, which is short of 290. Eight make 302.5 in. Dividing 290 by 40 gives the same answer here, but on some sizes the joins push you to one more strip, and this page counts them.</p>
+<p><b>Fabric</b> = number of strips × strip width. Eight strips of 2 1/2 in use 20 in of fabric, so buy 5/8 yard.</p>
+<p><b>Bias from a square.</b> A square cut into one continuous bias strip gives roughly its area divided by the strip width. So the side of the square is the square root of (length needed × strip width), rounded up to a whole inch. For 290 in of 2 1/2 in binding: 290 × 2.5 = 725, and the square root is 26.9, so cut a 27 in square.</p>
+<h2>Where instructions differ</h2>
+<p><b>The extra length.</b> Ten inches is the most common figure. Some teachers add 12, and some 15 to 20, to leave a longer tail for the final join. The corners themselves use very little. Change the number above to match the method you were taught.</p>
+<p><b>Strip width.</b> 2 1/2 in is the usual width for a double-fold binding. Many quilters cut 2 1/4 in for a narrower, fuller binding. Thick batting needs the wider strip.</p>
+<p><b>The bias square is an estimate.</b> The area rule does not allow for the two seams that turn the square into a tube. Published charts round up, and so does this page, but if your square comes out exactly at the root (for example 300 in of 3 in binding from a 30 in square), cut it an inch larger.</p>
+<h2>When to use bias binding</h2>
+<p>Straight-grain binding is enough for a quilt with straight edges and uses less fabric. Cut on the bias when the edge is curved or scalloped, because bias stretches round the curve, or when you want a stripe to run diagonally.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Joining strips with a straight seam. It works, but all the seam allowances land in one spot and make a lump. A diagonal seam spreads them out.</li>
+<li>Measuring the quilt top before it is quilted and trimmed. Quilting draws the quilt in. Measure the trimmed quilt.</li>
+<li>Counting the strip as 42 or 44 in long. After the selvages come off, about 40 in is left.</li>
+</ul>
+<p>For the backing of the same quilt, use the <a href="/knitting/quilt-backing-calculator/">backing calculator</a>.</p>
+</main>
+<script src="/knitting/calc.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f'),out=document.getElementById('out'),F=KnitCalc.inchFraction;
+  function n(id){return Number(f[id].value);}
+  function show(){
+    var r=KnitCalc.quiltBinding(n('w'),n('l'),n('sw'),n('usable'),n('extra'));
+    if(KnitCalc.showError(out,r))return;
+    var sw=F(n('sw')),lines=['Binding needed: '+F(r.perimeter)+' in round the quilt + '+F(n('extra'))+' in extra = '+F(r.need)+' in.'];
+    if(f.kind.value==='bias'){
+      lines.push('A '+r.biasSquare+' in square gives about '+Math.floor(r.biasYield)+' in of '+sw+' in bias strip, before the seams.');
+      KnitCalc.showList(out,'Cut a '+r.biasSquare+' in square',lines,[
+        'Cut a '+r.biasSquare+' × '+r.biasSquare+' in square on the straight grain.',
+        'Cut it in half from corner to corner.',
+        'Sew the two triangles together along two straight-grain edges with a 1/4 in seam, to make a parallelogram. Press the seam open.',
+        'On the wrong side, draw lines '+sw+' in apart, parallel to the long bias edges.',
+        'Bring the two short edges together to make a tube, offset by one line so that the first line meets the second. Sew with a 1/4 in seam and press open.',
+        'Cut along the line in one continuous spiral.'
+      ]);
+    }else{
+      lines.push(r.strips+' strips joined make '+F(r.made)+' in ('+(r.strips-1)+' diagonal join'+(r.strips===2?'':'s')+', each using '+sw+' in).');
+      KnitCalc.showList(out,'Cut '+r.strips+' strip'+(r.strips>1?'s':'')+' '+sw+' in wide. Buy '+F(r.yards)+' yd',lines,[
+        'Cut '+r.strips+' strip'+(r.strips>1?'s':'')+', '+sw+' in wide, from selvage to selvage ('+F(r.fabric)+' in of fabric).',
+        'Trim off the selvages.',
+        r.strips>1?'Lay two strip ends right sides together at a right angle. Sew from corner to corner across the overlap, trim to 1/4 in and press open. Repeat until all '+r.strips+' strips are one length.':'One strip is long enough: no joins.',
+        'Fold the strip in half lengthwise, wrong sides together, and press.',
+        'Sew it round the quilt, starting in the middle of one side and leaving a tail unsewn at the start for the final join.'
+      ]);
+    }
+  }
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type leaves your browser. Measure the quilted, trimmed quilt before you cut the binding. <a href="/knitting/about/">About this site</a></p></footer>
+</body>
+</html>
