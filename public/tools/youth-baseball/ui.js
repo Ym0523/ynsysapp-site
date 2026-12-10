@@ -10,6 +10,12 @@
     area.value = saved || SAMPLE;
   }
   function saveRoster(area) { try { localStorage.setItem(KEY, area.value); } catch (e) {} }
+  var SEASON = 'coach-season-v1';
+  function loadSeason() {
+    try { var g = JSON.parse(localStorage.getItem(SEASON) || '[]'); return Array.isArray(g) ? g : []; } catch (e) { return []; }
+  }
+  function saveSeason(games) { try { localStorage.setItem(SEASON, JSON.stringify(games)); return true; } catch (e) { return false; } }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function fail(out, r) {
     if (!r.error) { out.className = 'result'; return false; }
     out.className = 'result error'; out.replaceChildren(el('p', r.error)); return true;
@@ -27,5 +33,5 @@
     t.appendChild(tb); wrap.appendChild(t); return wrap;
   }
   function printButton() { var b = el('button', 'Print this', 'act'); b.type = 'button'; b.addEventListener('click', function () { window.print(); }); return b; }
-  window.CoachUI = { el: el, lines: lines, loadRoster: loadRoster, saveRoster: saveRoster, fail: fail, table: table, printButton: printButton };
+  window.CoachUI = { loadSeason: loadSeason, saveSeason: saveSeason, today: today, el: el, lines: lines, loadRoster: loadRoster, saveRoster: saveRoster, fail: fail, table: table, printButton: printButton };
 })();

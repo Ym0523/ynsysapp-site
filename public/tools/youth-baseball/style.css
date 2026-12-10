@@ -65,3 +65,10 @@ table.grid td.sum{font-variant-numeric:tabular-nums}
   table.grid th,table.grid td{border:1px solid #000;padding:5pt 6pt}
   table.grid td.bench{opacity:1}
 }
+table.entry th:first-child{white-space:normal;overflow-wrap:anywhere;min-width:5.5rem}
+table.entry input[type=number]{width:4rem;min-height:44px;padding:6px 8px;font-size:17px}
+table.entry input[type=checkbox]{width:22px;height:22px}
+ul.games{list-style:none;padding:0;font-size:15px}
+ul.games li{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;border-top:1px solid var(--line);padding:.35rem 0}
+ul.games button.act{margin:0;min-height:40px;padding:.3rem .7rem;font-weight:400}
+@media print{ul.games{display:none!important}}

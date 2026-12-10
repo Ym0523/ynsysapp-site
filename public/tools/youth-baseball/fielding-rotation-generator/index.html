@@ -15,6 +15,7 @@
   <a href="/tools/youth-baseball/batting-order-rotation/">Batting order</a>
   <a href="/tools/youth-baseball/lineup-card-maker/">Lineup card</a>
   <a href="/tools/youth-baseball/pitch-count-rest-calculator/">Pitch count</a>
+  <a href="/tools/youth-baseball/playing-time-tracker/">Playing time</a>
   <a href="/tools/">All tools</a>
 </header>
 <main>
@@ -58,7 +59,7 @@
 <li>Changing the plan during the game from memory. Print it and cross things out, so that the last inning still adds up.</li>
 </ul>
 <p>How this page is checked: an automated test builds the plan for every roster from 7 to 16 players and every game length from 1 to 9 innings, and fails if a position is empty, a player appears twice, bench innings differ by more than one, or anyone sits twice in a row when half the team or fewer sit.</p>
-<p>Next: set the <a href="/tools/youth-baseball/batting-order-rotation/">batting order</a>, or put both on one <a href="/tools/youth-baseball/lineup-card-maker/">lineup card</a>.</p>
+<p>Next: set the <a href="/tools/youth-baseball/batting-order-rotation/">batting order</a>, or put both on one <a href="/tools/youth-baseball/lineup-card-maker/">lineup card</a>. Over a season, the <a href="/tools/youth-baseball/playing-time-tracker/">playing-time tracker</a> adds up each game and tells you what order to type the list in so the same children do not sit the extra inning every week.</p>
 </main>
 <script src="/tools/youth-baseball/app.js"></script>
 <script src="/tools/youth-baseball/ui.js"></script>
@@ -91,6 +92,13 @@
       ol.appendChild(U.el('li',parts.join(', ')+(x.bench.length?'. Sitting: '+x.bench.join(', ')+'.':'.')));
     });
     d.appendChild(ol);kids.push(d);kids.push(U.printButton());
+    var sv=U.el('button','Save this game to the season tracker','act'),note=U.el('p','');sv.type='button';
+    sv.addEventListener('click',function(){
+      var games=U.loadSeason();games.push(CoachTools.planToGame(r,'Game on '+U.today()));
+      note.textContent=U.saveSeason(games)?'Saved as game '+games.length+' of the season. If the game did not go to plan, remove it in the playing-time tracker and type it by hand.':'This browser would not save it (private mode or storage is off).';
+      sv.disabled=true;
+    });
+    kids.push(sv);kids.push(note);
     out.replaceChildren.apply(out,kids);
   }
   document.getElementById('again').addEventListener('click',function(){

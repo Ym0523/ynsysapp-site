@@ -172,5 +172,64 @@
     };
   }
 
-  return { pitchRest: pitchRest, PITCH_RULES: PITCH_RULES, addDays: addDays, dayName: dayName, fieldingPlan: fieldingPlan, battingOrder: battingOrder, plateAppearances: plateAppearances, INFIELD: INFIELD };
+  // Season playing time. games: [{ label, innings, rows: [{ name, bench, infield }] }], rows only for players who were there.
+  // infield may be null when the coach did not record it. Shares are counted over the games a player attended.
+  function seasonTotals(games) {
+    var map = {}, list = [], totalF = 0, totalP = 0;
+    for (var g = 0; g < games.length; g++) {
+      var game = games[g], inn = game.innings, seen = {}, where = 'Game ' + (g + 1) + ': ';
+      if (!Number.isInteger(inn) || inn < 1 || inn > 9) return { error: where + 'innings must be a whole number from 1 to 9.' };
+      if (!game.rows || game.rows.length === 0) return { error: where + 'no players.' };
+      for (var r = 0; r < game.rows.length; r++) {
+        var row = game.rows[r], name = String(row.name).trim(), key = name.toLowerCase();
+        if (!name) return { error: where + 'a player has no name.' };
+        if (seen[key]) return { error: where + name + ' is listed twice.' };
+        seen[key] = true;
+        if (!Number.isInteger(row.bench) || row.bench < 0 || row.bench > inn) return { error: where + name + ': innings sat must be a whole number from 0 to ' + inn + '.' };
+        var known = row.infield !== null && row.infield !== undefined;
+        if (known && (!Number.isInteger(row.infield) || row.infield < 0 || row.infield > inn - row.bench)) return { error: where + name + ': infield innings must be a whole number from 0 to ' + (inn - row.bench) + ' (the innings fielded).' };
+        var p = map[key];
+        if (!p) { p = map[key] = { name: name, games: 0, possible: 0, fielded: 0, bench: 0, infield: 0, infieldOf: 0, lastBench: 0 }; list.push(p); }
+        p.name = name; p.games++; p.possible += inn; p.fielded += inn - row.bench; p.bench += row.bench; p.lastBench = row.bench;
+        if (known) { p.infield += row.infield; p.infieldOf += inn - row.bench; }
+        totalF += inn - row.bench; totalP += inn;
+      }
+    }
+    var team = totalP ? totalF / totalP : 0;
+    list.forEach(function (p) { p.share = p.fielded / p.possible; p.owed = team * p.possible - p.fielded; }); // owed > 0: behind the team average by that many innings
+    var low = null, high = null;
+    list.forEach(function (p) { if (!low || p.share < low.share) low = p; if (!high || p.share > high.share) high = p; });
+    return { players: list, games: games.length, teamShare: team, low: low, high: high };
+  }
+
+  // List order for the next game. The fielding plan benches from the top of the list, and with an uneven bench
+  // the top of the list sits the extra inning. So the players who have fielded the largest share go first.
+  // Players with no games yet are treated as exactly average.
+  function nextOrder(totals, present) {
+    present = cleanNames(present);
+    var by = {};
+    totals.players.forEach(function (p) { by[p.name.toLowerCase()] = p; });
+    var rows = present.map(function (n, i) {
+      var p = by[n.toLowerCase()];
+      return { name: n, isNew: !p, share: p ? p.share : totals.teamShare, owed: p ? p.owed : 0, lastBench: p ? p.lastBench : 0, i: i };
+    });
+    rows.sort(function (a, b) { return (Math.abs(b.share - a.share) > 1e-9 ? b.share - a.share : 0) || a.lastBench - b.lastBench || a.i - b.i; });
+    return rows;
+  }
+
+  function csvCell(v) { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function seasonCsv(totals) {
+    var out = ['Player,Games,Innings possible,Innings fielded,Innings sat,Infield innings,Field share %'];
+    totals.players.forEach(function (p) {
+      out.push([csvCell(p.name), p.games, p.possible, p.fielded, p.bench, p.infieldOf ? p.infield : '', Math.round(p.share * 1000) / 10].join(','));
+    });
+    return out.join('\r\n') + '\r\n';
+  }
+
+  // One game of a fielding plan in the form the season totals take.
+  function planToGame(plan, label) {
+    return { label: label, innings: plan.innings.length, rows: plan.summary.map(function (s) { return { name: s.name, bench: s.bench, infield: s.infield }; }) };
+  }
+
+  return { seasonTotals: seasonTotals, nextOrder: nextOrder, seasonCsv: seasonCsv, planToGame: planToGame, pitchRest: pitchRest, PITCH_RULES: PITCH_RULES, addDays: addDays, dayName: dayName, fieldingPlan: fieldingPlan, battingOrder: battingOrder, plateAppearances: plateAppearances, INFIELD: INFIELD };
 });

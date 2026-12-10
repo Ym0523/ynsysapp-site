@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playing time tracker for youth baseball and softball: innings by player, all season</title>
+<meta name="description" content="Record who sat and who fielded in each game. See every player's share of field time for the season, who is behind, and the list order that evens it out next game. Free, no sign-up, stays in your browser.">
+<link rel="stylesheet" href="/tools/youth-baseball/style.css">
+<link rel="canonical" href="https://yodakiya.com/tools/youth-baseball/playing-time-tracker/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/tools/youth-baseball/">Youth Baseball Coach Tools</a>
+  <a href="/tools/youth-baseball/fielding-rotation-generator/">Fielding rotation</a>
+  <a href="/tools/youth-baseball/batting-order-rotation/">Batting order</a>
+  <a href="/tools/youth-baseball/lineup-card-maker/">Lineup card</a>
+  <a href="/tools/youth-baseball/pitch-count-rest-calculator/">Pitch count</a>
+  <a href="/tools/youth-baseball/playing-time-tracker/" aria-current="page">Playing time</a>
+  <a href="/tools/">All tools</a>
+</header>
+<main>
+<h1>Season playing-time tracker</h1>
+<p class="lead">Add each game as you play it. The page keeps the season totals, shows who has fielded less than the rest, and gives you the list order that puts it right in the next game.</p>
+<div class="card">
+<form id="f" novalidate>
+  <label for="roster">Players <small>one per line</small><textarea id="roster" autocomplete="off" spellcheck="false"></textarea></label>
+  <div class="row">
+    <label for="label">Game name or date<input type="text" id="label" autocomplete="off" maxlength="40" placeholder="May 3 vs Cubs"></label>
+    <label for="innings">Innings played<select id="innings"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option></select></label>
+  </div>
+  <div id="entry"></div>
+  <p id="hint" style="margin:0;font-size:15px"></p>
+  <button class="act" type="button" id="add">Add this game to the season</button>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<p>If you make the plan with the <a href="/tools/youth-baseball/fielding-rotation-generator/">fielding rotation generator</a>, the button under the plan saves the game here for you. Type a game by hand only when it did not go to plan.</p>
+<h2>How to use it through a season</h2>
+<ol>
+<li><b>After each game</b>, tick who was there and type how many innings each player sat. Infield innings are optional; fill them in if your league or your parents care who gets the infield.</li>
+<li><b>Read the table.</b> "Field %" is innings fielded divided by innings the player was there for. "Behind" is how many innings a player would need to catch up with the team average.</li>
+<li><b>Before the next game</b>, press "Put the list in this order". The player with the largest share of field time goes to the top of the list and the player with the smallest goes to the bottom.</li>
+<li><b>Open the fielding rotation generator.</b> It reads the same list. Its bench starts at the top of the list, so when the bench innings do not divide evenly, the extra one goes to the players who are ahead.</li>
+</ol>
+<h2>How the numbers are worked out</h2>
+<p><b>Field share</b> = innings fielded ÷ innings possible, where "possible" counts only the games the player attended. A player who misses a game is not owed those innings later, and is not treated as having sat them either. Some coaches prefer to count raw innings instead; the table shows both, so you can use whichever your league expects.</p>
+<p><b>Behind or ahead</b> = team field share × the player's possible innings − the player's innings fielded. Across the team the figures add up to zero: what some players are behind, others are ahead by.</p>
+<p><b>Worked example.</b> 11 players, 9 fielders, 6 innings. Each game has 6 × 2 = 12 bench innings for 11 players, so ten players sit once and one sits twice. If the list is in the same order every game, the same player sits twice every time: after 12 games that player has sat 24 innings and everyone else 12. If you re-order the list from this page before each game, the extra inning moves round the team, and after 12 games every player has sat 13 or 14 innings. An automated test plays both seasons and checks those figures.</p>
+<h2>League minimum-play rules</h2>
+<p>This page tracks fairness across a season. A minimum-play rule is a different thing: it applies inside each single game. Little League's published rule for the regular season is that each player takes part in every game for at least six defensive outs and bats at least once; its guidance for parents describes a defensive out as being in one of the nine fielding positions while an out is made, and says a local league with 15 to 20 players on a Tee Ball or Minor League roster may reduce this to three outs and one at-bat (<a href="https://www.littleleague.org/university/articles/mandatory-play-what-parents-need-to-know/" rel="noopener">Little League: Mandatory Play, what parents need to know</a>, read 10 December 2026). Six outs is two full innings in the field, so in the table for a single game any player with fewer than two innings fielded is worth a second look. Other organizations and local leagues set their own minimums, often higher. Your league's rule book wins.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><b>Counting a missed game as bench time.</b> It makes the children who attend most look as if they are owed nothing. Untick "Here" instead.</li>
+<li><b>Entering innings fielded where the page asks for innings sat.</b> The note under the form tells you how many sat innings to expect for the number of players and innings; if your total is far off, check the column.</li>
+<li><b>Fixing it all in one game.</b> A player who is three innings behind does not need to play every inning next week while a friend sits three. The order moves one or two innings per game, and that is enough over a season.</li>
+<li><b>Changing browser or phone mid-season.</b> The season is kept in this browser only. Download the file after each game if you might switch devices; nothing is stored on a server, so it cannot be recovered from here.</li>
+<li><b>Spelling a name two ways.</b> "Sam" and "Sammy" are two players to this page. Capital letters do not matter.</li>
+</ul>
+<p>How this page is checked: automated tests add up a small season by hand and compare, refuse impossible entries (more innings sat than played, more infield innings than fielded), play 12-game seasons for rosters of 10 to 15 and fail if bench innings ever differ by more than one when everyone attends and the order is followed, and play a season with absences and fail if the spread in field share is not smaller than with a fixed list.</p>
+</main>
+<script src="/tools/youth-baseball/app.js"></script>
+<script src="/tools/youth-baseball/ui.js"></script>
+<script>
+(function(){
+  var U=CoachUI,T=CoachTools,f=document.getElementById('f'),out=document.getElementById('out'),ro=document.getElementById('roster'),
+      entry=document.getElementById('entry'),hint=document.getElementById('hint'),lab=document.getElementById('label'),inn=document.getElementById('innings');
+  var games=U.loadSeason(),vals={},shown='',msg='';
+  U.loadRoster(ro);
+  function names(){
+    var seen={};return U.lines(ro.value).map(function(s){return s.trim();}).filter(function(s){var k=s.toLowerCase();if(!s||seen[k])return false;seen[k]=true;return true;});
+  }
+  function pct(x){return Math.round(x*100)+'%';}
+  function one(x){var v=Math.round(Math.abs(x)*10)/10;return v===0?'level':(x>0?v+' behind':v+' ahead');}
+  function buildEntry(){
+    var list=names(),sig=list.join('\n').toLowerCase();
+    if(sig===shown)return;shown=sig;
+    var wrap=U.el('div',undefined,'scroll'),t=U.el('table',undefined,'grid entry'),hd=U.el('tr'),tb=U.el('tbody');
+    ['Player','Here','Sat','Infield'].forEach(function(h){var c=U.el('th',h);c.scope='col';hd.appendChild(c);});
+    var th=U.el('thead');th.appendChild(hd);t.appendChild(th);
+    list.forEach(function(n){
+      var k=n.toLowerCase(),v=vals[k]||(vals[k]={here:true,bench:'',infield:''}),tr=U.el('tr'),h=U.el('th',n);h.scope='row';tr.appendChild(h);
+      var c=document.createElement('input');c.type='checkbox';c.checked=v.here;c.setAttribute('aria-label',n+' was at this game');
+      c.addEventListener('change',function(){v.here=c.checked;});
+      var b=document.createElement('input');b.type='number';b.min='0';b.max='9';b.inputMode='numeric';b.value=v.bench;b.placeholder='0';b.setAttribute('aria-label',n+': innings sat');
+      b.addEventListener('input',function(){v.bench=b.value;});
+      var i=document.createElement('input');i.type='number';i.min='0';i.max='9';i.inputMode='numeric';i.value=v.infield;i.setAttribute('aria-label',n+': infield innings, optional');
+      i.addEventListener('input',function(){v.infield=i.value;});
+      [c,b,i].forEach(function(x){var td=U.el('td');td.appendChild(x);tr.appendChild(td);});
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);wrap.appendChild(t);entry.replaceChildren(wrap);
+  }
+  function readGame(){
+    var rows=[];
+    names().forEach(function(n){
+      var v=vals[n.toLowerCase()];if(!v||!v.here)return;
+      rows.push({name:n,bench:v.bench===''?0:Number(v.bench),infield:v.infield===''?null:Number(v.infield)});
+    });
+    return {label:lab.value.trim()||'Game on '+U.today(),innings:Number(inn.value),rows:rows};
+  }
+  function showHint(){
+    var g=readGame(),n=g.rows.length,sat=g.rows.reduce(function(a,r){return a+(r.bench||0);},0),exp=Math.max(0,n-9)*g.innings;
+    hint.textContent=n+' players here, '+sat+' innings sat in total. With 9 fielders and '+g.innings+' innings you would expect '+exp+(n>10?' ('+(n-10)*g.innings+' with 10 fielders).':'.')+' Leave "Sat" empty for 0.';
+  }
+  function example(){
+    var list=names(),g=[];
+    if(list.length<7)return null;
+    for(var k=1;k<=3;k++){var p=T.fieldingPlan(list.slice(0,20),6,{});if(p.error)return null;g.push(T.planToGame(p,'Example game '+k));}
+    return g;
+  }
+  function render(){
+    var kids=[],isExample=games.length===0,src=isExample?example():games;
+    if(msg)kids.push(U.el('p',msg,'warn'));
+    if(!src){kids.push(U.el('p','No games saved yet. Tick who was there, type the innings each player sat, and add the game.'));out.className='result';out.replaceChildren.apply(out,kids);return;}
+    var t=T.seasonTotals(src);
+    if(t.error){out.className='result error';out.replaceChildren(U.el('p',t.error));return;}
+    out.className='result';
+    if(isExample)kids.push(U.el('p','Example, not saved: three 6-inning games with the list in the same order every time. Your own season replaces this when you add a game.','warn'));
+    kids.push(U.el('p',(isExample?'Example season':'Season so far')+': '+t.games+' game'+(t.games===1?'':'s'),'big'));
+    kids.push(U.el('p',Math.abs(t.high.share-t.low.share)<1e-9?'Every player has fielded '+pct(t.teamShare)+' of the innings they were there for.':'Field time runs from '+pct(t.low.share)+' ('+t.low.name+') to '+pct(t.high.share)+' ('+t.high.name+'). Team average '+pct(t.teamShare)+'.'));
+    var rows=t.players.slice().sort(function(a,b){return a.share-b.share;}).map(function(p){
+      return [{t:p.name},{t:String(p.games),c:'sum'},{t:p.fielded+' of '+p.possible,c:'sum'},{t:String(p.bench),c:'sum'},{t:pct(p.share),c:'sum'},{t:one(p.owed),c:'sum'},{t:p.infieldOf?String(p.infield):'-',c:'sum'}];
+    });
+    kids.push(U.table(['Player','Games','Fielded','Sat','Field %','Innings vs average','Infield'],rows));
+    var ord=T.nextOrder(t,names());
+    if(ord.length){
+      kids.push(U.el('p','List order for the next game (top of the list sits first):'));
+      var ol=U.el('ol');
+      ord.forEach(function(r){ol.appendChild(U.el('li',r.name+(r.isNew?' (no games yet, placed as average)':' ('+pct(r.share)+', '+one(r.owed)+')')));});
+      kids.push(ol);
+      if(!isExample){
+        var use=U.el('button','Put the list in this order','act');use.type='button';
+        use.addEventListener('click',function(){
+          ro.value=ord.map(function(r){return r.name;}).join('\n');U.saveRoster(ro);
+          msg='The player list is now in this order. Open the fielding rotation generator and it will use it. Remove anyone who is absent there.';show();
+        });
+        kids.push(use);
+      }
+    }
+    if(!isExample){
+      var csv=U.el('button','Download the season (CSV)','act');csv.type='button';
+      csv.addEventListener('click',function(){
+        var a=document.createElement('a'),url=URL.createObjectURL(new Blob([T.seasonCsv(t)],{type:'text/csv'}));
+        a.href=url;a.download='playing-time.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      });
+      kids.push(csv);kids.push(U.printButton());
+      kids.push(U.el('p','Saved games:'));
+      var ul=U.el('ul',undefined,'games');
+      games.forEach(function(g,i){
+        var li=U.el('li'),sat=g.rows.reduce(function(a,r){return a+r.bench;},0);
+        li.appendChild(U.el('span',(i+1)+'. '+g.label+': '+g.innings+' innings, '+g.rows.length+' players, '+sat+' innings sat'));
+        var del=U.el('button','Remove','act');del.type='button';del.setAttribute('aria-label','Remove game '+(i+1)+', '+g.label);
+        del.addEventListener('click',function(){games.splice(i,1);U.saveSeason(games);msg='Removed "'+g.label+'".';show();});
+        li.appendChild(del);ul.appendChild(li);
+      });
+      kids.push(ul);
+      var clear=U.el('button','Start a new season (erase all games)','act');clear.type='button';
+      clear.addEventListener('click',function(){
+        if(clear.dataset.sure!=='1'){clear.dataset.sure='1';clear.textContent='Press again to erase the whole season';return;}
+        games=[];U.saveSeason(games);msg='All games erased.';show();
+      });
+      kids.push(clear);
+    }
+    out.replaceChildren.apply(out,kids);
+  }
+  function show(){U.saveRoster(ro);buildEntry();showHint();render();msg='';}
+  document.getElementById('add').addEventListener('click',function(){
+    var g=readGame(),check=T.seasonTotals([g]);
+    if(check.error){msg=check.error.replace(/^Game 1: /,'Not added. ');show();return;}
+    games.push(g);
+    msg=U.saveSeason(games)?'Added "'+g.label+'" as game '+games.length+'.':'Added for now, but this browser would not save it (private mode or storage is off).';
+    Object.keys(vals).forEach(function(k){vals[k].bench='';vals[k].infield='';});
+    shown='';lab.value='';show();
+  });
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
+})();
+</script>
+<footer><p>Free to use. Your roster and season are stored only in this browser and are never sent anywhere. League rules differ: your league&#39;s rule book wins. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
+</body>
+</html>
