@@ -32,7 +32,7 @@
 <h2>What the percentage means</h2>
 <p>A 1% stock has 1 gram of dye powder in every 100 milliliters of solution. So 10 ml of a 1% stock carries 0.1 g of dye, enough for 100 g of yarn at a pale 0.1% depth of shade.</p>
 <h2>How to mix it</h2>
-<p>Put the powder in a jar, add a little water and stir to a smooth paste with no dry lumps. Then add hot water up to the final volume, not the final volume on top of the paste: the mark on the jar is the total. Label the jar with the color, the strength and the date.</p>
+<p>The steps under the result give the order with your amounts: mark the jar, weigh the powder, make a smooth paste with a little water, then add hot water up to the mark. The mark on the jar is the total volume, not that much water on top of the paste. Label the jar with the color, the strength and the date.</p>
 <p>Instructions differ on the water. One wool dye maker makes the paste with cold water and then adds warm; Jacquard uses very hot water, and a hand-dyeing guide uses boiling water. That guide also simply stirs 5 g into 500 ml of boiling water, which is a shade weaker than topping up to 500 ml; the difference is under 1% and does not matter as long as you mix it the same way every time.</p>
 <h2>Which strength to choose</h2>
 <p>1% is the easiest to work with, because milliliters of stock equal the depth of shade for 100 g of fiber. For dark colors a 1% stock means measuring large volumes, so a 2% stock is useful as well.</p>
@@ -47,11 +47,10 @@
 (function(){
   var f=document.getElementById('f'),out=document.getElementById('out');
   function show(){
-    var r=KnitCalc.stockSolution(Number(f.v.value),Number(f.s.value));
+    var r=KnitCalc.stockSteps(Number(f.v.value),Number(f.s.value));
     if(KnitCalc.showError(out,r))return;
-    out.className='result';out.innerHTML='<div class="big"></div><p></p>';
-    out.children[0].textContent='Dissolve '+(r.powder>=10?r.powder.toFixed(1):r.powder.toFixed(2))+' g of dye, then top up to '+f.v.value+' ml';
-    out.children[1].textContent='Enough to dye about '+Math.round(r.dyesGramsAt1Pct)+' g of fiber at 1% depth of shade, or '+Math.round(r.dyesGramsAt1Pct/2)+' g at 2%.'+(r.checkSolubility?' Not every color dissolves at this strength: check the maker\u2019s sheet first.':'');
+    KnitCalc.showList(out,'Dissolve '+(r.powder>=10?r.powder.toFixed(1):r.powder.toFixed(2))+' g of dye, then top up to '+f.v.value+' ml',
+      ['Enough to dye about '+Math.round(r.dyesGramsAt1Pct)+' g of fiber at 1% depth of shade, or '+Math.round(r.dyesGramsAt1Pct/2)+' g at 2%.'+(r.checkSolubility?' Not every color dissolves at this strength: check the maker\u2019s sheet first.':'')],r.steps);
   }
   f.addEventListener('input',show);show();
 })();

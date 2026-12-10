@@ -343,6 +343,82 @@
     return { ml: ml, liters: ml / 1000, usGallons: ml / 3785.41 };
   }
 
+  // ---- Dyeing: steps to follow, written from the amounts ----
+  function fmtGrams(g) { return g >= 100 ? Math.round(g) + ' g' : g >= 10 ? g.toFixed(1) + ' g' : g.toFixed(2) + ' g'; }
+  function fmtLiters(ml) { return ml >= 1000 ? (ml / 1000).toFixed(1) + ' liters' : Math.round(ml) + ' ml'; }
+  // Published acid amounts: 1/4 cup of vinegar or 1 tablespoon of citric acid per pound of dry fiber.
+  function acidFor(fiberGrams) {
+    var lb = fiberGrams / 453.592;
+    return { vinegarMl: lb * 59.147, citricTsp: lb * 3 };
+  }
+  function spoon(q, unit) { var w = Math.floor(q), f = { 0: '', 0.25: '1/4', 0.5: '1/2', 0.75: '3/4' }[q - w]; return (w ? w + (f ? ' ' + f : '') : f) + ' ' + unit + (q > 1 ? 's' : ''); }
+  function tsp(x) { return x >= 2.75 ? spoon(Math.round(x / 3 * 2) / 2, 'tablespoon') : x >= 0.2 ? spoon(Math.max(0.25, Math.round(x * 4) / 4), 'teaspoon') : 'a pinch'; }
+  // Immersion dyeing with acid dye, from the amounts dyeAmount gives.
+  function dyeSteps(fiberGrams, depthPct, stockPct) {
+    var r = dyeAmount(fiberGrams, depthPct, stockPct);
+    if (r.error) return r;
+    var acid = acidFor(fiberGrams), water = fiberGrams * 30 - (r.stockMl || 0), steps = [];
+    steps.push('Weigh the fiber dry (' + fmtGrams(fiberGrams) + '), then wet it through in warm water. Do not let it dry again.');
+    steps.push('Fill a stainless steel or enamel pot with hot tap water, enough for the fiber to move freely' + (water > 0 ? ': about ' + fmtLiters(water) + ' at 30:1' + (r.stockMl ? ', with the stock counted as part of the liquid' : '') : '') + '.');
+    steps.push(r.stockMl
+      ? 'Measure ' + (r.stockMl >= 10 ? Math.round(r.stockMl) : r.stockMl.toFixed(1)) + ' ml of ' + stockPct + '% stock and stir it into the pot.'
+      : 'Wearing a dust mask, weigh ' + fmtGrams(r.powder) + ' of dye powder. Stir it into about a cup of hot water until no specks remain, then stir that into the pot.');
+    steps.push('Add the wet fiber and stir gently so the dye spreads.');
+    steps.push('Heat slowly to 180 to 200 \u00b0F (82 to 93 \u00b0C), just below boiling. Do not let it boil.');
+    steps.push('Push the fiber to one side and pour in about ' + Math.max(1, Math.round(acid.vinegarMl)) + ' ml of white vinegar, or ' + tsp(acid.citricTsp) + ' of citric acid. Do not pour it onto the fiber. Stir.');
+    steps.push('Hold that temperature for 30 minutes, stirring often; up to an hour for very dark shades. You can stop early once the water is nearly clear.');
+    steps.push('Turn off the heat and let the pot cool with the fiber in it; wool felts if it is shocked. Then wash in warm water with a little mild detergent.');
+    r.steps = steps; r.acid = acid; r.waterMl = water > 0 ? water : null;
+    return r;
+  }
+  function stockSteps(volumeMl, strengthPct) {
+    var r = stockSolution(volumeMl, strengthPct);
+    if (r.error) return r;
+    var p = r.powder >= 10 ? r.powder.toFixed(1) : r.powder.toFixed(2), v = Math.round(volumeMl * 10) / 10;
+    r.steps = [
+      'Mark a heat-safe jar or jug at ' + v + ' ml. Use one kept for dyeing, not for food.',
+      'Wearing a dust mask and gloves, weigh ' + p + ' g of dye powder into it.',
+      'Add a spoonful or two of water and stir to a smooth paste with no dry lumps.',
+      'Add hot water while stirring until the liquid reaches the ' + v + ' ml mark. The mark is the total, not ' + v + ' ml on top of the paste.',
+      'Stir until no specks remain.' + (r.checkSolubility ? ' At ' + strengthPct + '% some colors will not all dissolve: if grains stay on the bottom, make a weaker stock.' : ''),
+      'Label the jar with the color, ' + strengthPct + '% and the date. Shake or stir before each use, and warm it if dye has settled out.'
+    ];
+    return r;
+  }
+  // Alum mordant bath for wool or silk, with the dyestuff weighed for later.
+  function mordantSteps(fiberGrams, alumPct, tartarPct, dyestuffPct) {
+    var r = percentOfFiber(fiberGrams, [{ name: 'Alum', pct: alumPct }, { name: 'Cream of tartar', pct: tartarPct }, { name: 'Dyestuff', pct: dyestuffPct }]);
+    if (r.error) return r;
+    var a = r.amounts[0].grams, c = r.amounts[1].grams, d = r.amounts[2].grams, steps = [];
+    if (a > 0) {
+      steps.push('Weigh the fiber dry (' + fmtGrams(fiberGrams) + '), then scour it and leave it wet.');
+      steps.push('Weigh ' + fmtGrams(a) + ' of alum' + (c > 0 ? ' and ' + fmtGrams(c) + ' of cream of tartar' : '') + '.');
+      steps.push('Dissolve ' + (c > 0 ? 'both' : 'it') + ' in very hot water in a stainless steel, glass or plastic container.');
+      steps.push('Pour that into a pot holding about ' + fmtLiters(fiberGrams * 30) + ' of warm water (30:1), around 45 \u00b0C (110 \u00b0F). Stir well.');
+      steps.push('Add the wet fiber. Over 30 to 45 minutes bring it to just under a simmer: 90 to 93 \u00b0C (195 to 200 \u00b0F) for wool, about 85 \u00b0C (185 \u00b0F) for silk.');
+      steps.push('Hold it there for 45 minutes to an hour, turning the fiber gently now and then.');
+      steps.push('Let it cool in the bath for at least 20 minutes. Then either hang it until it stops dripping and keep it damp for a day or two before dyeing, or rinse it gently once cool and go on to dye.');
+    } else if (c > 0) {
+      steps.push('Weigh ' + fmtGrams(c) + ' of cream of tartar for ' + fmtGrams(fiberGrams) + ' of dry fiber.');
+    }
+    if (d > 0) steps.push('For the dye bath, weigh ' + fmtGrams(d) + ' of dyestuff and follow the recipe for that dye.');
+    r.steps = steps;
+    return r;
+  }
+  function bathSteps(fiberGrams, ratio) {
+    var r = dyeBath(fiberGrams, ratio);
+    if (r.error) return r;
+    r.potLiters = Math.ceil(r.liters * 1.3);
+    r.steps = [
+      'Weigh the fiber dry: ' + fmtGrams(fiberGrams) + '.',
+      'Take a stainless steel or enamel pot that holds at least ' + r.potLiters + ' liters.',
+      'Measure ' + fmtLiters(r.ml) + ' of water into it (' + r.usGallons.toFixed(2) + ' US gallons). If the dye goes in as a stock solution, take that volume off the water.',
+      'Wet the fiber through in a separate bowl of warm water before it goes in.',
+      'Add the fiber and stir once. It should move freely; if it packs down, add water by the measured cup and write down the new total so you can repeat it.'
+    ];
+    return r;
+  }
+
   // ---- Quilting (all lengths in inches) ----
   function ceilTo(x, step) { return Math.ceil(x / step - 1e-9) * step; }
   // Nearest 1/8 written the way a ruler reads: 9.375 -> "9 3/8".
@@ -433,6 +509,7 @@
   return {
     quiltBacking: quiltBacking, quiltBinding: quiltBinding, settingTriangles: settingTriangles, hstCut: hstCut, quiltBorders: quiltBorders,
     inchFraction: inchFraction, ceilTo: ceilTo, piecesFor: piecesFor, showList: showList,
+    dyeSteps: dyeSteps, stockSteps: stockSteps, mordantSteps: mordantSteps, bathSteps: bathSteps, acidFor: acidFor, fmtGrams: fmtGrams,
     dyeAmount: dyeAmount, stockSolution: stockSolution, percentOfFiber: percentOfFiber, dyeBath: dyeBath, GRAMS_PER_OZ: GRAMS_PER_OZ,
     warpPlan: warpPlan, weftNeed: weftNeed, settFromWraps: settFromWraps, sleyPattern: sleyPattern, stripeEnds: stripeEnds, oddStripes: oddStripes, showError: showError,
     crochetEvenly: crochetEvenly, circleRounds: circleRounds, foundationChain: foundationChain, yarnFromSwatch: yarnFromSwatch, motifCount: motifCount,

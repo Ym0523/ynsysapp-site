@@ -49,6 +49,9 @@
 <p>So the same percentage can be medium in one brand and deep in another, and it changes from color to color within a brand. Use the table to pick a first sample, then follow the maker’s chart for the color you have.</p>
 <h2>The formula</h2>
 <p>Dye powder = fiber weight × depth of shade ÷ 100. With a stock solution, volume to measure = dye powder ÷ stock strength × 100. For 100 g of yarn at 1% you need 1 g of dye, which is 100 ml of a 1% stock. For a pound of yarn (454 g) at 1% it is 454 ml of a 1% stock.</p>
+<h2>Where the steps come from</h2>
+<p>The steps under the result are the stove-top method for acid dyes as Dharma Trading and Jacquard publish it, with your amounts filled in. They agree on the order (dye into the water, wet fiber in, heat, then the acid) and on the acid: 1/4 cup of white vinegar or 1 tablespoon of citric acid for each pound of dry fiber, which the calculator scales to your weight. They differ on temperature: Dharma says 180 to 185 °F, Jacquard 185 to 200 °F, both “just below boiling”, so the steps give 180 to 200 °F. Both hold for half an hour; Dharma allows up to an hour for very dark colors and says to add more acid if the bath is not clearing. Neither says how long to take over the heating or the cooling, only that wool needs both to be gradual.</p>
+<p>The amount of water in step 2 is the 30:1 ratio from the <a href="/knitting/dye-bath-water-calculator/">dye bath water calculator</a>; the makers themselves only say enough for the fiber to move freely. For fiber-reactive dye on cotton, or for natural dyes, the steps are different: follow the instructions for that dye and use only the amount from this page.</p>
 <h2>Why use a stock solution</h2>
 <p>A pale shade on one skein may need a tenth of a gram of powder, which a kitchen scale cannot weigh. Dissolving the dye first turns that into 10 ml, which a syringe measures easily. The <a href="/knitting/dye-stock-solution-calculator/">stock solution calculator</a> tells you how to mix it.</p>
 <h2>Common mistakes</h2>
@@ -61,11 +64,10 @@
   var f=document.getElementById('f'),out=document.getElementById('out');
   function grams(){return Number(f.w.value)*(f.wu.value==='oz'?KnitCalc.GRAMS_PER_OZ:1);}function fmt(g){return g>=100?Math.round(g)+' g':g>=10?g.toFixed(1)+' g':g.toFixed(2)+' g';}
   function show(){
-    var r=KnitCalc.dyeAmount(grams(),Number(f.d.value),Number(f.s.value));
+    var r=KnitCalc.dyeSteps(grams(),Number(f.d.value),Number(f.s.value));
     if(KnitCalc.showError(out,r))return;
-    out.className='result';out.innerHTML='<div class="big"></div><p></p>';
-    out.children[0].textContent=r.stockMl?'Measure '+(r.stockMl>=10?Math.round(r.stockMl):r.stockMl.toFixed(1))+' ml of stock':'Weigh '+fmt(r.powder)+' of dye powder';
-    out.children[1].textContent='That is '+fmt(r.powder)+' of dye powder for '+Math.round(grams())+' g of fiber.';
+    KnitCalc.showList(out,r.stockMl?'Measure '+(r.stockMl>=10?Math.round(r.stockMl):r.stockMl.toFixed(1))+' ml of stock':'Weigh '+fmt(r.powder)+' of dye powder',
+      ['That is '+fmt(r.powder)+' of dye powder for '+Math.round(grams())+' g of fiber. The steps below are for acid dye on wool or silk in a pot:'],r.steps);
   }
   f.addEventListener('input',show);f.addEventListener('change',show);show();
 })();

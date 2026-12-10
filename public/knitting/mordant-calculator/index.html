@@ -51,11 +51,14 @@
 <h2>Where the sources differ</h2>
 <p>Alum: Maiwa’s guide uses 15% for wool and silk, and this calculator starts there. Other published recipes use about half that: 8% in Sasha Duerr’s recipe for wool, with cream of tartar at 7%. Maiwa gives cream of tartar as optional at 5% to 6%, says it softens wool, brightens shades and shifts the color of some dyes, and does not use it on cotton or linen.</p>
 <p>Dyestuff: the figures in the table are Maiwa’s, for the shade named, and they are one supplier’s. A plant gathered from the garden is not a standard product, and none of the sources we read gives a figure for fresh leaves or flowers. Recipes for fresh material often start at the same weight as the fiber (100%) or more; treat that as a first trial, not a rule. Use the figures from the recipe you are following, and keep notes so you can repeat a result.</p>
+<h2>Where the steps come from</h2>
+<p>The steps under the result follow Maiwa’s method for wool, silk and other protein fibers, with your amounts filled in: dissolve the alum (and cream of tartar) in very hot water, add it to warm water at about 45 °C in the pot at a 30:1 ratio, add the wet scoured fiber, take 30 to 45 minutes to reach 90 °C for wool or 85 °C for silk, hold for an hour and cool in the bath for 20 minutes. Dharma Trading’s instructions are shorter and a little different: 15% to 20% alum, bring to 200 °F (93 °C) and hold for 45 minutes. That is why the steps give 90 to 93 °C and 45 minutes to an hour.</p>
+<p>They also end differently. Maiwa hangs the fiber until it stops dripping and keeps it wrapped damp for 24 to 48 hours, and says that rinsing straight away makes the mordant less effective, though a short rinse is fine if you go on to dye after the hour. Dharma rinses once the fiber is cool. The steps offer both. Scouring comes first in both; Dharma’s scour for wool is a mild detergent at 5% of the fiber weight, held hot for 30 to 45 minutes, then a hot rinse.</p>
 <h2>Cotton and linen need a different process</h2>
 <p>Plant fibers do not take up alum the way wool does. In Maiwa’s method they are treated with a tannin first, always before the mordant, and then with either alum at 15% together with soda ash at 2%, or aluminum acetate at 5% to 8%. Follow a recipe written for cotton rather than using the wool percentages here. You can still use this calculator for the arithmetic: put the mordant percentage in the alum box and set cream of tartar to 0.</p>
 <h2>More is not better</h2>
 <p>None of the recipes we read goes above 15% alum. One UK supplier warns that more than about 20% can leave wool feeling sticky. Stay within the range in your recipe.</p>
-<p><small>Sources: Maiwa’s Guide to Natural Dyes (mordants, how to mordant protein and cellulose fibers, additives, weight of fiber, and the weld, madder and cochineal pages) and Sasha Duerr’s alum mordant recipe as published by Mother Earth News. The 20% warning is from Wild Colours.</small></p>
+<p><small>Sources: Maiwa’s Guide to Natural Dyes (mordants, how to mordant protein and cellulose fibers, additives, weight of fiber, and the weld, madder and cochineal pages) and Sasha Duerr’s alum mordant recipe as published by Mother Earth News; the steps also draw on Dharma Trading’s fiber preparation and mordanting instructions. The 20% warning is from Wild Colours.</small></p>
 </main>
 <script src="/knitting/calc.js"></script>
 <script>
@@ -63,12 +66,11 @@
   var f=document.getElementById('f'),out=document.getElementById('out');
   function grams(){return Number(f.w.value)*(f.wu.value==='oz'?KnitCalc.GRAMS_PER_OZ:1);}function fmt(g){return g>=100?Math.round(g)+' g':g>=10?g.toFixed(1)+' g':g.toFixed(2)+' g';}
   function show(){
-    var r=KnitCalc.percentOfFiber(grams(),[{name:'Alum',pct:Number(f.a.value)},{name:'Cream of tartar',pct:Number(f.c.value)},{name:'Dyestuff',pct:Number(f.x.value)}]);
+    var r=KnitCalc.mordantSteps(grams(),Number(f.a.value),Number(f.c.value),Number(f.x.value));
     if(KnitCalc.showError(out,r))return;
     var rows=r.amounts.filter(function(a){return a.grams>0;});
-    out.className='result';out.innerHTML='<div class="big"></div><p></p>';
-    out.children[0].textContent=rows.length?rows.map(function(a){return a.name+': '+fmt(a.grams);}).join(' · '):'Nothing to add';
-    out.children[1].textContent='For '+Math.round(grams())+' g of dry fiber.';
+    KnitCalc.showList(out,rows.length?rows.map(function(a){return a.name+': '+fmt(a.grams);}).join(' · '):'Nothing to add',
+      ['For '+Math.round(grams())+' g of dry fiber.'+(Number(f.a.value)>0?' The steps below are an alum bath for wool or silk:':'')],r.steps);
   }
   f.addEventListener('input',show);f.addEventListener('change',show);show();
 })();

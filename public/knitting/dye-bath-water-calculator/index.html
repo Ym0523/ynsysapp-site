@@ -46,6 +46,8 @@
 <p>For speckled, kettle-dyed or hand-painted yarn the amount of water is part of the technique, and dyers deliberately use much less. This calculator is for immersion dyeing where you want an even color.</p>
 <h2>Why it matters for repeating a color</h2>
 <p>The depth of shade is set by the weight of dye, not by the water. But the water decides how freely the fiber moves and how concentrated the bath is when the fiber goes in, and none of the sources we read measures what that does to the color. If you want to match a skein you dyed before, keep the ratio the same as well as the depth of shade, so it is one thing fewer that changed.</p>
+<h2>Setting up the bath</h2>
+<p>The steps under the result put the amounts in order. Two of them come from the makers’ instructions: Dharma Trading and Jacquard both use a stainless steel or enamel pot, and both put the fiber in already wet through, never dry. Adding measured water when the fiber packs down, and writing down the new total, is our suggestion for keeping a recipe repeatable.</p>
 <h2>Pot size</h2>
 <p>Choose a pot that holds the water with room to spare, so the yarn can be turned without spilling. The calculator suggests a pot about 30% larger than the water; that margin is ours.</p>
 <p><small>Sources: the hand-dyeing articles on Dummies.com (30:1), Maiwa’s Guide to Natural Dyes (30:1 for mordanting), and the acid dye instructions of Dharma Trading, Jacquard and Eurolana (no ratio).</small></p>
@@ -56,11 +58,9 @@
   var f=document.getElementById('f'),out=document.getElementById('out');
   function grams(){return Number(f.w.value)*(f.wu.value==='oz'?KnitCalc.GRAMS_PER_OZ:1);}function fmt(g){return g>=100?Math.round(g)+' g':g>=10?g.toFixed(1)+' g':g.toFixed(2)+' g';}
   function show(){
-    var r=KnitCalc.dyeBath(grams(),Number(f.r.value));
+    var r=KnitCalc.bathSteps(grams(),Number(f.r.value));
     if(KnitCalc.showError(out,r))return;
-    out.className='result';out.innerHTML='<div class="big"></div><p></p>';
-    out.children[0].textContent='Use '+r.liters.toFixed(1)+' liters of water';
-    out.children[1].textContent='That is about '+r.usGallons.toFixed(2)+' US gallons. Choose a pot of at least '+Math.ceil(r.liters*1.3)+' liters.';
+    KnitCalc.showList(out,'Use '+r.liters.toFixed(1)+' liters of water',['That is about '+r.usGallons.toFixed(2)+' US gallons. Choose a pot of at least '+r.potLiters+' liters.'],r.steps);
   }
   f.addEventListener('input',show);f.addEventListener('change',show);show();
 })();
