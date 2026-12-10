@@ -317,9 +317,10 @@
   // Powder to dissolve for a stock solution: 1% means 1 g in 100 ml.
   function stockSolution(volumeMl, strengthPct) {
     if (!(volumeMl > 0) || !(strengthPct > 0)) return { error: 'Enter numbers greater than zero.' };
-    if (strengthPct > 10) return { error: 'Most dye powders will not dissolve above about 10%. Use a weaker stock.' };
+    if (strengthPct > 10) return { error: 'Very few dye powders dissolve above 10% (100 g per liter). Use a weaker stock.' };
     var powder = volumeMl * strengthPct / 100;
-    return { powder: powder, dyesGramsAt1Pct: powder * 100 };
+    // Published solubilities for one brand of acid dye run from 1% to 15%, most between 2% and 5%.
+    return { powder: powder, dyesGramsAt1Pct: powder * 100, checkSolubility: strengthPct > 2 };
   }
   // Several additions as a percentage of the weight of fiber.
   function percentOfFiber(fiberGrams, parts) {

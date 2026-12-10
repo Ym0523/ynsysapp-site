@@ -32,11 +32,15 @@
 <h2>What the percentage means</h2>
 <p>A 1% stock has 1 gram of dye powder in every 100 milliliters of solution. So 10 ml of a 1% stock carries 0.1 g of dye, enough for 100 g of yarn at a pale 0.1% depth of shade.</p>
 <h2>How to mix it</h2>
-<p>Put the powder in a jar and add a little hot water. Stir to a smooth paste with no dry lumps. Then add hot water up to the final volume, not the final volume on top of the paste: the mark on the jar is the total. Label the jar with the color, the strength and the date.</p>
+<p>Put the powder in a jar, add a little water and stir to a smooth paste with no dry lumps. Then add hot water up to the final volume, not the final volume on top of the paste: the mark on the jar is the total. Label the jar with the color, the strength and the date.</p>
+<p>Instructions differ on the water. One wool dye maker makes the paste with cold water and then adds warm; Jacquard uses very hot water, and a hand-dyeing guide uses boiling water. That guide also simply stirs 5 g into 500 ml of boiling water, which is a shade weaker than topping up to 500 ml; the difference is under 1% and does not matter as long as you mix it the same way every time.</p>
 <h2>Which strength to choose</h2>
-<p>1% is the easiest to work with, because milliliters of stock equal the depth of shade for 100 g of fiber. For dark colors a 1% stock means measuring large volumes, so many dyers keep a 2% or 5% stock as well. Some colors, turquoise and some reds among them, are hard to dissolve above 2% or 3%.</p>
+<p>1% is the easiest to work with, because milliliters of stock equal the depth of shade for 100 g of fiber. For dark colors a 1% stock means measuring large volumes, so a 2% stock is useful as well.</p>
+<p>How strong a stock can be depends on the color. Jacquard publishes the solubility of each of its acid dyes in hot water, and the figures run from 10 grams per liter (a 1% stock) for two of its oranges to 150 grams per liter for a yellow, a fuchsia and a blue. Most are between 20 and 50 grams per liter, which is 2% to 5%, and turquoise is 30 to 40. Other brands will differ, so check the maker’s sheet before mixing anything above 2%, and expect a strong stock to drop some dye as it cools.</p>
 <h2>How long it keeps</h2>
-<p>Acid dye stock keeps for months in a closed jar away from light, though some colors settle and need shaking or warming. Fiber-reactive dye mixed with water keeps for only a few days to a couple of weeks, and less once soda ash is added, so mix those in small amounts.</p>
+<p>For acid dyes, Dharma Trading says stock can be stored for up to 6 months in the refrigerator. Jacquard says most colors stay in solution for a long time, but some fall out on cooling or after a few weeks, and that heating the stock brings them back. Both name no figure for a shelf at room temperature. Keep stock in a closed, labelled jar away from food.</p>
+<p>Fiber-reactive dye is different: it reacts with the water. Dharma Trading says to use it within 3 days of mixing for the brightest color, though some colors work for up to 2 weeks. Once soda ash is added it weakens fast, lasting an hour or so, and is about half spent after four to six hours. Mix those in small amounts, on the day.</p>
+<p><small>Sources: Jacquard’s acid dye instructions and technical sheet, Dharma Trading’s acid dye instructions and fiber-reactive dye FAQ, Eurolana’s guide to dyeing wool, and the hand-dyeing articles on Dummies.com.</small></p>
 </main>
 <script src="/knitting/calc.js"></script>
 <script>
@@ -47,7 +51,7 @@
     if(KnitCalc.showError(out,r))return;
     out.className='result';out.innerHTML='<div class="big"></div><p></p>';
     out.children[0].textContent='Dissolve '+(r.powder>=10?r.powder.toFixed(1):r.powder.toFixed(2))+' g of dye, then top up to '+f.v.value+' ml';
-    out.children[1].textContent='Enough to dye about '+Math.round(r.dyesGramsAt1Pct)+' g of fiber at 1% depth of shade, or '+Math.round(r.dyesGramsAt1Pct/2)+' g at 2%.';
+    out.children[1].textContent='Enough to dye about '+Math.round(r.dyesGramsAt1Pct)+' g of fiber at 1% depth of shade, or '+Math.round(r.dyesGramsAt1Pct/2)+' g at 2%.'+(r.checkSolubility?' Not every color dissolves at this strength: check the maker\u2019s sheet first.':'');
   }
   f.addEventListener('input',show);show();
 })();
