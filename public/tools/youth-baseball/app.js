@@ -86,7 +86,13 @@
       var played = innings - bench[p];
       return { name: n, played: played, infield: infield[p], outfield: played - infield[p], bench: bench[p] };
     });
-    return { names: names, positions: positions, benchPerInning: B, innings: plan, grid: grid, summary: summary, warnings: warnings.filter(function (w, i, a) { return a.indexOf(w) === i; }) };
+    // When more than half the team sits (2B > N), 2B - N players must sit two innings running at every change of inning.
+    // The walk down the roster gives exactly that many, never more. List who they are so the page can say it.
+    var sitTwice = [];
+    grid.forEach(function (row, p) {
+      for (var j = 1; j < row.length; j++) if (row[j] === 'Bench' && row[j - 1] === 'Bench') { sitTwice.push(names[p]); break; }
+    });
+    return { names: names, positions: positions, benchPerInning: B, sitTwice: sitTwice, innings: plan, grid: grid, summary: summary, warnings: warnings.filter(function (w, i, a) { return a.indexOf(w) === i; }) };
   }
 
   // Continuous batting order that moves down the roster each game, so everyone gets turns near the top.

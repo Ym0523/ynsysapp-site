@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fielding rotation generator for youth baseball and softball: equal playing time</title>
-<meta name="description" content="Enter your roster and the number of innings. Get a position for every player in every inning, with bench time shared evenly and nobody sitting twice in a row. Free, printable, no sign-up.">
+<meta name="description" content="Enter your roster and the number of innings. Get a position for every player in every inning, with bench time shared evenly and nobody sitting two innings in a row when half the team or fewer sit. Free, printable, no sign-up.">
 <link rel="stylesheet" href="/tools/youth-baseball/style.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "Fielding rotation generator",
- "description": "Enter your roster and the number of innings. Get a position for every player in every inning, with bench time shared evenly and nobody sitting twice in a row. Free, printable, no sign-up.",
+ "description": "Enter your roster and the number of innings. Get a position for every player in every inning, with bench time shared evenly and nobody sitting two innings in a row when half the team or fewer sit. Free, printable, no sign-up.",
  "url": "https://yodakiya.com/tools/youth-baseball/fielding-rotation-generator/",
  "applicationCategory": "SportsApplication",
  "operatingSystem": "Any",
@@ -88,6 +88,7 @@
 <li><b>Pitching limits.</b> Most leagues limit pitches per day and require rest days by age. This page does not count pitches. If your list of pitchers is short, the plan gives the same child the mound more than once; check that against your league's limit before the game.</li>
 <li><b>Your league's playing-time rule.</b> Many recreational leagues require every player to field a minimum number of innings, or forbid sitting twice before everyone has sat once. Rules differ between leagues and divisions. The totals under the plan let you check yours.</li>
 <li><b>Short-handed games.</b> With 7 or 8 players the plan drops outfielders, starting from right field, and nobody sits.</li>
+<li><b>Very large rosters.</b> Nobody sits two innings in a row as long as half the team or fewer sit each inning. That covers every roster up to 18 players with 9 fielders and up to 20 with 10. With 19 or 20 players and 9 fielders, 10 or 11 sit each inning, which is more than half, so one player (19) or two players (20) must go from the bench straight back to the bench at each change of inning. No arrangement avoids that. The plan keeps it to that minimum, names the players above the grid, and never sits anyone three innings running. If your league allows a fourth outfielder, choosing 10 fielders removes it.</li>
 </ul>
 <h2>Common mistakes</h2>
 <ul>
@@ -95,7 +96,7 @@
 <li>Listing only one catcher. When that player's bench turn comes, someone else has to catch, and the page warns you. List at least two.</li>
 <li>Changing the plan during the game from memory. Print it and cross things out, so that the last inning still adds up. The printed sheet has the grid and, under it, the inning-by-inning list by position, which is the one to read out when the team takes the field.</li>
 </ul>
-<p>How this page is checked: an automated test builds the plan for every roster from 7 to 16 players and every game length from 1 to 9 innings, and fails if a position is empty, a player appears twice, bench innings differ by more than one, or anyone sits twice in a row when half the team or fewer sit.</p>
+<p>How this page is checked: an automated test builds the plan for every roster from 7 to 20 players, with 9 and with 10 fielders, and every game length from 1 to 9 innings. It fails if a position is empty, a player appears twice, bench innings differ by more than one, anyone sits twice in a row when half the team or fewer sit, or, when more than half sit, more players sit twice in a row than the count forces or anyone sits three times in a row.</p>
 <p>Next: set the <a href="/tools/youth-baseball/batting-order-rotation/">batting order</a>, or put both on one <a href="/tools/youth-baseball/lineup-card-maker/">lineup card</a>. Over a season, the <a href="/tools/youth-baseball/playing-time-tracker/">playing-time tracker</a> adds up each game and tells you what order to type the list in so the same children do not sit the extra inning every week.</p>
 </main>
 <script src="/tools/youth-baseball/app.js"></script>
@@ -120,6 +121,7 @@
     var b=r.summary.map(function(s){return s.bench;}),lo=Math.min.apply(null,b),hi=Math.max.apply(null,b);
     kids.push(U.el('p',r.names.length+' players, '+n+' innings, '+r.positions.length+' on the field',  'big'));
     kids.push(U.el('p',r.benchPerInning===0?'Nobody sits: every player fields every inning.':r.benchPerInning+' sit each inning. Every player sits '+(lo===hi?lo+' inning'+(lo===1?'':'s'):lo+' or '+hi+' innings')+'.'));
+    if(r.sitTwice&&r.sitTwice.length)kids.push(U.el('p','More than half the team sits each inning ('+r.benchPerInning+' of '+r.names.length+'), so somebody has to sit two innings in a row. This plan keeps that to the fewest possible: '+r.sitTwice.join(', ')+'. Nobody sits three in a row. With 10 fielders, or two squads, nobody would sit twice running.','warn'));
     r.warnings.forEach(function(w){kids.push(U.el('p',w,'warn'));});
     kids.push(U.table(head,rows));
     kids.push(U.el('p','In = innings at pitcher, catcher or an infield base. Out = outfield innings. Sit = bench innings.'+(CoachTools.positionKey?' '+CoachTools.positionKey(r.positions)+'.':''),'key'));
