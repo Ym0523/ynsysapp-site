@@ -95,4 +95,9 @@ p.key{font-size:14px}
   main>.scroll p.printonly{font-size:10.5pt;margin:14pt 0 6pt}
   .ruled{margin-top:10pt;font-family:system-ui,sans-serif;font-size:10.5pt}
   .ruled span{display:block;border-bottom:.5pt solid #000;height:20pt}
+  /* the theme home on paper: it has no result, so its own text is the sheet */
+  body.home main>h1,body.home main>h2,body.home main>p,body.home main>ol{display:block!important}
+  body.home main>ul{display:grid!important}
+  body.home .card{padding:4pt 0}
+  body.home h1{font-size:20pt;margin:0 0 6pt}
 }
