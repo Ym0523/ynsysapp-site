@@ -170,7 +170,7 @@
       kids.push(U.list('ul',r.compare.map(function(c){
         return c.source+': '+F(c.low)+' to '+F(c.high)+'. Your '+F(r.total)+' is '+(c.where==='inside'?'inside that range':c.where==='below'?'below it ('+F(c.low-r.total)+' under the low end)':'above it by '+F(r.total-c.high))+'.';
       })));
-      kids.push(U.el('p','Each range was written for its own state and runs from a low-maintenance lawn to a high-maintenance one. Being below a range in the middle of the year is expected.'));
+      kids.push(U.el('p','Each range was written for its own state. Most run from a low-maintenance lawn to a high-maintenance one; Mississippi State runs from the north of that state to its coast. Being below a range in the middle of the year is expected.'));
     }
     if(r.goal){
       if(r.goal.over)kids.push(U.el('p','You are '+F(-r.goal.left)+' lb per 1,000 sq ft over your goal of '+F(r.goal.goal)+'.','warn'));
