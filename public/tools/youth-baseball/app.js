@@ -107,5 +107,70 @@
     return { perSpot: out };
   }
 
-  return { fieldingPlan: fieldingPlan, battingOrder: battingOrder, plateAppearances: plateAppearances, INFIELD: INFIELD };
+  // Pitch counts and days of rest, as published. Figures checked 2026-12-10 against
+  // littleleague.org/playing-rules/pitch-count/ (Regulation VI, baseball) and mlb.com/pitch-smart/pitching-guidelines.
+  // rest: [ageMax, [a, b, c, d]] means more than a pitches = 1 day, more than b = 2, more than c = 3, more than d = 4.
+  var PITCH_RULES = {
+    ll: {
+      name: 'Little League Baseball regular season',
+      limits: [[6, 8, 50], [9, 10, 75], [11, 12, 85], [13, 16, 95]],
+      rest: [[14, [20, 35, 50, 65]], [16, [30, 45, 60, 75]]],
+      catcherAfter: 40
+    },
+    ps: {
+      name: 'MLB and USA Baseball Pitch Smart guidelines',
+      limits: [[7, 8, 50], [9, 10, 75], [11, 12, 85], [13, 14, 95], [15, 16, 95], [17, 18, 105]],
+      rest: [[14, [20, 35, 50, 65]], [16, [30, 45, 60, 75]], [18, [30, 45, 60, 80]]],
+      catcherAfter: null
+    }
+  };
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  function parseDay(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+    if (!m) return null;
+    var t = Date.UTC(+m[1], +m[2] - 1, +m[3]), d = new Date(t);
+    return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t : null;
+  }
+  function addDays(iso, n) {
+    var d = new Date(parseDay(iso) + n * 86400000);
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+  function dayName(iso) { var d = new Date(parseDay(iso)); return DAYS[d.getUTCDay()] + ', ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate(); }
+
+  // o.rules: 'll' or 'ps'. o.age: league age. o.pitches: the count when the pitcher's last batter came up.
+  // o.date: 'YYYY-MM-DD' of the outing. o.dayBefore: true if the player also pitched the day before.
+  function pitchRest(o) {
+    var set = PITCH_RULES[o.rules];
+    if (!set) return { error: 'Choose a rule set.' };
+    var age = o.age, n = o.pitches;
+    var lo = set.limits[0][0], hi = set.limits[set.limits.length - 1][1];
+    if (!Number.isInteger(age) || age < lo || age > hi) return { error: 'These rules cover ages ' + lo + ' to ' + hi + '.' };
+    if (!Number.isInteger(n) || n < 1 || n > 200) return { error: 'Enter the number of pitches as a whole number from 1 to 200.' };
+    if (parseDay(o.date) === null) return { error: 'Choose the date of the game.' };
+    var limit = set.limits.filter(function (b) { return age >= b[0] && age <= b[1]; })[0][2];
+    var cuts = set.rest.filter(function (r) { return age <= r[0]; })[0][1];
+    var rest = cuts.filter(function (c) { return n > c; }).length;
+    var tiers = [], from = 1;
+    for (var k = 0; k <= cuts.length && from <= limit; k++) {
+      var to = k < cuts.length ? Math.min(cuts[k], limit) : limit;
+      tiers.push({ from: from, to: to, rest: k, eligible: addDays(o.date, k + 1), current: n >= from && (n <= to || to === limit) });
+      from = to + 1;
+    }
+    var eligible = addDays(o.date, rest + 1), bumped = false;
+    if (o.dayBefore && rest === 0) { eligible = addDays(o.date, 2); bumped = true; } // never three days running
+    var restDates = [];
+    for (var d = 1; addDays(o.date, d) < eligible; d++) restDates.push(addDays(o.date, d));
+    var next = cuts.filter(function (c) { return c >= n && c < limit; })[0];
+    return {
+      rules: set.name, limit: limit, restDays: rest, eligible: eligible, restDates: restDates, tiers: tiers,
+      overLimit: n > limit, atLimit: n >= limit, thirdDayBlocked: bumped,
+      battersStartableBefore: next === undefined ? null : next, // start a batter at this count or lower and the rest tier does not change
+      pitchesToLimit: Math.max(0, limit - n),
+      mayCatchToday: set.catcherAfter === null ? null : n <= set.catcherAfter
+    };
+  }
+
+  return { pitchRest: pitchRest, PITCH_RULES: PITCH_RULES, addDays: addDays, dayName: dayName, fieldingPlan: fieldingPlan, battingOrder: battingOrder, plateAppearances: plateAppearances, INFIELD: INFIELD };
 });
