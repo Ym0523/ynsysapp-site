@@ -48,7 +48,7 @@
 <li>Type the full roster once, in the order you will keep all season. It is remembered in this browser.</li>
 <li>Before each game, raise the game number by one and list who is absent. The batting order moves down the roster by itself and skips the absent players.</li>
 <li>Check the card. Limit pitcher and catcher to the players who are ready, and look at first base in each inning.</li>
-<li>Print two copies: one for the dugout fence, one for your pocket. If your league asks you to give the other coach a batting order, the left-hand column is it.</li>
+<li>Print two copies: one for the dugout fence, one for your pocket. The paper has only the card: the team line (left blank to fill in by pen if you typed nothing), the grid, a key to the abbreviations and four ruled lines for changes. If your league asks you to give the other coach a batting order, the left-hand column is it.</li>
 </ol>
 <h2>How the card is made</h2>
 <p>The batting order comes from the same rule as the <a href="/tools/youth-baseball/batting-order-rotation/">batting order rotation</a>: the start moves down the roster each game. The positions come from the same rule as the <a href="/tools/youth-baseball/fielding-rotation-generator/">fielding rotation generator</a>, applied to the players present, in today's batting order. So the players at the top of today's order are the first to sit in the field. That is deliberate: the extra turn at bat and the first bench turn go to the same children, and both move on next game.</p>
@@ -79,17 +79,20 @@
     var n=r.innings.length,head=['#','Player'],kids=[];
     for(var i=1;i<=n;i++)head.push(String(i));head.push('Sit');
     var hd=U.el('div',undefined,'cardhead');
-    hd.appendChild(U.el('span',(f.team.value.trim()||'Team')+(f.opp.value.trim()?' vs '+f.opp.value.trim():'')));
-    hd.appendChild(U.el('span','Game '+f.game.value+(f.date.value?' · '+f.date.value:'')));
+    var blank='______________';
+    hd.appendChild(U.el('span',(f.team.value.trim()||'Team '+blank)+' vs '+(f.opp.value.trim()||blank)));
+    hd.appendChild(U.el('span','Game '+f.game.value+' · '+(f.date.value||'Date '+blank)));
     kids.push(hd);
     unknown.forEach(function(u){kids.push(U.el('p','"'+u+'" is listed as absent but is not on the roster.','warn'));});
     r.warnings.forEach(function(w){kids.push(U.el('p',w,'warn'));});
     kids.push(U.table(head,r.names.map(function(name,p){
-      var row=[{t:String(p+1)},{t:name}];
+      var row=[{t:String(p+1)},{t:name,c:'name'}];
       r.grid[p].forEach(function(pos){row.push(pos==='Bench'?{t:'sit',c:'bench'}:{t:pos});});
       row.push({t:String(r.summary[p].bench),c:'sum'});return row;
     })));
     if(present.length<b.order.length)kids.push(U.el('p','Absent: '+b.order.filter(function(x){return present.indexOf(x)<0;}).join(', ')+'.'));
+    if(CoachTools.positionKey)kids.push(U.el('p','# = batting order. Sit = innings on the bench. '+CoachTools.positionKey(r.positions)+'.','key'));
+    if(U.ruled)kids.push(U.ruled('Changes and notes',4));
     kids.push(U.printButton());
     out.replaceChildren.apply(out,kids);
   }

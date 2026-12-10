@@ -56,7 +56,7 @@
 <ul>
 <li>Making the plan from the full roster and then having two players absent. Enter only the players who are at the game; it takes a few seconds to rebuild.</li>
 <li>Listing only one catcher. When that player's bench turn comes, someone else has to catch, and the page warns you. List at least two.</li>
-<li>Changing the plan during the game from memory. Print it and cross things out, so that the last inning still adds up.</li>
+<li>Changing the plan during the game from memory. Print it and cross things out, so that the last inning still adds up. The printed sheet has the grid and, under it, the inning-by-inning list by position, which is the one to read out when the team takes the field.</li>
 </ul>
 <p>How this page is checked: an automated test builds the plan for every roster from 7 to 16 players and every game length from 1 to 9 innings, and fails if a position is empty, a player appears twice, bench innings differ by more than one, or anyone sits twice in a row when half the team or fewer sit.</p>
 <p>Next: set the <a href="/tools/youth-baseball/batting-order-rotation/">batting order</a>, or put both on one <a href="/tools/youth-baseball/lineup-card-maker/">lineup card</a>. Over a season, the <a href="/tools/youth-baseball/playing-time-tracker/">playing-time tracker</a> adds up each game and tells you what order to type the list in so the same children do not sit the extra inning every week.</p>
@@ -85,11 +85,11 @@
     kids.push(U.el('p',r.benchPerInning===0?'Nobody sits: every player fields every inning.':r.benchPerInning+' sit each inning. Every player sits '+(lo===hi?lo+' inning'+(lo===1?'':'s'):lo+' or '+hi+' innings')+'.'));
     r.warnings.forEach(function(w){kids.push(U.el('p',w,'warn'));});
     kids.push(U.table(head,rows));
-    kids.push(U.el('p','In = innings at pitcher, catcher or an infield base. Out = outfield innings. Sit = bench innings.'));
+    kids.push(U.el('p','In = innings at pitcher, catcher or an infield base. Out = outfield innings. Sit = bench innings.'+(CoachTools.positionKey?' '+CoachTools.positionKey(r.positions)+'.':''),'key'));
     var d=U.el('details'),ol=U.el('ol');d.appendChild(U.el('summary','Inning by inning, by position'));
     r.innings.forEach(function(x){
       var parts=r.positions.map(function(pos){return pos+' '+x.field[pos];});
-      ol.appendChild(U.el('li',parts.join(', ')+(x.bench.length?'. Sitting: '+x.bench.join(', ')+'.':'.')));
+      ol.appendChild(U.el('li',(parts.join(', ')+(x.bench.length?'. Sitting: '+x.bench.join(', '):'')).replace(/.$/,'')+'.'));
     });
     d.appendChild(ol);kids.push(d);kids.push(U.printButton());
     var sv=U.el('button','Save this game to the season tracker','act'),note=U.el('p','');sv.type='button';

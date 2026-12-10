@@ -32,6 +32,24 @@
     });
     t.appendChild(tb); wrap.appendChild(t); return wrap;
   }
+  // Paper: open any folded list while printing, and put one small line under the sheet saying where it was made.
+  var opened = [];
+  window.addEventListener('beforeprint', function () {
+    opened = [].slice.call(document.querySelectorAll('.result details:not([open])'));
+    opened.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () { opened.forEach(function (d) { d.open = false; }); opened = []; });
+  var target = document.getElementById('out');
+  if (target && target.parentNode) {
+    var credit = el('p', 'Made with the free coach tools at yodakiya.com/tools/youth-baseball/', 'printonly credit');
+    target.parentNode.insertBefore(credit, target.nextSibling);
+  }
+  // A few ruled lines to write on, shown on paper only.
+  function ruled(label, n) {
+    var d = el('div', undefined, 'printonly ruled'); d.appendChild(el('strong', label));
+    for (var i = 0; i < n; i++) d.appendChild(el('span'));
+    return d;
+  }
   function printButton() { var b = el('button', 'Print this', 'act'); b.type = 'button'; b.addEventListener('click', function () { window.print(); }); return b; }
-  window.CoachUI = { loadSeason: loadSeason, saveSeason: saveSeason, today: today, el: el, lines: lines, loadRoster: loadRoster, saveRoster: saveRoster, fail: fail, table: table, printButton: printButton };
+  window.CoachUI = { loadSeason: loadSeason, saveSeason: saveSeason, today: today, el: el, lines: lines, loadRoster: loadRoster, saveRoster: saveRoster, fail: fail, table: table, printButton: printButton, ruled: ruled };
 })();

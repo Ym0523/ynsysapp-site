@@ -144,7 +144,7 @@
         a.href=url;a.download='playing-time.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
       });
       kids.push(csv);kids.push(U.printButton());
-      kids.push(U.el('p','Saved games:'));
+      kids.push(U.el('p','Saved games:','noprint'));
       var ul=U.el('ul',undefined,'games');
       games.forEach(function(g,i){
         var li=U.el('li'),sat=g.rows.reduce(function(a,r){return a+r.bench;},0);

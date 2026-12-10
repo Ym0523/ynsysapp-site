@@ -72,3 +72,27 @@ ul.games{list-style:none;padding:0;font-size:15px}
 ul.games li{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;border-top:1px solid var(--line);padding:.35rem 0}
 ul.games button.act{margin:0;min-height:40px;padding:.3rem .7rem;font-weight:400}
 @media print{ul.games{display:none!important}}
+
+/* paper */
+.printonly{display:none}
+table.grid td.name,table.grid:has(td.name) thead th:nth-child(2){text-align:left}
+p.key{font-size:14px}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--muted:#222;--line:#000;--soft:#fff;--accent:#000;--accent-ink:#fff;--err:#000}
+  @page{margin:12mm}
+  .printonly{display:block!important}
+  .scroll{overflow:visible;margin:6pt 0}
+  table.grid tr{break-inside:avoid}
+  .result .big{font-size:16pt}
+  .result p,.result li{font-size:10.5pt}
+  .result h3{font-size:12pt;margin:10pt 0 2pt}
+  .result details>summary{list-style:none;font-weight:600;font-size:10.5pt;margin-top:8pt}
+  .result details>summary::-webkit-details-marker{display:none}
+  .cardhead{font-size:13pt}
+  .warn{border-left:2pt solid #000}
+  p.credit{font-size:8pt;color:#333;margin:10pt 0 0;font-family:system-ui,sans-serif}
+  main>.scroll{break-inside:avoid;font-family:system-ui,sans-serif}
+  main>.scroll p.printonly{font-size:10.5pt;margin:14pt 0 6pt}
+  .ruled{margin-top:10pt;font-family:system-ui,sans-serif;font-size:10.5pt}
+  .ruled span{display:block;border-bottom:.5pt solid #000;height:20pt}
+}

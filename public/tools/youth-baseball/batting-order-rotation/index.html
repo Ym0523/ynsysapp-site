@@ -64,7 +64,7 @@
     var g=gcd(step%n,n);
     if(step%n===0)kids.push(U.el('p','A move of '+step+' never changes the order with '+n+' players. Try 1'+(n>4?' or a number that shares no factor with '+n:'')+'.','warn'));
     else if(g>1){var s=step;do{s++;}while(gcd(s%n,n)>1);kids.push(U.el('p','With '+n+' players, a move of '+step+' only ever lets '+(n/g)+' players lead off. Use '+s+' instead.','warn'));}
-    kids.push(U.table(['Spot','Player','Turns at bat'],r.order.map(function(name,i){return [{t:String(i+1)},{t:name},{t:String(pa[i]),c:'sum'}];})));
+    kids.push(U.table(['Spot','Player','Turns at bat'],r.order.map(function(name,i){return [{t:String(i+1)},{t:name,c:'name'},{t:String(pa[i]),c:'sum'}];})));
     kids.push(U.el('p','Turns at bat assume '+bat+' batters come to the plate in the game.'));
     var next=[];for(var k=1;k<=Math.min(n,8);k++)next.push('game '+(game+k)+' '+CoachTools.battingOrder(names,game+k,step).leadoff);
     kids.push(U.el('p','Leading off next: '+next.join(', ')+'.'));

@@ -231,5 +231,11 @@
     return { label: label, innings: plan.innings.length, rows: plan.summary.map(function (s) { return { name: s.name, bench: s.bench, infield: s.infield }; }) };
   }
 
-  return { seasonTotals: seasonTotals, nextOrder: nextOrder, seasonCsv: seasonCsv, planToGame: planToGame, pitchRest: pitchRest, PITCH_RULES: PITCH_RULES, addDays: addDays, dayName: dayName, fieldingPlan: fieldingPlan, battingOrder: battingOrder, plateAppearances: plateAppearances, INFIELD: INFIELD };
+  // The abbreviations on a printed sheet, spelled out, for the positions a plan really uses.
+  var POSITION_NAMES = { P: 'pitcher', C: 'catcher', '1B': 'first base', '2B': 'second base', '3B': 'third base', SS: 'shortstop', LF: 'left field', CF: 'center field', RF: 'right field', LCF: 'left-center field', RCF: 'right-center field' };
+  function positionKey(positions) {
+    return positions.filter(function (p, i, a) { return POSITION_NAMES[p] && a.indexOf(p) === i; }).map(function (p) { return p + ' ' + POSITION_NAMES[p]; }).join(', ');
+  }
+
+  return { positionKey: positionKey, seasonTotals: seasonTotals, nextOrder: nextOrder, seasonCsv: seasonCsv, planToGame: planToGame, pitchRest: pitchRest, PITCH_RULES: PITCH_RULES, addDays: addDays, dayName: dayName, fieldingPlan: fieldingPlan, battingOrder: battingOrder, plateAppearances: plateAppearances, INFIELD: INFIELD };
 });
