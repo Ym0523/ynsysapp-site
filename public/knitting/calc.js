@@ -299,6 +299,14 @@
     return { ends: ends, total: total, width: sum };
   }
 
+  // Positions (1-based) of the stripes with an odd number of ends. On a warping board these finish at the far peg,
+  // and in direct warping they cannot be made of whole loops.
+  function oddStripes(ends) {
+    var out = [];
+    ends.forEach(function (e, i) { if (e % 2 === 1) out.push(i + 1); });
+    return out;
+  }
+
   // Shared by the pages: show an error in the result box. Returns true when there was one.
   function showError(out, r) {
     if (!r.error) return false;
@@ -426,7 +434,7 @@
     quiltBacking: quiltBacking, quiltBinding: quiltBinding, settingTriangles: settingTriangles, hstCut: hstCut, quiltBorders: quiltBorders,
     inchFraction: inchFraction, ceilTo: ceilTo, piecesFor: piecesFor, showList: showList,
     dyeAmount: dyeAmount, stockSolution: stockSolution, percentOfFiber: percentOfFiber, dyeBath: dyeBath, GRAMS_PER_OZ: GRAMS_PER_OZ,
-    warpPlan: warpPlan, weftNeed: weftNeed, settFromWraps: settFromWraps, sleyPattern: sleyPattern, stripeEnds: stripeEnds, showError: showError,
+    warpPlan: warpPlan, weftNeed: weftNeed, settFromWraps: settFromWraps, sleyPattern: sleyPattern, stripeEnds: stripeEnds, oddStripes: oddStripes, showError: showError,
     crochetEvenly: crochetEvenly, circleRounds: circleRounds, foundationChain: foundationChain, yarnFromSwatch: yarnFromSwatch, motifCount: motifCount,
     castOn: castOn, shapeEvery: shapeEvery, pickUp: pickUp, buttonholes: buttonholes, writeButtonholeRow: writeButtonholeRow,
     spread: spread, runs: runs, increaseEvenly: increaseEvenly, decreaseEvenly: decreaseEvenly,

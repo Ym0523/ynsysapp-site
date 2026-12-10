@@ -31,9 +31,18 @@
 <h2>How the ends are shared out</h2>
 <p>Each stripe gets its width × the sett. A 2 inch stripe at 10 ends per inch is 20 ends. When a stripe does not come to a whole number, such as 0.75 inch at 10 ends per inch, the calculator rounds so that the stripes still add up to the right total. The stripes closest to the next whole thread are rounded up first.</p>
 <h2>Using the winding order</h2>
-<p>Wind the stripes in the order shown, left to right as they will sit in the reed. Tie a counting thread around each stripe as you finish it. If a color is used for a single narrow stripe between two others, carry it up the side of the warping board only when the gap is short; otherwise cut and tie.</p>
+<p>Wind the colors in the order shown, as one chain. To keep count, loop a piece of scrap yarn around the ends in groups of the same size as you wind; Handwoven magazine suggests ten. Then you count groups, not threads.</p>
+<h2>Changing color: where sources differ</h2>
+<p>There are two ways to change color on a warping board, and published advice does not agree on which to use.</p>
+<ul>
+<li><b>Cut and tie.</b> Tie the last thread of the color to the peg where it ends and start the next color there. Handwoven’s guide to striped warps says to do this whenever stripes have an odd number of ends.</li>
+<li><b>Leave the color attached.</b> Wind the thread several times around a peg to park it, and pick it up again when the color returns. The same guide allows this when every stripe has an even number of ends and the color is used again. The magazine’s former editor goes further: she never cuts, with odd counts too, and winds the ending thread 4 or 5 times around the peg where it stops. The extra turns fall away when the warp is cut off the board.</li>
+</ul>
+<p>Both give the same warp. Cutting is simpler to follow; parking saves knots when there are many color changes.</p>
 <h2>Odd and even ends</h2>
-<p>If you wind two ends at a time, or warp a rigid heddle loom directly with loops through the slots, each stripe needs an even number of ends. Adjust a stripe by one end where the calculator gives an odd number, and take the end from a neighboring wide stripe so the total stays the same.</p>
+<p>The result says which stripes have an odd number of ends, because they need care. On a warping board an odd stripe finishes at the far peg, so the next color starts from that end.</p>
+<p>In direct warping on a rigid heddle loom, each loop pulled through a slot becomes two ends, so the method suits stripes with even numbers of ends. For odd stripes you have three choices: change a stripe by one end and take that end from a wide neighbor so the total stays the same; cut and tie the single end at the peg (rigid heddle teachers call this “cut and wrap”); or wind the warp on a warping board instead, which two yarn suppliers’ guides recommend for odd counts and for more than two colors.</p>
+<p><small>Sources: Handwoven magazine’s guide to winding a striped warp and three of its “Ask Madelyn” answers on color changes; Gist Yarn and SweetGeorgia Yarns on direct and indirect warping for rigid heddle looms.</small></p>
 <p>The widths you type should add up to the width in the reed from the <a href="/knitting/weaving-warp-calculator/">warp calculator</a>, not the finished width.</p>
 </main>
 <script src="/knitting/calc.js"></script>
@@ -44,9 +53,11 @@
     var ws=f.w.value.split(',').map(function(x){return x.trim();}).filter(function(x){return x!=='';}).map(Number);
     var r=KnitCalc.stripeEnds(ws,Number(f.s.value));
     if(KnitCalc.showError(out,r))return;
-    out.className='result';out.innerHTML='<div class="big"></div><p></p>';
+    out.className='result';out.innerHTML='<div class="big"></div><p></p><p></p>';
     out.children[0].textContent='Wind '+r.ends.join(' – ')+' ends';
     out.children[1].textContent=r.total+' ends in all, across '+(Math.round(r.width*100)/100)+' of width.';
+    var odd=KnitCalc.oddStripes(r.ends);
+    out.children[2].textContent=odd.length?'Odd number of ends in stripe'+(odd.length>1?'s ':' ')+odd.join(', ')+' (counting from the first): see “Odd and even ends” below.':'Every stripe has an even number of ends, so the warp can be wound in whole loops.';
   }
   f.addEventListener('input',show);show();
 })();
