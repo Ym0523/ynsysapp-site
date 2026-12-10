@@ -116,17 +116,21 @@
   var SOURCES = {
     purdue: { name: 'Purdue Extension AY-22-W (Indiana)', url: 'https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ay-22-w.html' },
     psu: { name: 'Penn State Extension, Turfgrass Fertilization: A Basic Guide (Pennsylvania)', url: 'https://extension.psu.edu/turfgrass-fertilization-a-basic-guide-for-professional-turfgrass-managers' },
-    clemson: { name: 'Clemson HGIC 1201 (South Carolina)', url: 'https://hgic.clemson.edu/fertilizing-lawns/' }
+    clemson: { name: 'Clemson HGIC 1201 (South Carolina)', url: 'https://hgic.clemson.edu/fertilizing-lawns/' },
+    msu: { name: 'Mississippi State Extension P1322 (Mississippi)', url: 'https://extension.msstate.edu/publications/establish-and-manage-your-home-lawn' },
+    aces: { name: 'Alabama Extension ANR-0239 (Alabama)', url: 'https://www.aces.edu/blog/topics/lawn-garden/home-lawn-maintenance/' },
+    tamu: { name: 'Texas A&M E-436 (Texas)', url: 'https://agrilifeextension.tamu.edu/wp-content/uploads/2025/06/Fertilizing-Texas-Lawns.pdf' }
   };
   var GRASSES = [
     { id: 'kbg', name: 'Kentucky bluegrass', season: 'cool', ranges: [['purdue', 1, 5], ['psu', 2, 4], ['clemson', 1, 3]] },
     { id: 'tf', name: 'Tall fescue', season: 'cool', ranges: [['purdue', 1, 5], ['psu', 2, 3], ['clemson', 1, 3]] },
     { id: 'pr', name: 'Perennial ryegrass', season: 'cool', ranges: [['purdue', 1, 5], ['psu', 2, 4]] },
     { id: 'ff', name: 'Fine fescue', season: 'cool', ranges: [['purdue', 1, 5], ['psu', 1, 2]] },
-    { id: 'bermuda', name: 'Bermudagrass', season: 'warm', ranges: [['clemson', 3, 5]] },
-    { id: 'zoysia', name: 'Zoysiagrass', season: 'warm', ranges: [['clemson', 3, 5]] },
-    { id: 'staug', name: 'St. Augustinegrass', season: 'warm', ranges: [['clemson', 1, 4]] },
-    { id: 'centipede', name: 'Centipedegrass', season: 'warm', ranges: [['clemson', 0.5, 2]] },
+    { id: 'bermuda', name: 'Bermudagrass', season: 'warm', ranges: [['clemson', 3, 5], ['msu', 3, 6], ['aces', 3, 5], ['tamu', 2, 6]] },
+    { id: 'zoysia', name: 'Zoysiagrass', season: 'warm', ranges: [['clemson', 3, 5], ['msu', 3, 6], ['aces', 2, 3], ['tamu', 1, 4]] },
+    { id: 'staug', name: 'St. Augustinegrass', season: 'warm', ranges: [['clemson', 1, 4], ['msu', 2, 3], ['aces', 2, 4], ['tamu', 1, 4]] },
+    { id: 'centipede', name: 'Centipedegrass', season: 'warm', ranges: [['clemson', 0.5, 2], ['msu', 1, 2], ['aces', 1, 2], ['tamu', 0, 2]] },
+    // Bahiagrass: Clemson only. The Mississippi, Alabama and Texas tables have no bahiagrass row. The page says so.
     { id: 'bahia', name: 'Bahiagrass', season: 'warm', ranges: [['clemson', 1, 4]] }
   ];
   function grass(id) { for (var i = 0; i < GRASSES.length; i++) if (GRASSES[i].id === id) return GRASSES[i]; return null; }
