@@ -110,18 +110,54 @@
   // Pitch counts and days of rest, as published. Figures checked 2026-12-10 against
   // littleleague.org/playing-rules/pitch-count/ (Regulation VI, baseball) and mlb.com/pitch-smart/pitching-guidelines.
   // rest: [ageMax, [a, b, c, d]] means more than a pitches = 1 day, more than b = 2, more than c = 3, more than d = 4.
+  // Added 2026-12-10: Little League tournament rule 4 (the tournament rules document at littleleague.org/downloads/tournament-rules-baseball)
+  // and PONY Baseball (ponybbsb.freshdesk.com, "2024 PONY Baseball Pitching Rules").
+  // firstPitch: the rest tier is set by the count when the last batter came up. threeDays: the rule bars pitching three days running.
+  // notes: other limits of that rule, shown with the answer.
   var PITCH_RULES = {
     ll: {
       name: 'Little League Baseball regular season',
       limits: [[6, 8, 50], [9, 10, 75], [11, 12, 85], [13, 16, 95]],
       rest: [[14, [20, 35, 50, 65]], [16, [30, 45, 60, 75]]],
-      catcherAfter: 40
+      catcherAfter: 40, firstPitch: true, threeDays: true,
+      notes: ['A player who has caught in four or more innings of a game may not pitch that day.',
+        'Minor, Major and Intermediate divisions: one game as pitcher in a day.']
+    },
+    llt: {
+      name: 'Little League Baseball tournament, Little League to Junior League',
+      limits: [[8, 8, 50], [9, 10, 75], [11, 12, 85], [13, 14, 95]],
+      rest: [[14, [20, 35, 50, 65]]],
+      catcherAfter: 40, firstPitch: true, threeDays: true,
+      notes: ['A player cannot pitch in two games in a day. Junior League only: a pitcher with 30 or fewer pitches in the first game may pitch in the second (not league age 12).',
+        'A player who has caught in four or more innings of a game may not pitch that day.',
+        'A player who caught for three innings or fewer and then delivers 21 or more pitches may not go back to catcher that day.',
+        'A tournament pitcher may not pitch in regular season or Special Games while the team is still in the tournament.']
+    },
+    lls: {
+      name: 'Little League Baseball tournament, Senior League',
+      limits: [[12, 12, 85], [13, 16, 95]],
+      rest: [[12, [20, 35, 50, 65]], [16, [30, 45, 60, 75]]],
+      catcherAfter: 40, firstPitch: true, threeDays: true,
+      notes: ['A player may pitch in up to two games in a day, but only with 30 or fewer pitches in the first game (not league age 12).',
+        'A player who has caught in four or more innings of a game may not pitch that day.',
+        'A player who caught for three innings or fewer and then delivers 31 or more pitches may not go back to catcher that day.',
+        'A tournament pitcher may not pitch in regular season or Special Games while the team is still in the tournament.']
+    },
+    pony: {
+      name: 'PONY Baseball regular season and tournament',
+      limits: [[7, 8, 50], [9, 10, 75], [11, 12, 85], [13, 14, 95], [15, 16, 95], [17, 18, 105]],
+      rest: [[14, [20, 35, 50, 65]], [16, [30, 45, 60, 75]], [18, [30, 45, 60, 80]]],
+      catcherAfter: null, firstPitch: true, threeDays: false,
+      notes: ['More than one game in a day is allowed: the pitches in all of them add up to one daily count, and the total may not pass the daily limit.',
+        'A pitcher taken off the mound may not pitch again in the same game.',
+        'The PONY pages we read have no rule against pitching three days in a row and no catcher limit. Your league may add its own.']
     },
     ps: {
       name: 'MLB and USA Baseball Pitch Smart guidelines',
       limits: [[7, 8, 50], [9, 10, 75], [11, 12, 85], [13, 14, 95], [15, 16, 95], [17, 18, 105]],
       rest: [[14, [20, 35, 50, 65]], [16, [30, 45, 60, 75]], [18, [30, 45, 60, 80]]],
-      catcherAfter: null
+      catcherAfter: null, firstPitch: false, threeDays: true,
+      notes: []
     }
   };
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -159,7 +195,7 @@
       from = to + 1;
     }
     var eligible = addDays(o.date, rest + 1), bumped = false;
-    if (o.dayBefore && rest === 0) { eligible = addDays(o.date, 2); bumped = true; } // never three days running
+    if (o.dayBefore && rest === 0 && set.threeDays) { eligible = addDays(o.date, 2); bumped = true; } // never three days running
     var restDates = [];
     for (var d = 1; addDays(o.date, d) < eligible; d++) restDates.push(addDays(o.date, d));
     var next = cuts.filter(function (c) { return c >= n && c < limit; })[0];
@@ -168,7 +204,8 @@
       overLimit: n > limit, atLimit: n >= limit, thirdDayBlocked: bumped,
       battersStartableBefore: next === undefined ? null : next, // start a batter at this count or lower and the rest tier does not change
       pitchesToLimit: Math.max(0, limit - n),
-      mayCatchToday: set.catcherAfter === null ? null : n <= set.catcherAfter
+      mayCatchToday: set.catcherAfter === null ? null : n <= set.catcherAfter,
+      firstPitch: set.firstPitch, threeDays: set.threeDays, notes: set.notes.slice()
     };
   }
 

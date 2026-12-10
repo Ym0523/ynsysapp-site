@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pitch count rest day calculator: when can a youth pitcher pitch again?</title>
-<meta name="description" content="Enter the pitcher's league age, the pitch count and the game date. Get the days of rest, the first date the player can pitch again, and a printable chart for that age, under the published Little League rule or the Pitch Smart guidelines.">
+<title>Pitch count rest day calculator: Little League, PONY and Pitch Smart rules</title>
+<meta name="description" content="Enter the pitcher's league age, the pitch count and the game date. Get the days of rest, the first date the player can pitch again, and a printable chart for that age, under the published Little League rule (regular season or tournament), the PONY Baseball rule or the Pitch Smart guidelines.">
 <link rel="stylesheet" href="/tools/youth-baseball/style.css">
 <link rel="canonical" href="https://yodakiya.com/tools/youth-baseball/pitch-count-rest-calculator/">
 </head>
@@ -24,7 +24,7 @@
 <div class="card">
 <form id="f" novalidate>
   <div class="row">
-    <label for="rules">Rules<select id="rules"><option value="ll" selected>Little League Baseball (regular season)</option><option value="ps">Pitch Smart guidelines</option></select></label>
+    <label for="rules">Rules<select id="rules"><option value="ll" selected>Little League Baseball (regular season)</option><option value="llt">Little League tournament (Little League to Junior)</option><option value="lls">Little League tournament (Senior League)</option><option value="pony">PONY Baseball</option><option value="ps">Pitch Smart guidelines</option></select></label>
     <label for="age">League age<input id="age" type="number" inputmode="numeric" min="6" max="18" step="1" value="11"></label>
   </div>
   <div class="row">
@@ -42,11 +42,12 @@
 
 <h2>Which number to enter</h2>
 <p>Under the Little League regular season rule, the count that sets the days of rest "is determined by the first pitch thrown to a batter". If the last batter's at-bat began with pitch number 34 and ended on pitch number 39, the number that counts is 34, which is one day of rest and not two. So enter the number of the first pitch thrown to the last batter the pitcher faced. If your scorebook only has the total, enter the total: the answer can never be too short that way.</p>
+<p>The Little League tournament rule has the same note in the same words. PONY Baseball says it its own way: the pitcher observes the rest "for the threshold he/she reached during the start of that at-bat", provided the pitcher comes out before a pitch to the next batter. This page treats the two the same.</p>
 <p>The Pitch Smart guidelines do not describe this allowance on the page we read, so with that choice enter the total.</p>
 
 <h2>The published figures</h2>
 <p>These are the numbers this page uses. They were read on the publishers' own pages on December 10, 2026.</p>
-<div class="scroll"><p class="printonly">Published figures: Little League Baseball regular season; ages 17 to 18 from MLB Pitch Smart. Read on the publishers' pages on December 10, 2026. Your league's rule book wins.</p><table class="grid">
+<div class="scroll"><p class="printonly">Published figures: Little League Baseball regular season; ages 17 to 18 from PONY Baseball and MLB Pitch Smart. Read on the publishers' pages on December 10, 2026. Your league's rule book wins.</p><table class="grid">
 <thead><tr><th scope="col">League age</th><th scope="col">Most pitches in a day</th><th scope="col">0 days</th><th scope="col">1 day</th><th scope="col">2 days</th><th scope="col">3 days</th><th scope="col">4 days</th></tr></thead>
 <tbody>
 <tr><th scope="row">6 to 8</th><td>50</td><td>1-20</td><td>21-35</td><td>36-50</td><td></td><td></td></tr>
@@ -54,17 +55,38 @@
 <tr><th scope="row">11 to 12</th><td>85</td><td>1-20</td><td>21-35</td><td>36-50</td><td>51-65</td><td>66+</td></tr>
 <tr><th scope="row">13 to 14</th><td>95</td><td>1-20</td><td>21-35</td><td>36-50</td><td>51-65</td><td>66+</td></tr>
 <tr><th scope="row">15 to 16</th><td>95</td><td>1-30</td><td>31-45</td><td>46-60</td><td>61-75</td><td>76+</td></tr>
-<tr><th scope="row">17 to 18 (Pitch Smart only)</th><td>105</td><td>1-30</td><td>31-45</td><td>46-60</td><td>61-80</td><td>81+</td></tr>
+<tr><th scope="row">17 to 18 (PONY and Pitch Smart)</th><td>105</td><td>1-30</td><td>31-45</td><td>46-60</td><td>61-80</td><td>81+</td></tr>
 </tbody></table></div>
-<p>Sources: <a href="https://www.littleleague.org/playing-rules/pitch-count/" rel="noopener">Little League, Regular Season Pitching Rules (Regulation VI)</a> and <a href="https://www.mlb.com/pitch-smart/pitching-guidelines" rel="noopener">MLB and USA Baseball, Pitch Smart guidelines</a>.</p>
+<p>Which rows each choice uses:</p>
+<ul>
+<li>Little League regular season: the rows for 6 to 16.</li>
+<li>Little League tournament, Little League to Junior League: the rows for 9 to 14, and 50 pitches at league age 8. Its table starts at 8.</li>
+<li>Little League tournament, Senior League: league age 12 uses the 11 to 12 row. League age 13 to 16 uses the 15 to 16 row, so a 13- or 14-year-old on a Senior League tournament team rests on the 1-30, 31-45, 46-60, 61-75, 76+ bands and not the ones in the 13 to 14 row.</li>
+<li>PONY Baseball and Pitch Smart: the rows for 9 to 18, and the 6 to 8 row from age 7.</li>
+</ul>
+<p>Sources: <a href="https://www.littleleague.org/playing-rules/pitch-count/" rel="noopener">Little League, Regular Season Pitching Rules (Regulation VI)</a>; <a href="https://www.littleleague.org/downloads/tournament-rules-baseball" rel="noopener">Little League, Tournament Playing Rules for baseball (rule 4)</a>; <a href="https://ponybbsb.freshdesk.com/support/solutions/articles/27000055617-2019-pony-baseball-pitching-rules" rel="noopener">PONY Helpdesk, 2024 PONY Baseball Pitching Rules</a>; <a href="https://www.mlb.com/pitch-smart/pitching-guidelines" rel="noopener">MLB and USA Baseball, Pitch Smart guidelines</a>.</p>
 
-<h2>Where the two differ</h2>
+<h2>Where they differ</h2>
 <ul>
 <li>For ages 9 to 16 the daily limits and the rest bands are the same in both.</li>
 <li>Little League's youngest band is league age 6 to 8. Pitch Smart's table starts at 7 to 8.</li>
 <li>Little League Baseball's table stops at league age 16. Pitch Smart goes on to 17 to 18 (and 19 to 22, which this page leaves out).</li>
+<li>PONY Baseball's chart is the Pitch Smart chart: the same numbers from 7 to 8 up to 17 to 18. (Its 19 to 22 row, which has a fifth rest band, is left out here.) The same chart is printed in its regular season and its tournament sections.</li>
+<li>Little League says a player may never pitch on three days in a row. The PONY pages we read have no such sentence, so with PONY chosen the "Also pitched the day before" box changes nothing.</li>
+<li>PONY allows a pitcher to pitch in more than one game on the same day, as long as the pitches in all of them stay within the daily limit; the rest then follows from the day's total. Little League's younger divisions allow one game a day.</li>
 <li>Little League's regulation is a rule for its leagues. Pitch Smart is a set of recommendations, and it says each league, travel team or tournament should set its own rules from them. A travel or tournament organization may use different numbers. Use what your own organization has published.</li>
 </ul>
+
+<h2>Little League tournament play: what changes</h2>
+<p>The tournament rules say they "replace the regular season pitching regulations", but for the days of rest very little moves. The daily limits, the rest bands, the three-days-in-a-row rule and the first-pitch-to-a-batter note are the same. What is different:</p>
+<ul>
+<li>"A player cannot pitch in two games in a day." The one exception is Junior League: a pitcher who threw 30 or fewer pitches in the first game may pitch in the second (league age 12 may not). Senior League allows two games on the same 30-pitch condition.</li>
+<li>A player who caught for three innings or fewer, then pitches and delivers 21 or more pitches (31 in Senior League), may not go back to catcher that day.</li>
+<li>A tournament pitcher may not pitch in regular season or Special Games while the team is still playing in the tournament.</li>
+<li>On a Senior League tournament team, league age 13 and 14 rest on the 15 to 16 bands. See the list under the table.</li>
+<li>A suspended game has its own rule for the pitcher of record when play resumes. This page does not work that out: read rule 4(g) and 4(h).</li>
+</ul>
+<p>We read the tournament rules document offered on littleleague.org on December 10, 2026. The document does not print its year on the pages we read, and tournament rules are reissued every season: check the current one before a tournament.</p>
 
 <h2>Other limits in the Little League rule</h2>
 <p>The calculator applies the first two of these. The rest are here so you know to look them up.</p>
@@ -75,6 +97,7 @@
 <li>A player who has caught in four or more innings of a game may not pitch that day.</li>
 <li>In the Minor, Major and Intermediate divisions a player may not pitch in more than one game in a day. Junior and Senior League allow up to two, with their own conditions.</li>
 <li>A local league or district may set tighter limits than the regulation.</li>
+<li>Other organizations (Cal Ripken and Babe Ruth, USSSA, Dixie, Perfect Game, school leagues) publish their own numbers. We have not read their current rules, so they are not offered here.</li>
 <li>Softball is different: the Little League Softball limits are counted in innings, not pitches. This page is for baseball only.</li>
 </ul>
 
@@ -86,7 +109,7 @@
 <li>Reading the count after the at-bat when the rule reads it at the first pitch to the batter, or the other way round. See "Which number to enter".</li>
 </ul>
 <p>This page repeats published rules and does the date arithmetic. It is not medical advice and it does not replace your league's rule book or its official pitch count recorder.</p>
-<p>How this page is checked: an automated test compares the days of rest for every count from 1 to 110 at every league age from 6 to 16 with the published table, checks Little League's Monday-to-Saturday example, the three-days-in-a-row rule, and dates that cross a month end, a year end and a leap day.</p>
+<p>How this page is checked: an automated test compares the days of rest for every count from 1 to 110 at every league age from 6 to 16 with the published table, does the same for the tournament and PONY choices at every age they cover, checks Little League's Monday-to-Saturday example, the three-days-in-a-row rule, and dates that cross a month end, a year end and a leap day.</p>
 </main>
 <script src="/tools/youth-baseball/app.js"></script>
 <script src="/tools/youth-baseball/ui.js"></script>
@@ -106,9 +129,9 @@
     r.restDates.forEach(function(d,i){ol.appendChild(U.el('li',T.dayName(d)+': rest, no pitching'+(r.thirdDayBlocked?' (it would be the third day in a row)':'')));});
     ol.appendChild(U.el('li',T.dayName(r.eligible)+': may pitch again'));
     kids.push(ol);
-    var ll=f.rules.value==='ll';
-    if(r.overLimit)kids.push(U.el('p',n+' is over the daily limit of '+r.limit+' for this age.'+(ll?' Going past the limit is allowed only to finish the batter who was up when the limit was reached.':''),'warn'));
-    else if(r.atLimit)kids.push(U.el('p','That is the daily limit for this age.'+(ll?' The pitcher may finish the batter and may not start another.':''),'warn'));
+    var ll=r.firstPitch,finish=f.rules.value!=='ps';
+    if(r.overLimit)kids.push(U.el('p',n+' is over the daily limit of '+r.limit+' for this age.'+(finish?' Going past the limit is allowed only to finish the batter who was up when the limit was reached.':''),'warn'));
+    else if(r.atLimit)kids.push(U.el('p','That is the daily limit for this age.'+(finish?' The pitcher may finish the batter and may not start another.':''),'warn'));
     else if(r.battersStartableBefore!==null&&!ll)kids.push(U.el('p','Still pitching? Up to '+r.battersStartableBefore+' pitches keeps it at '+days(r.restDays)+'. '+r.pitchesToLimit+' left before the daily limit of '+r.limit+'.'));
     else if(r.battersStartableBefore!==null)kids.push(U.el('p','Still pitching? A batter whose first pitch is number '+r.battersStartableBefore+' or lower keeps it at '+days(r.restDays)+'. The first pitch to a batter at '+(r.battersStartableBefore+1)+' or more adds a day. '+r.pitchesToLimit+' left before the daily limit of '+r.limit+'.'));
     else kids.push(U.el('p',r.pitchesToLimit+' left before the daily limit of '+r.limit+'. The days of rest do not go up from here.'));
@@ -118,7 +141,9 @@
       var mark=t.current?' ◀':'';
       return [{t:t.from+'-'+t.to+mark},{t:String(t.rest),c:'sum'},{t:T.dayName(t.eligible)}];
     })));
-    if(f.before.checked)kids.push(U.el('p','The chart does not include the three-days-in-a-row rule: after pitching two days running, the earliest date is '+T.dayName(T.addDays(date,2))+'.'));
+    if(f.before.checked&&r.threeDays)kids.push(U.el('p','The chart does not include the three-days-in-a-row rule: after pitching two days running, the earliest date is '+T.dayName(T.addDays(date,2))+'.'));
+    if(f.before.checked&&!r.threeDays)kids.push(U.el('p','The pages we read for this rule do not bar pitching three days in a row, so pitching the day before does not move the date. Your league may be stricter.'));
+    if(r.notes.length){kids.push(U.el('h3','Also in this rule'));var ul=U.el('ul');r.notes.forEach(function(t){ul.appendChild(U.el('li',t));});kids.push(ul);}
     kids.push(U.printButton());
     out.replaceChildren.apply(out,kids);
   }
