@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lawn fertilizer calculator: pounds of your bag per 1,000 sq ft, shown step by step</title>
+<meta name="description" content="Type the three numbers on the bag, the nitrogen you want per 1,000 sq ft and your lawn area. Get the pounds of product per 1,000 sq ft, the total, the bags to buy, the half rate for two passes, and every step of the working.">
+<link rel="stylesheet" href="/tools/lawn-care/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Lawn fertilizer calculator",
+ "description": "Type the three numbers on the bag, the nitrogen you want per 1,000 sq ft and your lawn area. Get the pounds of product per 1,000 sq ft, the total, the bags to buy, the half rate for two passes, and every step of the working.",
+ "url": "https://yodakiya.com/tools/lawn-care/fertilizer-calculator/",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "Any",
+ "browserRequirements": "Requires JavaScript. Runs in the browser; nothing to install.",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "featureList": [
+  "Pounds of product per 1,000 sq ft and for the whole lawn, with the working shown",
+  "Bags to buy and what is left over",
+  "Half rate for two passes at right angles",
+  "Phosphate and potash that go down with the nitrogen",
+  "Adds the application to the season nitrogen log"
+ ],
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "Lawn Fertilizer Tools",
+  "url": "https://yodakiya.com/tools/lawn-care/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "Yodakiya",
+  "url": "https://yodakiya.com/"
+ }
+}
+</script>
+<link rel="canonical" href="https://yodakiya.com/tools/lawn-care/fertilizer-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/tools/lawn-care/">Lawn Fertilizer Tools</a>
+  <a href="/tools/lawn-care/fertilizer-calculator/" aria-current="page">Fertilizer amount</a>
+  <a href="/tools/lawn-care/spreader-calibration/">Spreader calibration</a>
+  <a href="/tools/lawn-care/nitrogen-log/">Nitrogen log</a>
+  <a href="/tools/lawn-care/lawn-area-calculator/">Lawn area</a>
+  <a href="/tools/">All tools</a>
+</header>
+<main>
+<h1>Lawn fertilizer calculator</h1>
+<p class="lead">Type the three numbers on the bag and the nitrogen you want to put down. The page gives the pounds of that product per 1,000 square feet, the total for your lawn, and each step of the working.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="n">Nitrogen (first number)<input id="n" type="number" inputmode="decimal" min="0" max="82" step="any" value="29"></label>
+    <label for="p">Phosphate (second)<input id="p" type="number" inputmode="decimal" min="0" max="100" step="any" value="0"></label>
+    <label for="k">Potash (third)<input id="k" type="number" inputmode="decimal" min="0" max="100" step="any" value="4"></label>
+  </div>
+  <div class="row">
+    <label for="target">Nitrogen wanted <small>pounds per 1,000 sq ft, this application</small><input id="target" type="number" inputmode="decimal" min="0" max="3" step="any" value="0.75"></label>
+    <label for="area">Lawn area <small>square feet of grass</small><input id="area" type="number" inputmode="decimal" min="50" step="any" value="6500"></label>
+  </div>
+  <div class="row">
+    <label for="bag">Bag weight <small>pounds</small><input id="bag" type="number" inputmode="decimal" min="1" max="100" step="any" value="40"></label>
+    <label for="slow">Slow-release share of the nitrogen <small>percent, from the label; leave 0 if not stated</small><input id="slow" type="number" inputmode="decimal" min="0" max="100" step="any" value="0"></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+
+<h2>How it is worked out</h2>
+<p>The three numbers on a fertilizer bag are percentages of the bag's weight: nitrogen, then phosphate, then potash. To put down a certain weight of nitrogen you divide it by the nitrogen share of the product:</p>
+<p><code>pounds of product per 1,000 sq ft = pounds of nitrogen wanted ÷ (first number ÷ 100)</code></p>
+<p>Then multiply by your lawn area and divide by 1,000 for the whole lawn.</p>
+<p><b>Worked example.</b> A 40 lb bag of 29-0-4, 0.75 lb of nitrogen per 1,000 sq ft, a 6,500 sq ft lawn. 0.75 ÷ 0.29 = 2.59 lb of product per 1,000 sq ft. 2.59 × 6,500 ÷ 1,000 = 16.8 lb for the lawn, so one bag with about 23 lb left for next time. Spread in two passes at right angles, each pass is set for half the rate: 1.29 lb per 1,000 sq ft.</p>
+<p>The same arithmetic is printed by Iowa State (1 lb of nitrogen from 32-0-4 is 3.125 lb of product), Purdue (0.75 lb from 16-8-8 is 4.69 lb) and Rutgers (1 lb from a 20 percent product is 5 lb). The automated test for this page checks all three, and every cell of Iowa State's quick table.</p>
+
+<h2>How much nitrogen in one application</h2>
+<p>This page does not choose the rate for you. What the publications we read say:</p>
+<ul>
+<li>Purdue: no more than 1.0 lb of water-soluble nitrogen per 1,000 sq ft in a single application, and no more than 2.0 lb when more than half of the nitrogen is slow-release.</li>
+<li>Rutgers: 1 lb per 1,000 sq ft is "a typical recommendation" for a single application of soluble nitrogen; slow-release products may go higher, with no figure given.</li>
+<li>University of New Hampshire: healthy grass can use 0.9 lb per 1,000 sq ft per application, and its state caps the year at 3.25 lb.</li>
+<li>Clemson works with 1 lb for a high-maintenance lawn and half a pound for a low-maintenance one.</li>
+</ul>
+<p>They agree on about one pound and differ in the details, and some states set their own limit by law. The page shows a note when you go above the Purdue figures. A lower rate is never flagged.</p>
+
+<h2>Phosphate and potash come along</h2>
+<p>When you set the rate by nitrogen, the other two numbers are fixed by the bag. The result shows how much phosphate and potash go down with it. Whether your soil needs either is a question for a soil test: the Purdue, Clemson and Penn State publications all say phosphorus and potassium should follow one. Several states restrict phosphorus on established lawns.</p>
+
+<h2>Two passes at half the rate</h2>
+<p>Clemson recommends two passes at right angles when applying fertilizer, to even out the coverage, and its own worked example halves the rate for each pass. The result gives that half rate, and the <a href="/tools/lawn-care/spreader-calibration/">spreader calibration walkthrough</a> picks it up.</p>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Using the lot size. The area is grass only. Rutgers says it in so many words: lawn area only, not sidewalks, driveways or other areas without turf. The <a href="/tools/lawn-care/lawn-area-calculator/">lawn area calculator</a> takes those away.</li>
+<li>Reading the bag's "covers 5,000 sq ft" as your rate. That is the maker's rate. It may be more or less nitrogen than you intend; this page shows what one bag covers at your rate.</li>
+<li>Dividing by 29 instead of 0.29. The number on the bag is a percentage.</li>
+<li>Trusting the spreader setting on the bag. It is a starting point. Calibrate.</li>
+</ul>
+<p>Sources read on December 11, 2026: <a href="https://yardandgarden.extension.iastate.edu/how-to/how-calculate-fertilizer-rates-lawn" rel="noopener">Iowa State University Extension, How to Calculate Fertilizer Rates for the Lawn</a>; <a href="https://turf.purdue.edu/calculating-the-pounds-of-fertilizer-to-apply-4/" rel="noopener">Purdue Turfgrass Science, Calculating the pounds of fertilizer to apply</a>; <a href="https://extension.rutgers.edu/FS839" rel="noopener">Rutgers Cooperative Extension FS839</a>; <a href="https://extension.unh.edu/resource/calculating-lawn-fertilizer-rates-fact-sheet" rel="noopener">UNH Extension, Calculating Lawn Fertilizer Rates</a>; <a href="https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ay-22-w.html" rel="noopener">Purdue Extension AY-22-W</a>; <a href="https://hgic.clemson.edu/fertilizing-lawns/" rel="noopener">Clemson HGIC 1201</a>; <a href="https://hgic.clemson.edu/factsheet/calibrating-spreaders/" rel="noopener">Clemson HGIC 1657</a>.</p>
+</main>
+<script src="/tools/lawn-care/app.js"></script>
+<script src="/tools/lawn-care/ui.js"></script>
+<script>
+(function(){
+  var U=LawnUI,T=LawnTools,f=document.getElementById('f'),out=document.getElementById('out'),F=T.fmt;
+  var saved=U.loadArea(); if(saved)f.area.value=saved;
+  function show(){
+    var o={n:U.n(f.n.value),p:U.n(f.p.value)||0,k:U.n(f.k.value)||0,targetN:U.n(f.target.value),area:U.n(f.area.value),bagLb:U.n(f.bag.value),slowPct:U.n(f.slow.value)||0};
+    var r=T.fertilizerPlan(o);
+    if(U.fail(out,r))return;
+    var name=F(o.n)+'-'+F(o.p)+'-'+F(o.k);
+    var kids=[U.el('p',F(r.perK)+' lb of '+name+' per 1,000 sq ft','big')];
+    kids.push(U.el('p',F(r.total,1)+' lb for the whole lawn of '+U.commas(o.area)+' sq ft. That puts down '+F(r.nTotal)+' lb of nitrogen in all.'));
+    var steps=[
+      'Rate: '+F(o.targetN)+' ÷ '+F(o.n/100,4)+' = '+F(r.perK)+' lb of product per 1,000 sq ft.',
+      'Whole lawn: '+F(r.perK)+' × '+U.commas(o.area)+' ÷ 1,000 = '+F(r.total,1)+' lb.',
+      'Buy: '+r.bags+(r.bags===1?' bag':' bags')+' of '+F(o.bagLb)+' lb. Left over: '+F(r.leftover,1)+' lb. One bag covers '+U.commas(r.bagCovers)+' sq ft at this rate.',
+      'Weigh out '+F(r.total,1)+' lb. Spread it in two passes at right angles, each pass set for '+F(r.halfPerK)+' lb per 1,000 sq ft, so half ('+F(r.total/2,1)+' lb) goes down each way.',
+      'Along with the nitrogen, per 1,000 sq ft: '+F(r.p2o5PerK)+' lb of phosphate and '+F(r.k2oPerK)+' lb of potash.'
+    ];
+    kids.push(U.list('ol',steps));
+    if(r.warnings.indexOf('over-1')>=0)kids.push(U.el('p','That is more than 1 lb of nitrogen per 1,000 sq ft in one application. Purdue Extension says not to go above 1.0 lb of water-soluble nitrogen at once (2.0 lb when more than half is slow-release). Check the label and your state\'s rules.','warn'));
+    if(r.warnings.indexOf('over-2')>=0)kids.push(U.el('p','That is more than 2 lb of nitrogen per 1,000 sq ft in one application, above the Purdue Extension figure even for mostly slow-release products.','warn'));
+    U.set('lawn-pass-rate-v1',{rate:T.round(r.halfPerK,2),product:name});
+    var note=U.el('p','');
+    kids.push(U.button('Add this application to the season log',function(){
+      var log=U.loadLog();
+      log.apps.push({date:U.today(),product:name,n:o.n,lb:T.round(r.total,1)});
+      if(!log.area)log.area=o.area;
+      note.textContent=U.saveLog(log)&&U.saveArea(o.area)?'Added with today\'s date: '+F(r.total,1)+' lb of '+name+'. Open the nitrogen log to see the year so far.':'This browser would not save it.';
+    }));
+    kids.push(U.printButton());kids.push(note);
+    out.replaceChildren.apply(out,kids);
+  }
+  f.addEventListener('input',show);show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type is sent anywhere; saved figures stay in this browser. The product label and your state&#39;s fertilizer rules win over anything here. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
+</body>
+</html>

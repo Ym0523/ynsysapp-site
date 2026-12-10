@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lawn area calculator: add up rectangles, triangles and circles, take away the house</title>
+<meta name="description" content="Split the yard into rectangles, triangles and circles, mark the parts that are not grass, and get the lawn area in square feet with every part listed. The area is then ready for the fertilizer calculator and the nitrogen log.">
+<link rel="stylesheet" href="/tools/lawn-care/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Lawn area calculator",
+ "description": "Split the yard into rectangles, triangles and circles, mark the parts that are not grass, and get the lawn area in square feet with every part listed. The area is then ready for the fertilizer calculator and the nitrogen log.",
+ "url": "https://yodakiya.com/tools/lawn-care/lawn-area-calculator/",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "Any",
+ "browserRequirements": "Requires JavaScript. Runs in the browser; nothing to install.",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "featureList": [
+  "Rectangles, triangles and circles added together",
+  "House, driveway and beds taken away",
+  "Every part listed so the sum can be checked",
+  "Area passed to the other lawn tools in this browser",
+  "Printable measuring sheet"
+ ],
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "Lawn Fertilizer Tools",
+  "url": "https://yodakiya.com/tools/lawn-care/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "Yodakiya",
+  "url": "https://yodakiya.com/"
+ }
+}
+</script>
+<link rel="canonical" href="https://yodakiya.com/tools/lawn-care/lawn-area-calculator/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/tools/lawn-care/">Lawn Fertilizer Tools</a>
+  <a href="/tools/lawn-care/fertilizer-calculator/">Fertilizer amount</a>
+  <a href="/tools/lawn-care/spreader-calibration/">Spreader calibration</a>
+  <a href="/tools/lawn-care/nitrogen-log/">Nitrogen log</a>
+  <a href="/tools/lawn-care/lawn-area-calculator/" aria-current="page">Lawn area</a>
+  <a href="/tools/">All tools</a>
+</header>
+<main>
+<h1>Lawn area calculator</h1>
+<p class="lead">Split the yard into simple shapes, mark the parts that are not grass, and get the lawn area in square feet with every part listed so you can check it.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="scroll"><table class="grid entry"><thead><tr><th scope="col">Part</th><th scope="col">Shape</th><th scope="col">Feet</th><th scope="col">Feet</th><th scope="col">Take away</th></tr></thead><tbody id="shapes"></tbody></table></div>
+  <div><button type="button" class="act" id="add">Add a part</button><button type="button" class="act" id="drop">Remove the last part</button></div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+
+<h2>How to measure</h2>
+<ol>
+<li>Sketch the property from above: the lot, the house, the driveway, walks, beds, the patio.</li>
+<li>Cut the grass into rectangles, triangles and circles. Rough is fine: a curved bed edge can be squared off by eye so that what you add about equals what you leave out.</li>
+<li>Measure each shape in feet with a long tape or a measuring wheel. Pacing works if you know your pace: walk a measured 50 ft, count the steps, and divide.</li>
+<li>For anything inside a shape that is not grass (the house inside the lot rectangle, a round bed in the back yard), add it as its own part and tick "Take away".</li>
+</ol>
+<p>The fields: a rectangle takes length and width. A triangle takes its base and its height, where the height is measured square to the base, not along the sloping side. A circle takes the distance straight across.</p>
+
+<h2>The formulas</h2>
+<ul>
+<li>Rectangle: length × width.</li>
+<li>Triangle: base × height ÷ 2.</li>
+<li>Circle: 3.1416 × (distance across ÷ 2) squared.</li>
+</ul>
+<p><b>Worked example.</b> A lot 80 ft by 110 ft is 8,800 sq ft. The house is 40 by 30 (1,200), the driveway 18 by 40 (720), and a round bed is 12 ft across (113). 8,800 − 1,200 − 720 − 113 = 6,767 sq ft of lawn, or 6.77 "thousands" when a bag says "per 1,000 sq ft".</p>
+<p>Rutgers prints the same approach, rectangles as length × width and triangles as base × height ÷ 2, and its example (a 50 by 100 front yard plus a 200 by 100 back yard is 25,000 sq ft) is one of the cases in this page's automated test. UNH Extension describes the same sketch-and-split method.</p>
+
+<h2>Why it matters</h2>
+<p>Fertilizer rates are per 1,000 sq ft of grass. On the example lot, using the lot size instead of the lawn would put down 30 percent more product than intended (8,800 against 6,767). Rutgers says the amount should "include lawn area only", not sidewalks, driveways or other areas without turf.</p>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Measuring a triangle along its sloping side.</li>
+<li>Typing a circle's radius where the page asks for the distance across.</li>
+<li>Mixing yards and feet. Everything here is in feet; one yard is three feet.</li>
+<li>Forgetting the strip between the sidewalk and the street, or counting the neighbour's side of a shared lawn.</li>
+</ul>
+<p>Satellite measuring tools can do this from a map, and they are quicker for a large or odd-shaped lot. A tape is better under trees, where the picture hides the edges. Sources read on December 11, 2026: <a href="https://extension.rutgers.edu/FS839" rel="noopener">Rutgers Cooperative Extension FS839</a>; <a href="https://extension.unh.edu/resource/calculating-lawn-fertilizer-rates-fact-sheet" rel="noopener">UNH Extension, Calculating Lawn Fertilizer Rates</a>.</p>
+</main>
+<script src="/tools/lawn-care/app.js"></script>
+<script src="/tools/lawn-care/ui.js"></script>
+<script>
+(function(){
+  var U=LawnUI,T=LawnTools,out=document.getElementById('out'),body=document.getElementById('shapes'),F=T.fmt;
+  var SAMPLE=[{label:'Whole lot',kind:'rect',a:'80',b:'110',minus:false},{label:'House',kind:'rect',a:'40',b:'30',minus:true},{label:'Driveway',kind:'rect',a:'18',b:'40',minus:true},{label:'Round bed',kind:'circle',a:'12',b:'',minus:true}];
+  var shapes=U.loadShapes(),example=!shapes||!shapes.length;
+  if(example)shapes=SAMPLE.map(function(s){return {label:s.label,kind:s.kind,a:s.a,b:s.b,minus:s.minus};});
+  var KIND={rect:['Rectangle','length','width'],tri:['Triangle','base','height'],circle:['Circle','distance across','']};
+  function rows(){
+    body.replaceChildren();
+    shapes.forEach(function(s,i){
+      var tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';
+      var name=document.createElement('input');name.type='text';name.maxLength=30;name.value=s.label||'';name.setAttribute('aria-label','Part '+(i+1)+' name');
+      name.addEventListener('input',function(){s.label=name.value;changed();});th.appendChild(name);tr.appendChild(th);
+      var td=document.createElement('td'),sel=document.createElement('select');sel.setAttribute('aria-label','Part '+(i+1)+' shape');
+      Object.keys(KIND).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=KIND[k][0];sel.appendChild(o);});
+      sel.value=s.kind;td.appendChild(sel);tr.appendChild(td);
+      var ins=['a','b'].map(function(key,j){
+        var c=document.createElement('td'),inp=document.createElement('input');inp.type='number';inp.inputMode='decimal';inp.step='any';inp.min='0';inp.value=s[key]||'';
+        inp.addEventListener('input',function(){s[key]=inp.value;changed();});c.appendChild(inp);tr.appendChild(c);return inp;
+      });
+      function labels(){
+        ins[0].setAttribute('aria-label','Part '+(i+1)+' '+KIND[s.kind][1]+' in feet');ins[0].placeholder=KIND[s.kind][1];
+        ins[1].setAttribute('aria-label','Part '+(i+1)+' '+(KIND[s.kind][2]||'not used')+' in feet');ins[1].placeholder=KIND[s.kind][2];
+        ins[1].disabled=s.kind==='circle';if(s.kind==='circle'){ins[1].value='';s.b='';}
+      }
+      sel.addEventListener('change',function(){s.kind=sel.value;labels();changed();});labels();
+      var m=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!s.minus;cb.setAttribute('aria-label','Part '+(i+1)+' is not grass: take it away');
+      cb.addEventListener('change',function(){s.minus=cb.checked;changed();});m.appendChild(cb);tr.appendChild(m);
+      body.appendChild(tr);
+    });
+  }
+  function changed(){example=false;U.saveShapes(shapes);show();}
+  function show(){
+    var r=T.areaTotal(shapes.filter(function(s){return String(s.a||'').trim()!==''||String(s.b||'').trim()!=='';}).map(function(s){return {label:s.label,kind:s.kind,a:U.n(s.a),b:U.n(s.b),minus:s.minus};}));
+    if(U.fail(out,r))return;
+    var kids=[];
+    if(example)kids.push(U.el('p','Example lot. Change the figures to your own; your parts are then kept in this browser.','warn'));
+    kids.push(U.el('p',U.commas(r.total)+' sq ft of lawn','big'));
+    kids.push(U.el('p','That is '+F(r.thousands)+' thousand sq ft: multiply a "per 1,000 sq ft" rate by '+F(r.thousands)+'. Added: '+U.commas(r.plus)+' sq ft. Taken away: '+U.commas(r.minus)+' sq ft.'));
+    kids.push(U.table(['Part','Working','Square feet'],r.rows.map(function(x,i){
+      var w=x.kind==='rect'?F(x.a)+' × '+F(x.b):x.kind==='tri'?F(x.a)+' × '+F(x.b)+' ÷ 2':'3.1416 × ('+F(x.a)+' ÷ 2)²';
+      return [{t:x.label||('Part '+(i+1))},{t:w},{t:(x.minus?'− ':'')+U.commas(x.area),c:'sum'}];
+    })));
+    var note=U.el('p',U.loadArea()?'The other lawn tools currently use '+U.commas(U.loadArea())+' sq ft.':'');
+    kids.push(U.button('Use '+U.commas(r.total)+' sq ft in the other lawn tools',function(){
+      note.textContent=U.saveArea(Math.round(r.total))?'Saved. The fertilizer calculator and the nitrogen log now start from '+U.commas(r.total)+' sq ft.':'This browser would not save it.';
+    }));
+    kids.push(U.printButton());kids.push(note);
+    kids.push(U.ruled('Notes and measurements',4));
+    out.replaceChildren.apply(out,kids);
+  }
+  document.getElementById('add').addEventListener('click',function(){shapes.push({label:'',kind:'rect',a:'',b:'',minus:false});rows();changed();});
+  document.getElementById('drop').addEventListener('click',function(){if(shapes.length>1)shapes.pop();rows();changed();});
+  rows();show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type is sent anywhere; saved figures stay in this browser. The product label and your state&#39;s fertilizer rules win over anything here. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
+</body>
+</html>

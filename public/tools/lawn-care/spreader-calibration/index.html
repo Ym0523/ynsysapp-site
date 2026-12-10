@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spreader calibration calculator and walkthrough for drop and rotary spreaders</title>
+<meta name="description" content="Mark a test strip, weigh what leaves the hopper, and type it in. The page works out the rate your spreader really put down, how far off it is, which way to move the setting, and keeps every test pass until you are done.">
+<link rel="stylesheet" href="/tools/lawn-care/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Spreader calibration walkthrough",
+ "description": "Mark a test strip, weigh what leaves the hopper, and type it in. The page works out the rate your spreader really put down, how far off it is, which way to move the setting, and keeps every test pass until you are done.",
+ "url": "https://yodakiya.com/tools/lawn-care/spreader-calibration/",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "Any",
+ "browserRequirements": "Requires JavaScript. Runs in the browser; nothing to install.",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "featureList": [
+  "Weight that should leave the hopper over your test strip",
+  "Rate each test pass really put down and how far off it is",
+  "Which way to move the setting, and an estimate of the next setting from two passes",
+  "Test passes kept in the browser while you walk between the lawn and the scale",
+  "Printable record of the setting that worked"
+ ],
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "Lawn Fertilizer Tools",
+  "url": "https://yodakiya.com/tools/lawn-care/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "Yodakiya",
+  "url": "https://yodakiya.com/"
+ }
+}
+</script>
+<link rel="canonical" href="https://yodakiya.com/tools/lawn-care/spreader-calibration/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/tools/lawn-care/">Lawn Fertilizer Tools</a>
+  <a href="/tools/lawn-care/fertilizer-calculator/">Fertilizer amount</a>
+  <a href="/tools/lawn-care/spreader-calibration/" aria-current="page">Spreader calibration</a>
+  <a href="/tools/lawn-care/nitrogen-log/">Nitrogen log</a>
+  <a href="/tools/lawn-care/lawn-area-calculator/">Lawn area</a>
+  <a href="/tools/">All tools</a>
+</header>
+<main>
+<h1>Spreader calibration walkthrough</h1>
+<p class="lead">Mark a test strip, weigh what leaves the hopper, type it in. The page works out the rate that pass really put down, says which way to move the setting, and keeps your passes while you walk between the lawn and the scale.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="rate">Rate wanted for one pass <small>pounds of product per 1,000 sq ft</small><input id="rate" type="number" inputmode="decimal" min="0" max="100" step="any" value="2.6"></label>
+    <label for="kind">Spreader<select id="kind"><option value="rotary" selected>Rotary (broadcast)</option><option value="drop">Drop</option></select></label>
+  </div>
+  <div class="row">
+    <label for="swath">Width one pass covers <small id="swathhelp">feet</small><input id="swath" type="number" inputmode="decimal" min="1" max="40" step="any" value="6"></label>
+    <label for="length">Test strip length <small>feet</small><input id="length" type="number" inputmode="decimal" min="10" max="500" step="any" value="100"></label>
+  </div>
+  <fieldset><legend>Test passes</legend></fieldset>
+  <div class="scroll"><table class="grid entry"><thead><tr><th scope="col">Pass</th><th scope="col">Setting</th><th scope="col">Pounds put in</th><th scope="col">Pounds left</th></tr></thead><tbody id="trials"></tbody></table></div>
+  <div><button type="button" class="act" id="add">Add a pass</button><button type="button" class="act" id="drop">Remove the last pass</button><button type="button" class="act" id="clear">Start over</button></div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+
+<h2>What you need</h2>
+<p>The spreader, the product, a tape measure, something to mark two points (flags, cones, chalk), a bucket, and a scale that reads to a tenth of a pound or better. A kitchen or luggage scale is enough for a full bucket; for a short strip and a light rate, a kitchen scale in ounces is better (16 ounces to the pound).</p>
+
+<h2>How the rate is worked out</h2>
+<p>A pass covers a rectangle: the width the spreader covers times the length of the strip. The weight that left the hopper went onto that rectangle, so</p>
+<p><code>pounds per 1,000 sq ft = 1,000 × pounds that left the hopper ÷ (width × length)</code></p>
+<p>and, the other way round, the weight that should leave the hopper is the rate you want × width × length ÷ 1,000.</p>
+<p><b>Worked example.</b> You want 2.6 lb of product per 1,000 sq ft on each pass. The spreader covers 6 ft and the strip is 100 ft, so a pass covers 600 sq ft and should use 2.6 × 600 ÷ 1,000 = 1.56 lb. At setting 4 the hopper lost 1.2 lb: 1,000 × 1.2 ÷ 600 = 2 lb per 1,000 sq ft, which is 23 percent light. At setting 6 it lost 1.9 lb: 3.17 lb per 1,000 sq ft, 22 percent heavy. A straight line between the two passes points at setting 5, which is the next one to test.</p>
+<p>Clemson's fact sheet prints the first direction (5 lb per 1,000 sq ft, an 8 ft swath and a 100 ft strip need 4 lb in the strip) and the Texas A&amp;M publication prints the second. The automated test for this page checks both, and that each formula undoes the other.</p>
+
+<h2>The width one pass covers</h2>
+<p><b>Drop spreader:</b> the width of the hopper opening. Clemson says the effective width "is equal to the width of the spreader".</p>
+<p><b>Rotary spreader:</b> not the full distance the granules fly. A rotary spreader puts most of the product down in front of itself and less toward the edges, so passes have to overlap. The two publications describe the same idea in different words:</p>
+<ul>
+<li>Clemson: set pans a foot apart across the path, walk over the centre pan several times, and find the pan that holds half of what the centre pan holds. That distance, doubled, is the effective width, and passes are spaced that far apart. In its example the fourth pan holds half, so the width is 8 ft.</li>
+<li>Texas A&amp;M: the effective width is the spacing at which the pans to the left and right hold half the amount in the centre, and passes should overlap by half the width of the pattern.</li>
+</ul>
+<p>If you have not done the pan test, use the spacing you really walk between passes. Whatever number you type here is the spacing you must then keep on the lawn: calibrate for 6 ft and walk 8 ft apart, and a quarter less goes down than you think.</p>
+
+<h2>What "done" means on this page</h2>
+<p>The page calls a pass good when it is within 5 percent of the rate you want. That figure is this page's choice. We saw 5 percent quoted from a University of Massachusetts fact sheet in a search result, but could not open the sheet itself; Clemson and Texas A&amp;M give no figure and only say to repeat until the wanted rate is reached. A home scale and a short strip cannot measure much finer than that anyway: on a 600 sq ft pass at 2.6 lb per 1,000, 5 percent is about an ounce and a quarter.</p>
+
+<h2>The suggested setting is an estimate</h2>
+<p>After two passes at different settings, the page draws a straight line between them and reads off the setting for your rate. No publication we read describes this; it is ordinary interpolation, and spreader openings are not perfectly even from one number to the next. Treat it as the next setting to test, not as the answer. If a wider opening weighed less than a narrower one, the page makes no suggestion: something else changed (walking speed, a clogged port, a weighing slip), so repeat the pass.</p>
+
+<h2>Things that move the result</h2>
+<ul>
+<li>Walking speed. Clemson: as walking speed goes up, the rate goes down. Texas A&amp;M suggests about 3 miles an hour. Walk the test the way you will walk the lawn.</li>
+<li>The product. A setting found for one product does not carry to another with a different granule.</li>
+<li>The person. Clemson says to calibrate for each user.</li>
+<li>Opening late or closing early. Start walking before the first mark, open at the mark, close at the second.</li>
+<li>Where the test product lands. Test on turf you were going to fertilize anyway, or on pavement or a tarp where you can sweep it up. Do not leave fertilizer on a driveway to wash into the drain.</li>
+</ul>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Calibrating for the full rate and then making two passes. If you spread in two directions, each pass carries half. The <a href="/tools/lawn-care/fertilizer-calculator/">fertilizer calculator</a> gives the half rate and this page picks it up.</li>
+<li>Typing the weight left in the hopper as the weight used. The page asks for both and subtracts.</li>
+<li>Using the throw width of a rotary spreader as its width. See above.</li>
+<li>Calibrating with a nearly empty hopper. Clemson fills it about half full for the pan test and suggests 10 lb for the strip.</li>
+</ul>
+<p>Sources read on December 11, 2026: <a href="https://hgic.clemson.edu/factsheet/calibrating-spreaders/" rel="noopener">Clemson HGIC 1657, Calibrating Spreaders</a> (revised 2019); <a href="https://agrilifeextension.tamu.edu/wp-content/uploads/2025/06/Spreader-Calibration-for-Turfgrass.pdf" rel="noopener">Texas A&amp;M E-539, Spreader Calibration for Turfgrass</a> (1999); <a href="https://extension.unh.edu/resource/calculating-lawn-fertilizer-rates-fact-sheet" rel="noopener">UNH Extension, Calculating Lawn Fertilizer Rates</a>, whose example (2 lb on 600 sq ft) the test also checks. This page is for granular fertilizer. For weed or insect products, follow the product label.</p>
+</main>
+<script src="/tools/lawn-care/app.js"></script>
+<script src="/tools/lawn-care/ui.js"></script>
+<script>
+(function(){
+  var U=LawnUI,T=LawnTools,f=document.getElementById('f'),out=document.getElementById('out'),body=document.getElementById('trials'),F=T.fmt,KEY='lawn-cal-v1';
+  var st=U.get(KEY,null),passRate=U.get('lawn-pass-rate-v1',null),product='';
+  if(st&&typeof st==='object'&&Array.isArray(st.trials)){
+    ['rate','kind','swath','length'].forEach(function(k){if(st[k]!==undefined&&st[k]!=='')f[k].value=st[k];});
+  }else{
+    st={trials:[]};
+    if(passRate&&passRate.rate>0){f.rate.value=passRate.rate;product=String(passRate.product||'');}
+  }
+  function cell(row,i,key,label){
+    var td=document.createElement('td'),inp=document.createElement('input');
+    inp.type='number';inp.inputMode='decimal';inp.step='any';inp.min='0';inp.value=st.trials[i][key]===undefined?'':st.trials[i][key];
+    inp.setAttribute('aria-label','Pass '+(i+1)+': '+label);
+    inp.addEventListener('input',function(){st.trials[i][key]=inp.value;show();});
+    td.appendChild(inp);row.appendChild(td);
+  }
+  function rows(){
+    body.replaceChildren();
+    st.trials.forEach(function(t,i){
+      var tr=document.createElement('tr'),th=U.el('th',String(i+1));th.scope='row';tr.appendChild(th);
+      cell(tr,i,'setting','spreader setting');cell(tr,i,'put','pounds put in the hopper');cell(tr,i,'left','pounds left in the hopper');
+      body.appendChild(tr);
+    });
+  }
+  function show(){
+    ['rate','kind','swath','length'].forEach(function(k){st[k]=f[k].value;});
+    U.set(KEY,st);
+    document.getElementById('swathhelp').textContent=f.kind.value==='drop'?'feet: the width of the hopper opening':'feet: the spacing between passes, not the full throw';
+    var rate=U.n(f.rate.value),swath=U.n(f.swath.value),length=U.n(f.length.value);
+    var filled=[],err=null;
+    st.trials.forEach(function(t,i){
+      if(String(t.put||'').trim()===''&&String(t.left||'').trim()==='')return;
+      var put=U.n(t.put),left=U.n(t.left);
+      if(!(put>0)||!(left>=0)||left>=put){err='Pass '+(i+1)+': enter the pounds put in the hopper and the pounds left after the pass. The second must be smaller.';return;}
+      filled.push({setting:String(t.setting||'').trim()===''?null:U.n(t.setting),applied:put-left});
+    });
+    var r=err?{error:err}:T.calibration({rate:rate,swath:swath,length:length,trials:filled});
+    if(U.fail(out,r))return;
+    var kids=[],last=r.last;
+    if(!last)kids.push(U.el('p','Each pass should use '+F(r.target)+' lb','big'));
+    else if(last.ok)kids.push(U.el('p','Calibrated'+(last.setting!==null?' at setting '+F(last.setting):'')+': '+F(last.measured)+' lb per 1,000 sq ft','big'));
+    else kids.push(U.el('p',(last.verdict==='high'?'Too heavy':'Too light')+' by '+F(Math.abs(last.offPct),0)+'%: '+(last.verdict==='high'?'close':'open')+' the setting','big'));
+    kids.push(U.el('p','A pass covers '+F(swath)+' ft × '+F(length)+' ft = '+U.commas(r.area)+' sq ft. At '+F(rate)+' lb per 1,000 sq ft it should use '+F(r.target)+' lb ('+F(r.target*16,1)+' oz). Within 5%: '+F(r.low)+' to '+F(r.high)+' lb.'));
+    if(r.trials.length){
+      kids.push(U.table(['Pass','Setting','Pounds used','Rate per 1,000 sq ft','Off by','Result'],r.trials.map(function(t,i){
+        return [{t:String(i+1)},{t:t.setting===null?'-':F(t.setting)},{t:F(t.applied),c:'sum'},{t:F(t.measured),c:'sum'},{t:(t.offPct>0?'+':'')+F(t.offPct,0)+'%',c:'sum'},{t:t.verdict==='ok'?'good':t.verdict==='high'?'too heavy':'too light'}];
+      })));
+    }
+    var good=r.trials.filter(function(t){return t.ok;}).pop();
+    if(last&&!last.ok){
+      if(good){}else if(r.suggestion)kids.push(U.el('p','Next setting to test: about '+F(r.suggestion.setting,1)+'. This is a straight line through your passes at settings '+F(r.suggestion.from[0])+' and '+F(r.suggestion.from[1])+(r.suggestion.kind==='beyond'?', carried past them, so it is a rougher guess':'')+'. It is an estimate: test it.','warn'));
+      else kids.push(U.el('p',last.verdict==='high'?'Move the setting to a smaller opening and run the strip again. After two passes at different settings (with the setting written in), the page estimates the next one.':'Move the setting to a larger opening and run the strip again. After two passes at different settings (with the setting written in), the page estimates the next one.'));
+    }
+    if(last&&!last.ok&&good)kids.push(U.el('p','Pass '+(r.trials.indexOf(good)+1)+(good.setting!==null?' at setting '+F(good.setting):'')+' was within 5%. Go back to it, and run it once more if you want to be sure.'));
+    if(last&&last.ok)kids.push(U.el('p','Write the setting on the bag or the spreader with the product name, your pass spacing of '+F(swath)+' ft and the date. Walk at the same speed on the lawn, and space the passes '+F(swath)+' ft apart.'));
+    if(!last){
+      kids.push(U.el('h3','Steps'));
+      kids.push(U.list('ol',[
+        'Mark a straight strip '+F(length)+' ft long on turf you were going to fertilize, or on pavement where you can sweep the product up.',
+        'Set the spreader to the setting on the product label for your spreader, or a middle setting if there is none. Write it under "Setting".',
+        'Weigh the product in a bucket (Clemson suggests about 10 lb), write the weight under "Pounds put in", and pour it into the closed hopper.',
+        'Start walking a few steps before the first mark at the speed you will use on the lawn. Open the spreader at the first mark and close it at the second.',
+        'Pour what is left back into the bucket, weigh it, and write it under "Pounds left".',
+        'Read the result here. Too heavy: smaller opening. Too light: larger opening. Add a pass and repeat until the page says it is calibrated.'
+      ]));
+    }
+    kids.push(U.ruled('Product, setting that worked, pass spacing, date',3));
+    kids.push(U.printButton());
+    out.replaceChildren.apply(out,kids);
+  }
+  document.getElementById('add').addEventListener('click',function(){st.trials.push({});rows();show();});
+  document.getElementById('drop').addEventListener('click',function(){st.trials.pop();if(!st.trials.length)st.trials.push({});rows();show();});
+  document.getElementById('clear').addEventListener('click',function(){st.trials=[{}];rows();show();});
+  f.addEventListener('input',function(e){if(!body.contains(e.target))show();});
+  if(!st.trials.length)st.trials.push({});
+  rows();show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type is sent anywhere; saved figures stay in this browser. The product label and your state&#39;s fertilizer rules win over anything here. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
+</body>
+</html>

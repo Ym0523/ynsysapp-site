@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lawn nitrogen log: pounds of nitrogen per 1,000 sq ft, application by application</title>
+<meta name="description" content="Write down each fertilizer application: date, the nitrogen number on the bag and the pounds you put down. The page keeps the running total of nitrogen per 1,000 sq ft for the year and sets it beside the yearly ranges published by three university extension services.">
+<link rel="stylesheet" href="/tools/lawn-care/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Season nitrogen log",
+ "description": "Write down each fertilizer application: date, the nitrogen number on the bag and the pounds you put down. The page keeps the running total of nitrogen per 1,000 sq ft for the year and sets it beside the yearly ranges published by three university extension services.",
+ "url": "https://yodakiya.com/tools/lawn-care/nitrogen-log/",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "Any",
+ "browserRequirements": "Requires JavaScript. Runs in the browser; nothing to install.",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "featureList": [
+  "Nitrogen per 1,000 sq ft for each application and the running total for the year",
+  "Yearly ranges from three university extension publications, shown side by side",
+  "What is left before your own yearly goal",
+  "Kept in this browser; download as a spreadsheet file",
+  "Printable season record"
+ ],
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "Lawn Fertilizer Tools",
+  "url": "https://yodakiya.com/tools/lawn-care/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "Yodakiya",
+  "url": "https://yodakiya.com/"
+ }
+}
+</script>
+<link rel="canonical" href="https://yodakiya.com/tools/lawn-care/nitrogen-log/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/tools/lawn-care/">Lawn Fertilizer Tools</a>
+  <a href="/tools/lawn-care/fertilizer-calculator/">Fertilizer amount</a>
+  <a href="/tools/lawn-care/spreader-calibration/">Spreader calibration</a>
+  <a href="/tools/lawn-care/nitrogen-log/" aria-current="page">Nitrogen log</a>
+  <a href="/tools/lawn-care/lawn-area-calculator/">Lawn area</a>
+  <a href="/tools/">All tools</a>
+</header>
+<main>
+<h1>Season nitrogen log</h1>
+<p class="lead">Write down each application as you make it. The page turns it into pounds of nitrogen per 1,000 square feet, keeps the running total for the year, and sets it beside the yearly ranges that university extension services publish.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="area">Lawn area <small>square feet of grass</small><input id="area" type="number" inputmode="decimal" min="50" step="any" value="6000"></label>
+    <label for="year">Year<input id="year" type="number" inputmode="numeric" min="2000" max="2100" step="1"></label>
+  </div>
+  <div class="row">
+    <label for="grass">Grass<select id="grass"><option value="">Not sure, or a mix</option><option value="kbg">Kentucky bluegrass</option><option value="tf">Tall fescue</option><option value="pr">Perennial ryegrass</option><option value="ff">Fine fescue</option><option value="bermuda">Bermudagrass</option><option value="zoysia">Zoysiagrass</option><option value="staug">St. Augustinegrass</option><option value="centipede">Centipedegrass</option><option value="bahia">Bahiagrass</option></select></label>
+    <label for="goal">Your yearly goal <small>pounds of nitrogen per 1,000 sq ft; optional</small><input id="goal" type="number" inputmode="decimal" min="0" max="10" step="any"></label>
+  </div>
+  <fieldset><legend>Add an application</legend></fieldset>
+  <div class="row">
+    <label for="date">Date<input id="date" type="date"></label>
+    <label for="product">Product <small>a name for your own record</small><input id="product" type="text" maxlength="60" autocomplete="off"></label>
+  </div>
+  <div class="row">
+    <label for="n">Nitrogen <small>first number on the bag</small><input id="n" type="number" inputmode="decimal" min="0" max="82" step="any"></label>
+    <label for="lb">Product put down <small>pounds, whole lawn</small><input id="lb" type="number" inputmode="decimal" min="0" step="any"></label>
+  </div>
+  <div><button type="button" class="act" id="add">Add to the log</button></div>
+  <p id="msg" role="alert"></p>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+
+<h2>How each line is worked out</h2>
+<p>Pounds of product × the nitrogen percentage = pounds of nitrogen. Divide by the lawn area and multiply by 1,000 for the figure that publications use: pounds of nitrogen per 1,000 square feet.</p>
+<p><b>Worked example.</b> 25 lb of a 24-0-10 product on a 6,000 sq ft lawn: 25 × 0.24 = 6 lb of nitrogen; 6 ÷ 6,000 × 1,000 = 1.0 lb of nitrogen per 1,000 sq ft. Add 18.75 lb of 16-4-8 in spring (3 lb of nitrogen, 0.5 per 1,000) and the year stands at 1.5.</p>
+<p>Enter what really went down, not what you planned: weigh the bag before and after if you can.</p>
+
+<h2>The yearly ranges, and where they disagree</h2>
+<p>These are pounds of actual nitrogen per 1,000 sq ft per year for an established lawn, as each publication states them. In each, the low end is a low-maintenance lawn and the high end a high-maintenance one. Every one was written for its own state. They are printed here side by side and are not merged or averaged.</p>
+<div class="scroll"><table class="grid">
+<thead><tr><th scope="col">Grass</th><th scope="col">Purdue (Indiana)</th><th scope="col">Penn State (Pennsylvania)</th><th scope="col">Clemson (South Carolina)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Kentucky bluegrass</th><td>1 to 5</td><td>2 to 4</td><td>1 to 3</td></tr>
+<tr><th scope="row">Tall fescue</th><td>1 to 5</td><td>2 to 3</td><td>1 to 3</td></tr>
+<tr><th scope="row">Perennial ryegrass</th><td>1 to 5</td><td>2 to 4</td><td></td></tr>
+<tr><th scope="row">Fine fescue</th><td>1 to 5</td><td>1 to 2</td><td></td></tr>
+<tr><th scope="row">Bermudagrass</th><td></td><td></td><td>3 to 5</td></tr>
+<tr><th scope="row">Zoysiagrass</th><td></td><td></td><td>3 to 5</td></tr>
+<tr><th scope="row">St. Augustinegrass</th><td></td><td></td><td>1 to 4</td></tr>
+<tr><th scope="row">Centipedegrass</th><td></td><td></td><td>1/2 to 2</td></tr>
+<tr><th scope="row">Bahiagrass</th><td></td><td></td><td>1 to 4</td></tr>
+</tbody></table></div>
+<p>How to read the differences:</p>
+<ul>
+<li>Purdue gives one table for all cool-season lawns ("Kentucky bluegrass, ryegrass, and/or fescues"): 1 to 3 for the lowest maintenance, 2 to 4 for moderate, 3 to 5 for the highest with regular watering. Penn State splits by species, which is why fine fescue reads 1 to 2 there and 1 to 5 under Purdue. If your lawn is fine fescue, the narrower figure is the one written for it.</li>
+<li>Clemson's cool-season row is one line for tall fescue and Kentucky bluegrass together, for the upper part of South Carolina, where those grasses are at the warm edge of their range.</li>
+<li>The warm-season figures come from Clemson alone. We tried to read a second state's table (Georgia, Texas, North Carolina) and could not open one, so treat that column as one state's guidance. Clemson also says that more than 2 lb a year on centipedegrass "is not normally recommended"; its coastal figure starts at half a pound and its inland figure at 1.</li>
+<li>Purdue adds that turf in shade should get no more than 2 lb a year.</li>
+<li>Some states cap the year by law. New Hampshire's extension service, for one, cites 3.25 lb. A legal limit where you live comes before any of these.</li>
+</ul>
+<p>Your own state's extension service is the right source for your lawn. The page shows where your total sits against each publication and leaves the goal to you.</p>
+
+<h2>When the publications say to apply</h2>
+<p>Cool-season grasses (bluegrass, fescues, ryegrass): Purdue says they benefit most when most of the nitrogen goes down from late summer through autumn, and Penn State's schedules centre on September with a lighter spring application. Warm-season grasses (bermudagrass, zoysiagrass and the rest): Clemson's schedule runs from spring green-up through August. Dates shift with latitude. This page does not build a calendar for you.</p>
+
+<h2>Single applications</h2>
+<p>A line is marked when it carried more than 1 lb of nitrogen per 1,000 sq ft, the figure Purdue gives as the most water-soluble nitrogen for one application (2 lb when more than half is slow-release). The mark is a prompt to check the label, not a verdict: the log does not know how much of your product is slow-release.</p>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Counting pounds of product as pounds of nitrogen. A 40 lb bag of 29-0-4 holds 11.6 lb of nitrogen.</li>
+<li>Leaving out "weed and feed", starter fertilizer and organic products. They all carry nitrogen; use the first number on the bag.</li>
+<li>Using the lot size for the area. See the <a href="/tools/lawn-care/lawn-area-calculator/">lawn area calculator</a>.</li>
+<li>Changing the area halfway through the year. The whole year is recalculated with the area in the box.</li>
+</ul>
+<p>The log is kept in this browser on this device only. Clearing the browser's site data erases it, so download the file now and then. Sources read on December 11, 2026: <a href="https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ay-22-w.html" rel="noopener">Purdue Extension AY-22-W, Fertilizing Established Cool-season Lawns</a>; <a href="https://extension.psu.edu/turfgrass-fertilization-a-basic-guide-for-professional-turfgrass-managers" rel="noopener">Penn State Extension, Turfgrass Fertilization: A Basic Guide for Professional Turfgrass Managers</a> (its table of yearly amounts was read through a summary of the page, its schedules directly); <a href="https://hgic.clemson.edu/fertilizing-lawns/" rel="noopener">Clemson HGIC 1201, Fertilizing Lawns</a> (revised 2019); <a href="https://extension.unh.edu/resource/calculating-lawn-fertilizer-rates-fact-sheet" rel="noopener">UNH Extension, Calculating Lawn Fertilizer Rates</a>.</p>
+<p>How this page is checked: an automated test adds up a season by hand and compares, checks that last year's lines stay out of this year's total, that the ranges in the page's code are the ones in the table above, and that the downloaded file cannot carry a spreadsheet formula.</p>
+</main>
+<script src="/tools/lawn-care/app.js"></script>
+<script src="/tools/lawn-care/ui.js"></script>
+<script>
+(function(){
+  var U=LawnUI,T=LawnTools,f=document.getElementById('f'),out=document.getElementById('out'),msg=document.getElementById('msg'),F=T.fmt;
+  var log=U.loadLog(),area=U.loadArea();
+  if(area)f.area.value=area;
+  f.year.value=new Date().getFullYear();f.date.value=U.today();
+  if(log.grass)f.grass.value=log.grass;
+  if(log.goal)f.goal.value=log.goal;
+  var EXAMPLE=[{date:f.year.value+'-04-20',product:'Spring 16-4-8',n:16,lb:18.75},{date:f.year.value+'-09-05',product:'Fall 24-0-10',n:24,lb:25}];
+  function keep(){log.grass=f.grass.value;log.goal=f.goal.value;U.saveLog(log);var a=U.n(f.area.value);if(a>=50)U.saveArea(a);}
+  function show(){
+    var a=U.n(f.area.value),year=Number(f.year.value),goal=U.n(f.goal.value);
+    var mine=log.apps.filter(function(x){return String(x.date).slice(0,4)===String(year);});
+    var example=log.apps.length===0;
+    var r=T.seasonLog(example?EXAMPLE.map(function(x){return {date:year+x.date.slice(4),product:x.product,n:x.n,lb:x.lb};}):log.apps,a,year,f.grass.value,goal);
+    if(U.fail(out,r))return;
+    var kids=[];
+    if(example)kids.push(U.el('p','Example with two made-up applications. Nothing is saved yet: add your first application above and the example goes away.','warn'));
+    kids.push(U.el('p',F(r.total)+' lb of nitrogen per 1,000 sq ft in '+year+(example?' (example)':''),'big'));
+    if(!r.rows.length)kids.push(U.el('p','No applications written down for '+year+'. '+(log.apps.length?'Other years are kept: change the year to see them.':'')));
+    if(r.rows.length){
+      kids.push(U.table(['Date','Product','N %','Product lb','N lb per 1,000','Year so far'],r.rows.map(function(x){
+        return [{t:x.date},{t:x.product||'-'},{t:F(x.n),c:'sum'},{t:F(x.lb),c:'sum'},{t:F(x.nPerK)+(x.heavy?' *':''),c:'sum'},{t:F(x.running),c:'sum'}];
+      })));
+      if(r.rows.some(function(x){return x.heavy;}))kids.push(U.el('p','* More than 1 lb of nitrogen per 1,000 sq ft in one application. See "Single applications" below.'));
+    }
+    if(r.compare.length){
+      kids.push(U.el('h3','Against the published yearly ranges for '+r.grass.toLowerCase()));
+      kids.push(U.list('ul',r.compare.map(function(c){
+        return c.source+': '+F(c.low)+' to '+F(c.high)+'. Your '+F(r.total)+' is '+(c.where==='inside'?'inside that range':c.where==='below'?'below it ('+F(c.low-r.total)+' under the low end)':'above it by '+F(r.total-c.high))+'.';
+      })));
+      kids.push(U.el('p','Each range was written for its own state and runs from a low-maintenance lawn to a high-maintenance one. Being below a range in the middle of the year is expected.'));
+    }
+    if(r.goal){
+      if(r.goal.over)kids.push(U.el('p','You are '+F(-r.goal.left)+' lb per 1,000 sq ft over your goal of '+F(r.goal.goal)+'.','warn'));
+      else kids.push(U.el('p','Left before your goal of '+F(r.goal.goal)+': '+F(r.goal.left)+' lb of nitrogen per 1,000 sq ft, which is '+F(r.goal.leftLbN,1)+' lb of nitrogen for the whole lawn.'));
+    }
+    if(!example){
+      if(mine.length){
+        kids.push(U.el('h3','Remove a line'));
+        var ul=U.el('ul',undefined,'games');
+        r.rows.forEach(function(x){
+          var li=U.el('li',x.date+' '+(x.product||'')+' '+F(x.lb)+' lb ');
+          var b=U.button('Remove',function(){
+            for(var i=0;i<log.apps.length;i++){var y=log.apps[i];if(y.date===x.date&&y.lb===x.lb&&y.n===x.n&&(y.product||'')===(x.product||'')){log.apps.splice(i,1);break;}}
+            U.saveLog(log);show();
+          });
+          b.setAttribute('aria-label','Remove '+x.date+' '+(x.product||''));
+          li.appendChild(b);ul.appendChild(li);
+        });
+        kids.push(ul);
+        kids.push(U.button('Download '+year+' as a spreadsheet file',function(){U.download('lawn-nitrogen-'+year+'.csv',T.logCsv(r));}));
+      }
+      kids.push(U.printButton());
+      kids.push(U.button('Erase the whole log',function(){if(window.confirm('Erase every application in every year from this browser?')){log.apps=[];U.saveLog(log);show();}}));
+    }
+    out.replaceChildren.apply(out,kids);
+  }
+  document.getElementById('add').addEventListener('click',function(){
+    var c=T.cleanApplication({date:f.date.value,product:f.product.value,n:U.n(f.n.value),lb:U.n(f.lb.value)});
+    if(c.error){msg.textContent=c.error;return;}
+    log.apps.push(c);
+    if(!U.saveLog(log)){msg.textContent='This browser would not save the log (private mode or storage is full).';log.apps.pop();return;}
+    msg.textContent='Added.';f.lb.value='';f.year.value=c.date.slice(0,4);keep();show();
+  });
+  f.addEventListener('input',function(e){if(['date','product','n','lb'].indexOf(e.target.id)>=0)return;keep();show();});
+  show();
+})();
+</script>
+<footer><p>Free to use. Nothing you type is sent anywhere; saved figures stay in this browser. The product label and your state&#39;s fertilizer rules win over anything here. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+:root{--bg:#faf7f2;--card:#fff;--ink:#2a2622;--muted:#6b635b;--line:#e2dad0;--accent:#9a3b4c;--accent-ink:#fff;--soft:#f6e9ea;--err:#a12a1c}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1917;--card:#262321;--ink:#efe9e2;--muted:#aaa198;--line:#3b3632;--accent:#e08a98;--accent-ink:#1b1917;--soft:#3a2a2d;--err:#ff9b8c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Georgia,"Iowan Old Style","Times New Roman",serif}
+header.site,main,footer{max-width:720px;margin:0 auto;padding:0 20px}
+header.site{padding-top:22px;display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;font-family:system-ui,sans-serif;font-size:15px}
+header.site a{color:var(--muted);text-decoration:none}
+header.site a.home{color:var(--ink);font-weight:700;font-size:17px}
+header.site a[aria-current]{color:var(--accent);font-weight:600}
+h1{font-size:clamp(28px,6vw,38px);line-height:1.2;margin:28px 0 8px}
+h2{font-size:22px;margin:36px 0 8px}
+h3{font-size:18px;margin:28px 0 4px}
+h3+p{margin-top:4px}
+code{font-size:.88em;overflow-wrap:anywhere;background:var(--soft);padding:1px 5px;border-radius:4px}
+p.lead{color:var(--muted);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+form{display:grid;gap:14px;font-family:system-ui,sans-serif}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:grid;gap:6px;font-size:15px;font-weight:600}
+label small{font-weight:400;color:var(--muted)}
+input[type=number],select{font:inherit;font-size:18px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:48px}
+input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap;font-size:16px}
+fieldset legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+fieldset label{display:flex;align-items:center;gap:8px;font-weight:400;min-height:44px}
+.result{margin-top:18px;padding:18px;border-radius:8px;background:var(--soft);font-family:system-ui,sans-serif}
+.result .big{font-size:24px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.result p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.result ol{margin:10px 0 0;padding-left:22px;font-size:15px}
+.result li{margin:6px 0}
+.figure{margin-top:14px;font-family:system-ui,sans-serif}
+.figure svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}
+.figure p{margin:8px 0 0;color:var(--muted);font-size:14px;text-align:center}
+.result.error{background:transparent;border:1px solid var(--err);color:var(--err)}
+.result.error p{color:var(--err);margin:0}
+ul.tools{list-style:none;padding:0;display:grid;gap:14px}
+ul.tools a{display:block;text-decoration:none;color:inherit}
+ul.tools a:hover{border-color:var(--accent)}
+ul.tools strong{font-size:20px;display:block}
+ul.tools span{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-family:system-ui,sans-serif;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+footer{color:var(--muted);font:14px/1.6 system-ui,sans-serif;padding-top:40px;padding-bottom:40px}
+footer a,main a{color:var(--accent)}
+main li{margin:6px 0}
+
+/* theme additions */
+textarea{width:100%;font:inherit;padding:.6rem .7rem;border:1px solid var(--line,#8886);border-radius:8px;background:transparent;color:inherit;min-height:9rem;resize:vertical}
+input[type=text],input[type=date]{width:100%;font:inherit;padding:.6rem .7rem;border:1px solid var(--line,#8886);border-radius:8px;background:transparent;color:inherit;min-height:44px}
+textarea:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+button.act{font:inherit;font-weight:600;min-height:44px;padding:.5rem 1rem;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;margin:.5rem .5rem 0 0}
+.scroll{overflow-x:auto;margin:.75rem 0}
+table.grid{border-collapse:collapse;width:100%;font-size:.95rem}
+table.grid th,table.grid td{border:1px solid #8886;padding:.35rem .4rem;text-align:center;white-space:nowrap}
+table.grid th:first-child,table.grid td:first-child{text-align:left}
+table.grid td.bench{opacity:.6;font-style:italic}
+table.grid td.sum{font-variant-numeric:tabular-nums}
+.warn{border-left:4px solid currentColor;padding:.25rem .75rem;margin:.5rem 0}
+.cardhead{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;font-weight:600;margin-bottom:.5rem}
+@media print{
+  header.site,footer,form,main>h2,main>p,main>ul,main>ol,main>h1,button.act,.noprint{display:none!important}
+  body{background:#fff;color:#000}
+  .card,.result{border:0;padding:0;margin:0;background:#fff;color:#000}
+  table.grid{font-size:11pt}
+  table.grid th,table.grid td{border:1px solid #000;padding:5pt 6pt}
+  table.grid td.bench{opacity:1}
+}
+table.entry th:first-child{white-space:normal;overflow-wrap:anywhere;min-width:5.5rem}
+table.entry input[type=number]{width:4rem;min-height:44px;padding:6px 8px;font-size:17px}
+table.entry input[type=checkbox]{width:22px;height:22px}
+ul.games{list-style:none;padding:0;font-size:15px}
+ul.games li{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;border-top:1px solid var(--line);padding:.35rem 0}
+ul.games button.act{margin:0;min-height:40px;padding:.3rem .7rem;font-weight:400}
+@media print{ul.games{display:none!important}}
+
+/* paper */
+.printonly{display:none}
+table.grid td.name,table.grid:has(td.name) thead th:nth-child(2){text-align:left}
+p.key{font-size:14px}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--muted:#222;--line:#000;--soft:#fff;--accent:#000;--accent-ink:#fff;--err:#000}
+  @page{margin:12mm}
+  .printonly{display:block!important}
+  .scroll{overflow:visible;margin:6pt 0}
+  table.grid tr{break-inside:avoid}
+  .result .big{font-size:16pt}
+  .result p,.result li{font-size:10.5pt}
+  .result h3{font-size:12pt;margin:10pt 0 2pt}
+  .result details>summary{list-style:none;font-weight:600;font-size:10.5pt;margin-top:8pt}
+  .result details>summary::-webkit-details-marker{display:none}
+  .cardhead{font-size:13pt}
+  .warn{border-left:2pt solid #000}
+  p.credit{font-size:8pt;color:#333;margin:10pt 0 0;font-family:system-ui,sans-serif}
+  main>.scroll{break-inside:avoid;font-family:system-ui,sans-serif}
+  main>.scroll p.printonly{font-size:10.5pt;margin:14pt 0 6pt}
+  .ruled{margin-top:10pt;font-family:system-ui,sans-serif;font-size:10.5pt}
+  .ruled span{display:block;border-bottom:.5pt solid #000;height:20pt}
+}
+
+/* lawn tools */
+table.entry input[type=text]{min-width:6.5rem;padding:6px 8px}
+table.entry input[type=number]{width:5rem}
+table.entry select{min-width:7.5rem;font-size:16px;padding:6px 8px;min-height:44px}
+table.entry td,table.entry th{white-space:normal}
+p#msg{margin:0;font-size:15px;color:var(--muted)}
