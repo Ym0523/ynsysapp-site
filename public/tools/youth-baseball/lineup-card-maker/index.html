@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printable lineup card maker for youth baseball and softball, with positions by inning</title>
+<meta name="description" content="Make a one-page dugout card: the batting order down the side, the innings across the top, and each player's position in every inning. Mark who is absent and print. Free, no sign-up.">
+<link rel="stylesheet" href="/tools/youth-baseball/style.css">
+<link rel="canonical" href="https://yodakiya.com/tools/youth-baseball/lineup-card-maker/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/tools/youth-baseball/">Youth Baseball Coach Tools</a>
+  <a href="/tools/youth-baseball/fielding-rotation-generator/">Fielding rotation</a>
+  <a href="/tools/youth-baseball/batting-order-rotation/">Batting order</a>
+  <a href="/tools/youth-baseball/lineup-card-maker/" aria-current="page">Lineup card</a>
+  <a href="/tools/">All tools</a>
+</header>
+<main>
+<h1>Lineup card maker</h1>
+<p class="lead">One sheet for the dugout: batting order down the side, innings across the top, a position in every box.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="team">Team<input id="team" type="text" autocomplete="off"></label>
+    <label for="opp">Opponent<input id="opp" type="text" autocomplete="off"></label>
+    <label for="date">Date<input id="date" type="date"></label>
+  </div>
+  <label for="roster">Roster in its fixed order <small>one per line</small><textarea id="roster" autocomplete="off" spellcheck="false"></textarea></label>
+  <label for="absent">Absent today <small>one per line</small><textarea id="absent" style="min-height:4rem" autocomplete="off" spellcheck="false"></textarea></label>
+  <div class="row">
+    <label for="game">Game number<input id="game" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
+    <label for="step">Order moves by<input id="step" type="number" inputmode="numeric" min="0" step="1" value="3"></label>
+    <label for="innings">Innings<select id="innings"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option></select></label>
+    <label for="fielders">Fielders<select id="fielders"><option value="9" selected>9</option><option value="10">10</option></select></label>
+  </div>
+  <div class="row">
+    <label for="pitchers">Who may pitch<textarea id="pitchers" style="min-height:4rem" autocomplete="off" spellcheck="false"></textarea></label>
+    <label for="catchers">Who may catch<textarea id="catchers" style="min-height:4rem" autocomplete="off" spellcheck="false"></textarea></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>How to use the card</h2>
+<ol>
+<li>Type the full roster once, in the order you will keep all season. It is remembered in this browser.</li>
+<li>Before each game, raise the game number by one and list who is absent. The batting order moves down the roster by itself and skips the absent players.</li>
+<li>Check the card. Limit pitcher and catcher to the players who are ready, and look at first base in each inning.</li>
+<li>Print two copies: one for the dugout fence, one for your pocket. If your league asks you to give the other coach a batting order, the left-hand column is it.</li>
+</ol>
+<h2>How the card is made</h2>
+<p>The batting order comes from the same rule as the <a href="/tools/youth-baseball/batting-order-rotation/">batting order rotation</a>: the start moves down the roster each game. The positions come from the same rule as the <a href="/tools/youth-baseball/fielding-rotation-generator/">fielding rotation generator</a>, applied to the players present, in today's batting order. So the players at the top of today's order are the first to sit in the field. That is deliberate: the extra turn at bat and the first bench turn go to the same children, and both move on next game.</p>
+<p><b>Worked example.</b> A roster of 11 with one absent leaves 10 players. With 9 fielders one player sits each inning: the lead-off batter in the first inning, the second batter in the second, and so on. Over 6 innings six players sit once and four do not sit; next game the order has moved, so other players sit.</p>
+<h2>What to check by hand</h2>
+<ul>
+<li>Pitch limits and rest days for your league and age group. The card does not count pitches.</li>
+<li>Your league's minimum playing-time rule. The right-hand column shows each player's bench innings.</li>
+<li>Any player who should not play a position for safety reasons. Swap two boxes in the same column with a pen; the inning still has every position filled.</li>
+</ul>
+<p>How this page is checked: the batting and fielding rules each have automated tests, described on their own pages.</p>
+</main>
+<script src="/tools/youth-baseball/app.js"></script>
+<script src="/tools/youth-baseball/ui.js"></script>
+<script>
+(function(){
+  var U=CoachUI,f=document.getElementById('f'),out=document.getElementById('out'),ro=document.getElementById('roster');
+  U.loadRoster(ro);
+  function show(){
+    U.saveRoster(ro);
+    var b=CoachTools.battingOrder(U.lines(ro.value),Number(f.game.value),Number(f.step.value));
+    if(U.fail(out,b))return;
+    var gone=U.lines(f.absent.value).map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+    var present=b.order.filter(function(n){return gone.indexOf(n.toLowerCase())<0;});
+    var unknown=gone.filter(function(g){return !b.order.some(function(n){return n.toLowerCase()===g;});});
+    var r=CoachTools.fieldingPlan(present,Number(f.innings.value),{fielders:Number(f.fielders.value),pitchers:U.lines(f.pitchers.value),catchers:U.lines(f.catchers.value)});
+    if(U.fail(out,r))return;
+    var n=r.innings.length,head=['#','Player'],kids=[];
+    for(var i=1;i<=n;i++)head.push(String(i));head.push('Sit');
+    var hd=U.el('div',undefined,'cardhead');
+    hd.appendChild(U.el('span',(f.team.value.trim()||'Team')+(f.opp.value.trim()?' vs '+f.opp.value.trim():'')));
+    hd.appendChild(U.el('span','Game '+f.game.value+(f.date.value?' · '+f.date.value:'')));
+    kids.push(hd);
+    unknown.forEach(function(u){kids.push(U.el('p','"'+u+'" is listed as absent but is not on the roster.','warn'));});
+    r.warnings.forEach(function(w){kids.push(U.el('p',w,'warn'));});
+    kids.push(U.table(head,r.names.map(function(name,p){
+      var row=[{t:String(p+1)},{t:name}];
+      r.grid[p].forEach(function(pos){row.push(pos==='Bench'?{t:'sit',c:'bench'}:{t:pos});});
+      row.push({t:String(r.summary[p].bench),c:'sum'});return row;
+    })));
+    if(present.length<b.order.length)kids.push(U.el('p','Absent: '+b.order.filter(function(x){return present.indexOf(x)<0;}).join(', ')+'.'));
+    kids.push(U.printButton());
+    out.replaceChildren.apply(out,kids);
+  }
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
+})();
+</script>
+<footer><p>Free to use. Your roster is stored only in this browser and is never sent anywhere. League rules differ: your league&#39;s rule book wins. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
+</body>
+</html>

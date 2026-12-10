@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batting order rotation for youth baseball: a fair order that moves every game</title>
+<meta name="description" content="Bat the whole roster and move the order every game so each child gets turns at the top. Shows this game's order, who leads off in the coming games, and how many times each spot is likely to bat.">
+<link rel="stylesheet" href="/tools/youth-baseball/style.css">
+<link rel="canonical" href="https://yodakiya.com/tools/youth-baseball/batting-order-rotation/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/tools/youth-baseball/">Youth Baseball Coach Tools</a>
+  <a href="/tools/youth-baseball/fielding-rotation-generator/">Fielding rotation</a>
+  <a href="/tools/youth-baseball/batting-order-rotation/" aria-current="page">Batting order</a>
+  <a href="/tools/youth-baseball/lineup-card-maker/">Lineup card</a>
+  <a href="/tools/">All tools</a>
+</header>
+<main>
+<h1>Batting order rotation</h1>
+<p class="lead">Bat everyone, and start the order with a different player each game, so that the extra turns at the top are shared over the season.</p>
+<div class="card">
+<form id="f" novalidate>
+  <label for="roster">Roster in its fixed order <small>one per line; keep absent players on the list</small><textarea id="roster" autocomplete="off" spellcheck="false"></textarea></label>
+  <div class="row">
+    <label for="game">Game number<input id="game" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
+    <label for="step">Move down by <small>players each game</small><input id="step" type="number" inputmode="numeric" min="0" step="1" value="3"></label>
+    <label for="batters">Batters in a game <small>your team's usual total</small><input id="batters" type="number" inputmode="numeric" min="0" step="1" value="24"></label>
+  </div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+<h2>How it works</h2>
+<p>Keep one roster order for the whole season. In game 1 the first player on the list leads off. Each game after that, the start moves down the list by the number you chose, and the order wraps round from the bottom to the top. With 11 players and a move of 3, the lead-off batters are players 1, 4, 7, 10, 2, 5, 8, 11, 3, 6 and 9: everyone leads off once in 11 games.</p>
+<p><b>Why the top of the order matters.</b> A game ends partway through the order, so the first spots bat once more than the last ones. With 11 players and 24 batters in a game, 24 = 2 × 11 + 2, so the first two spots bat three times and the other nine bat twice. Moving the start each game shares out those extra turns.</p>
+<p><b>Choosing the move.</b> Everyone gets a turn at lead-off only if the move and the roster size share no common factor. A move of 3 works for 10, 11, 13 or 14 players, but with 9 or 12 players it keeps returning to the same three or four children. The page tells you when that happens and suggests a number. A move of 1 always works, but then the same neighbours follow each other at the top for weeks.</p>
+<p><b>Absent players.</b> Leave them on the list so the rotation does not shift, and skip them on the day. The <a href="/tools/youth-baseball/lineup-card-maker/">lineup card maker</a> does this for you.</p>
+<h2>Check your league's rule first</h2>
+<p>Batting the whole roster is usually called a continuous batting order. Many recreational leagues require it in the younger divisions, some allow it, and some tournaments use a nine-player order with substitutions. This page is for teams that bat everyone.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Rewriting the list in a new order partway through the season. The rotation is only fair if the base order stays the same.</li>
+<li>Using the batting order as a ranking. Children notice. A rule that moves on its own takes the decision, and the arguments, away from the coach.</li>
+<li>Counting only lead-off. The second and third spots also get extra turns, which is why a move of 3 spreads things faster than a move of 1.</li>
+</ul>
+<p>How this page is checked: an automated test confirms the order for games 1 to 3 by hand-worked examples, that five players each lead off once in five games with a move of 3, and that the turns per spot add up to the number of batters.</p>
+</main>
+<script src="/tools/youth-baseball/app.js"></script>
+<script src="/tools/youth-baseball/ui.js"></script>
+<script>
+(function(){
+  var U=CoachUI,f=document.getElementById('f'),out=document.getElementById('out'),ro=document.getElementById('roster');
+  U.loadRoster(ro);
+  function gcd(a,b){return b?gcd(b,a%b):a;}
+  function show(){
+    U.saveRoster(ro);
+    var names=U.lines(ro.value),game=Number(f.game.value),step=Number(f.step.value),bat=Number(f.batters.value);
+    var r=CoachTools.battingOrder(names,game,step);
+    if(U.fail(out,r))return;
+    var n=r.order.length,pa=CoachTools.plateAppearances(n,Number.isInteger(bat)&&bat>=0?bat:0).perSpot;
+    var kids=[U.el('p','Game '+game+': '+r.leadoff+' leads off','big')];
+    var g=gcd(step%n,n);
+    if(step%n===0)kids.push(U.el('p','A move of '+step+' never changes the order with '+n+' players. Try 1'+(n>4?' or a number that shares no factor with '+n:'')+'.','warn'));
+    else if(g>1){var s=step;do{s++;}while(gcd(s%n,n)>1);kids.push(U.el('p','With '+n+' players, a move of '+step+' only ever lets '+(n/g)+' players lead off. Use '+s+' instead.','warn'));}
+    kids.push(U.table(['Spot','Player','Turns at bat'],r.order.map(function(name,i){return [{t:String(i+1)},{t:name},{t:String(pa[i]),c:'sum'}];})));
+    kids.push(U.el('p','Turns at bat assume '+bat+' batters come to the plate in the game.'));
+    var next=[];for(var k=1;k<=Math.min(n,8);k++)next.push('game '+(game+k)+' '+CoachTools.battingOrder(names,game+k,step).leadoff);
+    kids.push(U.el('p','Leading off next: '+next.join(', ')+'.'));
+    kids.push(U.printButton());
+    out.replaceChildren.apply(out,kids);
+  }
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
+})();
+</script>
+<footer><p>Free to use. Your roster is stored only in this browser and is never sent anywhere. League rules differ: your league&#39;s rule book wins. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
+</body>
+</html>
