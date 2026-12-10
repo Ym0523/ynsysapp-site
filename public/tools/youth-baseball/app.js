@@ -237,5 +237,12 @@
     return positions.filter(function (p, i, a) { return POSITION_NAMES[p] && a.indexOf(p) === i; }).map(function (p) { return p + ' ' + POSITION_NAMES[p]; }).join(', ');
   }
 
-  return { positionKey: positionKey, seasonTotals: seasonTotals, nextOrder: nextOrder, seasonCsv: seasonCsv, planToGame: planToGame, pitchRest: pitchRest, PITCH_RULES: PITCH_RULES, addDays: addDays, dayName: dayName, fieldingPlan: fieldingPlan, battingOrder: battingOrder, plateAppearances: plateAppearances, INFIELD: INFIELD };
+  // One inning read out by position: "P Ann, C Bo, ... Sitting: Cy, Di." A name that ends in a full stop does not get a second one.
+  function inningLine(positions, inning) {
+    var line = positions.map(function (pos) { return pos + ' ' + inning.field[pos]; }).join(', ');
+    if (inning.bench.length) line += '. Sitting: ' + inning.bench.join(', ');
+    return line.slice(-1) === '.' ? line : line + '.';
+  }
+
+  return { inningLine: inningLine, positionKey: positionKey, seasonTotals: seasonTotals, nextOrder: nextOrder, seasonCsv: seasonCsv, planToGame: planToGame, pitchRest: pitchRest, PITCH_RULES: PITCH_RULES, addDays: addDays, dayName: dayName, fieldingPlan: fieldingPlan, battingOrder: battingOrder, plateAppearances: plateAppearances, INFIELD: INFIELD };
 });

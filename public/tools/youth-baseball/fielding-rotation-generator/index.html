@@ -88,8 +88,8 @@
     kids.push(U.el('p','In = innings at pitcher, catcher or an infield base. Out = outfield innings. Sit = bench innings.'+(CoachTools.positionKey?' '+CoachTools.positionKey(r.positions)+'.':''),'key'));
     var d=U.el('details'),ol=U.el('ol');d.appendChild(U.el('summary','Inning by inning, by position'));
     r.innings.forEach(function(x){
-      var parts=r.positions.map(function(pos){return pos+' '+x.field[pos];});
-      ol.appendChild(U.el('li',(parts.join(', ')+(x.bench.length?'. Sitting: '+x.bench.join(', '):'')).replace(/.$/,'')+'.'));
+      var line=r.positions.map(function(pos){return pos+' '+x.field[pos];}).join(', ')+(x.bench.length?'. Sitting: '+x.bench.join(', '):'');
+      ol.appendChild(U.el('li',CoachTools.inningLine?CoachTools.inningLine(r.positions,x):line+'.'));
     });
     d.appendChild(ol);kids.push(d);kids.push(U.printButton());
     var sv=U.el('button','Save this game to the season tracker','act'),note=U.el('p','');sv.type='button';
