@@ -162,6 +162,7 @@
     else if(last.ok)kids.push(U.el('p','Calibrated'+(last.setting!==null?' at setting '+F(last.setting):'')+': '+F(last.measured)+' lb per 1,000 sq ft','big'));
     else kids.push(U.el('p',(last.verdict==='high'?'Too heavy':'Too light')+' by '+F(Math.abs(last.offPct),0)+'%: '+(last.verdict==='high'?'close':'open')+' the setting','big'));
     kids.push(U.el('p','A pass covers '+F(swath)+' ft × '+F(length)+' ft = '+U.commas(r.area)+' sq ft. At '+F(rate)+' lb per 1,000 sq ft it should use '+F(r.target)+' lb ('+F(r.target*16,1)+' oz). Within 5%: '+F(r.low)+' to '+F(r.high)+' lb.'));
+    kids.push(U.el('p',(f.kind.value==='drop'?'Drop spreader':'Rotary (broadcast) spreader')+(product?', '+product:'')+'. Printed '+U.today()+'.','printonly'));
     if(r.trials.length){
       kids.push(U.table(['Pass','Setting','Pounds used','Rate per 1,000 sq ft','Off by','Result'],r.trials.map(function(t,i){
         return [{t:String(i+1)},{t:t.setting===null?'-':F(t.setting)},{t:F(t.applied),c:'sum'},{t:F(t.measured),c:'sum'},{t:(t.offPct>0?'+':'')+F(t.offPct,0)+'%',c:'sum'},{t:t.verdict==='ok'?'good':t.verdict==='high'?'too heavy':'too light'}];

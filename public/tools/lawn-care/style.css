@@ -103,3 +103,15 @@ table.entry input[type=number]{width:5rem}
 table.entry select{min-width:7.5rem;font-size:16px;padding:6px 8px;min-height:44px}
 table.entry td,table.entry th{white-space:normal}
 p#msg{margin:0;font-size:15px;color:var(--muted)}
+
+/* lawn tools on paper */
+@media print{
+  body.home main>h1,body.home main>h2,body.home main>p,body.home main>ol{display:block!important}
+  body.home main>ul{display:grid!important}
+  body.home .card{padding:4pt 0}
+  body.home h1{font-size:20pt;margin:0 0 6pt}
+  main>.scroll table.grid{font-size:9.5pt}
+  main>.scroll table.grid th,main>.scroll table.grid td{white-space:normal;padding:4pt 5pt}
+  main>p.printonly{font:10pt/1.4 system-ui,sans-serif;margin:14pt 0 0}
+  main>h3{font:600 11pt system-ui,sans-serif;margin:10pt 0 2pt;break-after:avoid}
+}

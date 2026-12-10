@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lawn nitrogen log: pounds of nitrogen per 1,000 sq ft, application by application</title>
-<meta name="description" content="Write down each fertilizer application: date, the nitrogen number on the bag and the pounds you put down. The page keeps the running total of nitrogen per 1,000 sq ft for the year and sets it beside the yearly ranges published by three university extension services.">
+<meta name="description" content="Write down each fertilizer application: date, the nitrogen number on the bag and the pounds you put down. The page keeps the running total of nitrogen per 1,000 sq ft for the year and sets it beside the yearly ranges published by six university extension services.">
 <link rel="stylesheet" href="/tools/lawn-care/style.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "Season nitrogen log",
- "description": "Write down each fertilizer application: date, the nitrogen number on the bag and the pounds you put down. The page keeps the running total of nitrogen per 1,000 sq ft for the year and sets it beside the yearly ranges published by three university extension services.",
+ "description": "Write down each fertilizer application: date, the nitrogen number on the bag and the pounds you put down. The page keeps the running total of nitrogen per 1,000 sq ft for the year and sets it beside the yearly ranges published by six university extension services.",
  "url": "https://yodakiya.com/tools/lawn-care/nitrogen-log/",
  "applicationCategory": "UtilitiesApplication",
  "operatingSystem": "Any",
@@ -25,7 +25,7 @@
  },
  "featureList": [
   "Nitrogen per 1,000 sq ft for each application and the running total for the year",
-  "Yearly ranges from three university extension publications, shown side by side",
+  "Yearly ranges from six university extension publications, shown side by side",
   "What is left before your own yearly goal",
   "Kept in this browser; download as a spreadsheet file",
   "Printable season record"
@@ -88,6 +88,7 @@
 
 <h2>The yearly ranges, and where they disagree</h2>
 <p>These are pounds of actual nitrogen per 1,000 sq ft per year for an established lawn, as each publication states them. In most, the low end is a low-maintenance lawn and the high end a high-maintenance one; Mississippi State's runs from the north of the state to the coast instead. Every one was written for its own state. They are printed here side by side and are not merged or averaged.</p>
+<p class="printonly">Published yearly ranges, in pounds of actual nitrogen per 1,000 sq ft per year for an established lawn. Each was written for its own state; they are not merged. Sources and how to read the differences: yodakiya.com/tools/lawn-care/nitrogen-log/</p>
 <h3>Cool-season grasses</h3>
 <div class="scroll"><table class="grid" id="cool-ranges">
 <thead><tr><th scope="col">Grass</th><th scope="col">Purdue (Indiana)</th><th scope="col">Penn State (Pennsylvania)</th><th scope="col">Clemson (South Carolina)</th></tr></thead>
@@ -158,12 +159,13 @@
     var kids=[];
     if(example)kids.push(U.el('p','Example with two made-up applications. Nothing is saved yet: add your first application above and the example goes away.','warn'));
     kids.push(U.el('p',F(r.total)+' lb of nitrogen per 1,000 sq ft in '+year+(example?' (example)':''),'big'));
+    kids.push(U.el('p','Lawn area used for every line: '+U.commas(a)+' sq ft. Printed '+U.today()+'.','printonly'));
     if(!r.rows.length)kids.push(U.el('p','No applications written down for '+year+'. '+(log.apps.length?'Other years are kept: change the year to see them.':'')));
     if(r.rows.length){
       kids.push(U.table(['Date','Product','N %','Product lb','N lb per 1,000','Year so far'],r.rows.map(function(x){
         return [{t:x.date},{t:x.product||'-'},{t:F(x.n),c:'sum'},{t:F(x.lb),c:'sum'},{t:F(x.nPerK)+(x.heavy?' *':''),c:'sum'},{t:F(x.running),c:'sum'}];
       })));
-      if(r.rows.some(function(x){return x.heavy;}))kids.push(U.el('p','* More than 1 lb of nitrogen per 1,000 sq ft in one application. See "Single applications" below.'));
+      if(r.rows.some(function(x){return x.heavy;}))kids.push(U.el('p','* More than 1 lb of nitrogen per 1,000 sq ft in one application. Purdue gives 1 lb as the most water-soluble nitrogen for one application, and 2 lb when more than half is slow-release. Check the label.'));
     }
     if(r.compare.length){
       kids.push(U.el('h3','Against the published yearly ranges for '+r.grass.toLowerCase()));
@@ -178,7 +180,7 @@
     }
     if(!example){
       if(mine.length){
-        kids.push(U.el('h3','Remove a line'));
+        kids.push(U.el('h3','Remove a line','noprint'));
         var ul=U.el('ul',undefined,'games');
         r.rows.forEach(function(x){
           var li=U.el('li',x.date+' '+(x.product||'')+' '+F(x.lb)+' lb ');
