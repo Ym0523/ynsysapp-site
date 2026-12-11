@@ -651,7 +651,108 @@
     var p = d.createElement('p'); p.textContent = spec.caption; fig.appendChild(p);
   }
 
+  // ---- Copy result / print ----
+  // The result box as plain lines: the headline, each paragraph, numbered steps, table rows.
+  function resultLines(out) {
+    var lines = [];
+    function tag(e) { return String(e.tagName || e.tag || '').toLowerCase(); }
+    function txt(e) { return String(e.textContent || '').replace(/\s+/g, ' ').trim(); }
+    function kids(e) { return Array.prototype.slice.call(e.children || []); }
+    function rows(e) { kids(e).forEach(function (c) { var t = tag(c); if (t === 'tr') lines.push(kids(c).map(txt).join(' | ')); else if (t === 'thead' || t === 'tbody' || t === 'tfoot') rows(c); }); }
+    kids(out).forEach(function (c) {
+      var t = tag(c);
+      if (t === 'ol') kids(c).forEach(function (li, i) { lines.push((i + 1) + '. ' + txt(li)); });
+      else if (t === 'ul') kids(c).forEach(function (li) { lines.push('- ' + txt(li)); });
+      else if (t === 'table') rows(c);
+      else if (txt(c)) lines.push(txt(c));
+    });
+    return lines;
+  }
+  // The note a maker pastes into a pattern file: what the tool is, what was typed, the result, the drawing in words, where it came from.
+  function formatCopy(title, inputs, lines, figLabel, url) {
+    var out = [title];
+    (inputs || []).forEach(function (p) { out.push(p[0] + ': ' + p[1]); });
+    out.push('');
+    (lines || []).forEach(function (l) { out.push(l); });
+    if (figLabel) { out.push(''); out.push('Diagram in words: ' + figLabel); }
+    if (url) { out.push(''); out.push(url); }
+    return out.join('\n');
+  }
+  // What the form holds now, as [label, value] pairs. A radio group gives its legend and the chosen label.
+  function inputPairs(form) {
+    var pairs = [];
+    function clean(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
+    function own(label) { var t = ''; Array.prototype.forEach.call(label.childNodes, function (n) { if (n.nodeType === 3) t += n.nodeValue; }); return clean(t); }
+    Array.prototype.forEach.call(form.elements, function (el) {
+      var type = el.type, label = el.labels && el.labels[0];
+      if (!label || type === 'button' || type === 'submit') return;
+      if (type === 'radio') {
+        if (!el.checked) return;
+        var fs = el.closest('fieldset'), lg = fs && fs.querySelector('legend');
+        pairs.push([lg ? clean(lg.textContent) : 'Choice', own(label)]);
+      } else if (type === 'checkbox') {
+        pairs.push([own(label), el.checked ? 'yes' : 'no']);
+      } else {
+        var small = label.querySelector('small'), name = own(label) + (small ? ' (' + clean(small.textContent) + ')' : '');
+        var v = el.tagName === 'SELECT' ? clean(el.options[el.selectedIndex] && el.options[el.selectedIndex].textContent) : clean(el.value);
+        pairs.push([name, v === '' ? '(empty)' : v]);
+      }
+    });
+    return pairs;
+  }
+  // The whole note for the page as it stands, or '' when there is no result to copy.
+  function copyText(doc) {
+    var out = doc.getElementById('out'), f = doc.getElementById('f'), fig = doc.getElementById('fig'), h1 = doc.querySelector('h1');
+    if (!out || !f || /\berror\b/.test(out.className) || !out.children.length) return '';
+    var svg = fig && fig.querySelector('svg'), loc = doc.location;
+    return formatCopy(h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : doc.title, inputPairs(f), resultLines(out), svg ? svg.getAttribute('aria-label') : '',
+      loc && /^https?:/.test(loc.protocol) ? loc.origin + loc.pathname : '');
+  }
+  // Under the result of every page with a form: "Copy result" and "Print", and a line for paper that says what was typed.
+  function initActions(doc) {
+    var out = doc.getElementById('out'), f = doc.getElementById('f');
+    if (!out || !f || doc.getElementById('actions')) return;
+    var fig = doc.getElementById('fig'), win = doc.defaultView;
+    function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+    var paper = el('div', 'paper'), pIn = el('p'), pFrom = el('p');
+    paper.appendChild(pIn); paper.appendChild(pFrom);
+    out.parentNode.insertBefore(paper, out);
+    function fillPaper() {
+      pIn.textContent = 'You entered: ' + inputPairs(f).map(function (p) { return p[0] + ': ' + p[1]; }).join('; ') + '.';
+      var loc = doc.location, d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      pFrom.textContent = 'Printed ' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + (loc && /^https?:/.test(loc.protocol) ? ' from ' + loc.host + loc.pathname : '') + '.';
+    }
+    var box = el('div', 'actions'), copy = el('button', '', 'Copy result'), print = el('button', '', 'Print'), note = el('span');
+    box.id = 'actions'; copy.type = 'button'; print.type = 'button'; note.setAttribute('role', 'status');
+    box.appendChild(copy); box.appendChild(print); box.appendChild(note);
+    var after = fig && fig.parentNode === out.parentNode ? fig : out;
+    after.parentNode.insertBefore(box, after.nextSibling);
+    var timer;
+    function say(t) { note.textContent = t; clearTimeout(timer); timer = setTimeout(function () { note.textContent = ''; }, 4000); }
+    function byHand(text) {
+      var ta = el('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+      doc.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = doc.execCommand('copy'); } catch (e) { ok = false; }
+      doc.body.removeChild(ta);
+      say(ok ? 'Copied.' : 'Could not copy. Select the result and copy it by hand.');
+    }
+    copy.addEventListener('click', function () {
+      var text = copyText(doc);
+      if (!text) return;
+      var nav = win && win.navigator;
+      if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text).then(function () { say('Copied.'); }, function () { byHand(text); });
+      else byHand(text);
+    });
+    print.addEventListener('click', function () { fillPaper(); win.print(); });
+    f.addEventListener('input', fillPaper); f.addEventListener('change', fillPaper);
+    if (win) win.addEventListener('beforeprint', fillPaper);
+    fillPaper();
+    doc.body.className = (doc.body.className ? doc.body.className + ' ' : '') + 'tool';
+  }
+  if (typeof document !== 'undefined' && document.getElementById && document.body) { try { initActions(document); } catch (e) { /* the page works without the buttons */ } }
+
   return {
+    resultLines: resultLines, formatCopy: formatCopy, inputPairs: inputPairs, copyText: copyText, initActions: initActions,
     figEvenly: figEvenly, figButtonholes: figButtonholes, figCircle: figCircle, figSley: figSley, figStripes: figStripes, drawFigure: drawFigure,
     quiltBacking: quiltBacking, quiltBinding: quiltBinding, settingTriangles: settingTriangles, hstCut: hstCut, quiltBorders: quiltBorders,
     inchFraction: inchFraction, ceilTo: ceilTo, piecesFor: piecesFor, showList: showList,
