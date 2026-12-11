@@ -58,6 +58,8 @@
 <li>Entering the finished border width. A border that shows 4 in is cut 4 1/2 in.</li>
 </ul>
 <p>Mitered borders need longer strips: each one is the edge it is sewn to plus twice the border width, plus a few inches to handle. This page does not plan them. For what comes after, see the <a href="/knitting/quilt-backing-calculator/">backing</a> and <a href="/knitting/quilt-binding-calculator/">binding</a> calculators.</p>
+<h2>Centimeters and meters</h2>
+<p>This page takes inches. The rule "cut width less 1/2 in" comes from 1/4 in seams, and quilting is mostly done in inches also where fabric is sold by the meter. The fabric to buy is given in meters as well, worked from the exact length and rounded up to the next 10 cm: 27 in is 0.69 m, so 0.7 m. Shops cut in different steps, so round up again to your shop’s step. If you measured the top in centimeters, divide by 2.54 before you type it in.</p>
 <section class="related" aria-labelledby="related-h">
 <h2 id="related-h">Related tools</h2>
 <ul>
@@ -76,7 +78,7 @@
     if(KnitCalc.showError(out,r))return;
     var c=F(n('c'));
     var lines=['The top will then measure '+F(r.width)+' × '+F(r.length)+' in, edge to edge.',
-      r.pieced?'Total border length: '+F(r.total)+' in, from '+r.strips+' strips joined end to end. Buy '+F(r.yards)+' yd.':'Each border fits in one strip: 4 strips, no joins. Buy '+F(r.yards)+' yd.'];
+      r.pieced?'Total border length: '+F(r.total)+' in, from '+r.strips+' strips joined end to end. Buy '+F(r.yards)+' yd ('+KnitCalc.metersToBuy(r.fabric)+' m).':'Each border fits in one strip: 4 strips, no joins. Buy '+F(r.yards)+' yd ('+KnitCalc.metersToBuy(r.fabric)+' m).'];
     var steps=['Cut '+r.strips+' strips '+c+' in wide across the fabric ('+F(r.fabric)+' in of fabric). Trim off the selvages.'];
     if(r.pieced)steps.push('Sew the strips end to end with 1/4 in seams into one long strip. Press the seams open.');
     steps.push('Cut 2 side borders '+F(r.side)+' in long.');

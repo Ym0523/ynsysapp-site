@@ -61,6 +61,8 @@
 <li>Counting the strip as 42 or 44 in long. After the selvages come off, about 40 in is left.</li>
 </ul>
 <p>For the backing of the same quilt, use the <a href="/knitting/quilt-backing-calculator/">backing calculator</a>.</p>
+<h2>Centimeters and meters</h2>
+<p>This page takes inches. The strip widths (2 1/4 in, 2 1/2 in) and the 1/4 in seam are inch conventions, and quilting is mostly done in inches also where fabric is sold by the meter. The fabric to buy for straight-grain strips is given in meters as well, worked from the exact length and rounded up to the next 10 cm: 20 in is 0.51 m, so 0.6 m. Shops cut in different steps, so round up again to your shop’s step. If you measured the quilt in centimeters, divide by 2.54 before you type it in.</p>
 <section class="related" aria-labelledby="related-h">
 <h2 id="related-h">Related tools</h2>
 <ul>
@@ -90,7 +92,7 @@
       ]);
     }else{
       lines.push(r.strips+' strips joined make '+F(r.made)+' in ('+(r.strips-1)+' diagonal join'+(r.strips===2?'':'s')+', each using '+sw+' in).');
-      KnitCalc.showList(out,'Cut '+r.strips+' strip'+(r.strips>1?'s':'')+' '+sw+' in wide. Buy '+F(r.yards)+' yd',lines,[
+      KnitCalc.showList(out,'Cut '+r.strips+' strip'+(r.strips>1?'s':'')+' '+sw+' in wide. Buy '+F(r.yards)+' yd ('+KnitCalc.metersToBuy(r.fabric)+' m)',lines,[
         'Cut '+r.strips+' strip'+(r.strips>1?'s':'')+', '+sw+' in wide, from selvage to selvage ('+F(r.fabric)+' in of fabric).',
         'Trim off the selvages.',
         r.strips>1?'Lay two strip ends right sides together at a right angle. Sew from corner to corner across the overlap, trim to 1/4 in and press open. Repeat until all '+r.strips+' strips are one length.':'One strip is long enough: no joins.',

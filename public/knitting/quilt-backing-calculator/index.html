@@ -63,6 +63,9 @@
 <li>Putting a single seam down the exact center of a quilt that will be folded there for years. Many quilters split one panel in half lengthwise and sew a half to each side of a full panel instead. The fabric needed is the same.</li>
 </ul>
 <p>Wide backing fabric (about 108 in) avoids seams altogether: you need the shorter backing measurement in length, as long as the other one fits within the width. Next, work out the <a href="/knitting/quilt-binding-calculator/">binding</a>.</p>
+<h2>Centimeters and meters</h2>
+<p>This page takes inches. Quilting is mostly done in inches also where fabric is sold by the meter: an Australian quilt shop writes that metric block sizes, tried there in the 1990s with their own mats and rulers, never took off, and that quilters there work out their cuts in inches and convert the total to meters. So the amount to buy is given in meters as well. It is worked from the exact length, not from the yards, and rounded up to the next 10 cm: 176 in is 4.47 m, so 4.5 m. Shops cut in different steps (that shop sells in multiples of 25 cm), so round up again to your shop’s step.</p>
+<p>If you measured the top in centimeters, divide by 2.54 before you type it in: 150 × 200 cm is 59 × 78 3/4 in. Fabric sold as 112 cm wide is the 44 in fabric described above, and wide backing sold as 274 cm is the 108 in kind.</p>
 <section class="related" aria-labelledby="related-h">
 <h2 id="related-h">Related tools</h2>
 <ul>
@@ -108,7 +111,7 @@
     }
     var diff=other.yards-lay.yards;
     lines.push(diff>0?'Seams the other way would need '+F(other.yards)+' yd ('+F(diff)+' yd more).':diff<0?'Seams the other way would need only '+F(other.yards)+' yd ('+F(-diff)+' yd less).':'Seams the other way need the same yardage.');
-    KnitCalc.showList(out,'Buy '+F(lay.yards)+' yd: '+(lay.panels>1?lay.panels+' panels, each ':'one piece ')+F(lay.cut)+' in long',lines,steps);
+    KnitCalc.showList(out,'Buy '+F(lay.yards)+' yd ('+KnitCalc.metersToBuy(lay.total)+' m): '+(lay.panels>1?lay.panels+' panels, each ':'one piece ')+F(lay.cut)+' in long',lines,steps);
     draw(r,dir,lay);
   }
   f.addEventListener('input',show);f.addEventListener('change',show);show();

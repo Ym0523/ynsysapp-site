@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reed substitution calculator: how to sley a reed for any sett</title>
-<meta name="description" content="Enter the sett you want and the reed you own. Get the sleying order written out, such as 2-2-1, so you can reach any ends per inch without buying another reed.">
+<meta name="description" content="Enter the sett you want and the reed you own. Get the sleying order written out, such as 2-2-1, so you can reach any sett without buying another reed. Works in ends per inch, or in ends per cm for a metric reed marked in dents per 10 cm.">
 <link rel="stylesheet" href="/knitting/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Reed substitution calculator","description":"Enter the sett you want and the reed you own. Get the sleying order written out, such as 2-2-1, so you can reach any ends per inch without buying another reed.","url":"https://yodakiya.com/knitting/weaving-reed-substitution/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript. Runs in the browser; nothing to install.","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Fiber Craft Calculators","url":"https://yodakiya.com/knitting/"},"publisher":{"@type":"Organization","name":"Yodakiya","url":"https://yodakiya.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fiber Craft Calculators","item":"https://yodakiya.com/knitting/"},{"@type":"ListItem","position":2,"name":"Weaving","item":"https://yodakiya.com/knitting/#weaving"},{"@type":"ListItem","position":3,"name":"Reed substitution calculator","item":"https://yodakiya.com/knitting/weaving-reed-substitution/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Reed substitution calculator","description":"Enter the sett you want and the reed you own. Get the sleying order written out, such as 2-2-1, so you can reach any sett without buying another reed. Works in ends per inch, or in ends per cm for a metric reed marked in dents per 10 cm.","url":"https://yodakiya.com/knitting/weaving-reed-substitution/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript. Runs in the browser; nothing to install.","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Fiber Craft Calculators","url":"https://yodakiya.com/knitting/"},"publisher":{"@type":"Organization","name":"Yodakiya","url":"https://yodakiya.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fiber Craft Calculators","item":"https://yodakiya.com/knitting/"},{"@type":"ListItem","position":2,"name":"Weaving","item":"https://yodakiya.com/knitting/#weaving"},{"@type":"ListItem","position":3,"name":"Reed substitution calculator","item":"https://yodakiya.com/knitting/weaving-reed-substitution/"}]}]}</script>
 <link rel="canonical" href="https://yodakiya.com/knitting/weaving-reed-substitution/">
 </head>
 <body>
@@ -27,9 +27,13 @@
 <p class="lead">Get the sett you want from the reed you own, with the sleying order written out.</p>
 <div class="card">
 <form id="f" novalidate>
+  <fieldset><legend>Units</legend>
+    <label><input type="radio" name="u" value="in" checked> Inches</label>
+    <label><input type="radio" name="u" value="cm"> Metric reed</label>
+  </fieldset>
   <div class="row">
-    <label for="s">Sett you want <small>ends per inch</small><input id="s" type="number" inputmode="numeric" min="1" step="1" value="20"></label>
-    <label for="d">Your reed <small>dents per inch</small><input id="d" type="number" inputmode="numeric" min="1" step="1" value="12"></label>
+    <label for="s">Sett you want <small id="su">ends per inch</small><input id="s" type="number" inputmode="decimal" min="0.5" step="1" value="20"></label>
+    <label for="d">Your reed <small id="du">dents per inch</small><input id="d" type="number" inputmode="numeric" min="1" step="1" value="12"></label>
   </div>
 </form>
 <div id="out" class="result" role="status" aria-live="polite"></div>
@@ -39,13 +43,16 @@
 <p>The numbers are the ends to thread through each dent, in order. <b>2-2-1</b> means two ends in the first dent, two in the second, one in the third, then start again. A <b>0</b> means leave that dent empty.</p>
 <h2>How it is worked out</h2>
 <p>Divide the sett by the dents per inch. 20 ends per inch in a 12 dent reed is 20 ÷ 12 = 1.67 ends per dent. You cannot thread two thirds of an end, so the calculator finds the shortest run of dents that holds a whole number of ends: 5 ends in 3 dents. It then spreads them as evenly as possible.</p>
+<h2>Metric reeds</h2>
+<p>Metric reeds, used in most of Europe, are numbered in dents per 10 cm: a 40/10 reed has 40 dents in every 10 cm. The sett is then counted in ends per cm. Choose "Metric reed" above and type both numbers as they are marked. The page multiplies the sett by 10 and divides by the reed number: 6 ends per cm in a 40/10 reed is 60 ÷ 40 = 3 ends in every 2 dents, sleyed 1-2.</p>
+<p><b>Do not mix the two systems.</b> A 40/10 reed is close to a 10 dent reed, but not the same: 40 ÷ 3.937 = 10.16 dents per inch, which is one extra dent about every 6 inches. A warp planned at 10 dents per inch comes out a little narrower in it. One weaver who planned 46 in found she had lost an inch of width by the time the reed was sleyed. Work in one system from the sett to the reed.</p>
 <h2>Will the uneven spacing show?</h2>
 <p>Usually not after washing. Weavers who write about it report that reed marks mostly disappear, or are much reduced, in wet finishing, because the threads next to a gap roll into it once the cloth is off tension and wet. They do not promise the marks go completely: one weaver who photographed her cloth under a microscope found them much reduced but still visible up close, and another writes that some lines may stay faintly visible. Lace and waffle weaves, where the threads move a lot, close up best; twills change less. Wet finish the cloth before you press it hard or press a hem into it: one weaver warns that pressing first makes the marks permanent.</p>
 <p>A sample is not a guarantee either. One weaver’s skipped dent washed out of her sample and stayed as a visible stripe in the yardage, which was a different yarn washed more gently. If it matters, sample with the exact yarn and wash it the way you will wash the cloth, or choose a reed that gives a simpler order, such as 1-2 instead of a long irregular run. A finer reed or a closer sett also leaves smaller marks.</p>
 <p>The order is a repeat, so it does not matter where it starts: 1-2-2, 2-1-2 and 2-2-1 are the same sleying, and a chart that prints 0-1 means the same as 1-0 here.</p>
-<p><small>Sources: the sleying orders for 18 and 20 ends per inch in a 12 dent reed, 15 in a 10 dent reed and 6 in a 12 dent reed match the substitution chart published by The Woolery. The notes on reed marks follow the published accounts of Laura Fry, Jenny Bellairs and Tien Chiu, not a test of ours.</small></p>
+<p><small>Sources: the sleying orders for 18 and 20 ends per inch in a 12 dent reed, 15 in a 10 dent reed and 6 in a 12 dent reed match the substitution chart published by The Woolery. Metric numbering (dents per 10 cm, setts in ends per cm) is as Weaving Yarn in the UK describes it; dividing by 3.937 is the conversion The Woolery prints for Louet’s metric reeds; the lost inch is from a question answered by Jane Stafford Textiles. The notes on reed marks follow the published accounts of Laura Fry, Jenny Bellairs and Tien Chiu, not a test of ours.</small></p>
 <h2>Common reeds</h2>
-<p>A 12 dent reed gives 6 (every other dent), 12, 18 (1-2), 24 (2 per dent) and 36 (3 per dent) with simple orders. A 10 dent reed gives 5, 10, 15, 20 and 30. For a rigid heddle loom the heddle is the reed, and you can also thread two matching heddles together for a finer sett: one weaver’s example is 15 ends per inch from two 7.5 dent heddles.</p>
+<p>A 12 dent reed gives 6 (every other dent), 12, 18 (1-2), 24 (2 per dent) and 36 (3 per dent) with simple orders. A 10 dent reed gives 5, 10, 15, 20 and 30. A metric 40/10 reed gives 2 (every other dent), 4, 6 (1-2), 8 and 12 ends per cm. For a rigid heddle loom the heddle is the reed, and you can also thread two matching heddles together for a finer sett: one weaver’s example is 15 ends per inch from two 7.5 dent heddles.</p>
 <section class="related" aria-labelledby="related-h">
 <h2 id="related-h">Related tools</h2>
 <ul>
@@ -58,16 +65,26 @@
 <script>
 (function(){
   var f=document.getElementById('f'),out=document.getElementById('out'),fig=document.getElementById('fig');
+  var was='in';
+  function units(){
+    var cm=f.u.value==='cm';
+    if(f.u.value===was)return cm;
+    was=f.u.value;
+    document.getElementById('su').textContent=cm?'ends per cm':'ends per inch';
+    document.getElementById('du').textContent=cm?'dents per 10 cm, the first number of 40/10':'dents per inch';
+    f.s.step=cm?'0.5':'1';f.s.value=cm?'6':'20';f.d.value=cm?'40':'12';
+    return cm;
+  }
   function show(){
     KnitCalc.drawFigure(fig,null);
-    var r=KnitCalc.sleyPattern(Number(f.s.value),Number(f.d.value));
+    var cm=units(),r=cm?KnitCalc.sleyMetric(Number(f.s.value),Number(f.d.value)):KnitCalc.sleyPattern(Number(f.s.value),Number(f.d.value));
     if(KnitCalc.showError(out,r))return;
     out.className='result';out.innerHTML='<div class="big"></div><p></p>';
     KnitCalc.drawFigure(fig,KnitCalc.figSley(r));
     out.children[0].textContent=r.dents===1?'Sley '+r.ends+' per dent':'Sley '+r.pattern.join('-')+', then repeat';
     out.children[1].textContent=r.dents===1?'Every dent holds '+r.ends+(r.ends===1?' end.':' ends.'):r.ends+' ends in every '+r.dents+' dents.';
   }
-  f.addEventListener('input',show);show();
+  f.addEventListener('input',show);f.addEventListener('change',show);show();
 })();
 </script>
 <footer><p>Free to use. Nothing you type leaves your browser. Loom waste and shrinkage vary with the loom, the yarn and the weaver: sample before a large project. <a href="/knitting/about/">About this site</a></p></footer>

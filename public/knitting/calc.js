@@ -288,6 +288,14 @@
     return { pattern: pattern, dents: dents, ends: ends };
   }
 
+  // The same for a metric reed, which is numbered in dents per 10 cm, with the sett in ends per cm (one decimal at most).
+  function sleyMetric(endsPerCm, dentsPer10) {
+    var s10 = Math.round(endsPerCm * 10);
+    if (!(endsPerCm > 0) || Math.abs(endsPerCm * 10 - s10) > 1e-6) return { error: 'Enter the sett in ends per cm, with one decimal place at most.' };
+    if (!isPosInt(dentsPer10)) return { error: 'Enter the reed as a whole number of dents per 10 cm, such as 40.' };
+    return sleyPattern(s10, dentsPer10);
+  }
+
   // Ends for each stripe so the total matches the sett exactly (largest remainder).
   function stripeEnds(widths, sett) {
     if (!widths.length || !(sett > 0) || widths.some(function (w) { return !(w > 0); })) return { error: 'Enter stripe widths greater than zero, separated by commas.' };
@@ -428,6 +436,8 @@
     while (r % 2 === 0) { r /= 2; d /= 2; }
     return (whole ? whole + ' ' : '') + r + '/' + d;
   }
+  // Fabric to buy in meters for a length worked out in inches: the exact length, rounded up to the next 10 cm, as "4.5".
+  function metersToBuy(inches) { return ceilTo(inches * 0.0254, 0.1).toFixed(1); }
   // Smallest number of pieces, each `usable` long, that reach `need` when every join loses `loss`.
   function piecesFor(need, usable, loss) {
     var n = 1;
@@ -755,7 +765,7 @@
     resultLines: resultLines, formatCopy: formatCopy, inputPairs: inputPairs, copyText: copyText, initActions: initActions,
     figEvenly: figEvenly, figButtonholes: figButtonholes, figCircle: figCircle, figSley: figSley, figStripes: figStripes, drawFigure: drawFigure,
     quiltBacking: quiltBacking, quiltBinding: quiltBinding, settingTriangles: settingTriangles, hstCut: hstCut, quiltBorders: quiltBorders,
-    inchFraction: inchFraction, ceilTo: ceilTo, piecesFor: piecesFor, showList: showList,
+    inchFraction: inchFraction, metersToBuy: metersToBuy, sleyMetric: sleyMetric, ceilTo: ceilTo, piecesFor: piecesFor, showList: showList,
     dyeSteps: dyeSteps, stockSteps: stockSteps, mordantSteps: mordantSteps, bathSteps: bathSteps, acidFor: acidFor, fmtGrams: fmtGrams,
     dyeAmount: dyeAmount, stockSolution: stockSolution, percentOfFiber: percentOfFiber, dyeBath: dyeBath, GRAMS_PER_OZ: GRAMS_PER_OZ,
     warpPlan: warpPlan, weftNeed: weftNeed, settFromWraps: settFromWraps, sleyPattern: sleyPattern, stripeEnds: stripeEnds, oddStripes: oddStripes, showError: showError,
