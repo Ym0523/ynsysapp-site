@@ -45,3 +45,7 @@ th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
 footer{color:var(--muted);font:14px/1.6 system-ui,sans-serif;padding-top:40px;padding-bottom:40px}
 footer a,main a{color:var(--accent)}
 main li{margin:6px 0}
+.related{margin-top:44px;border-top:1px solid var(--line)}
+.related h2{font-size:18px;margin-top:22px}
+.related ul{padding-left:20px;margin:0}
+.related li{margin:10px 0}
