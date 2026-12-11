@@ -11,6 +11,8 @@
 </head>
 <body>
 <header class="site">
+  <a class="skip" href="#main">Skip to the content</a>
+  <nav aria-label="Site">
   <a class="home" href="/knitting/">Fiber Craft Calculators</a>
   <a href="/knitting/weaving-warp-calculator/">Warp</a>
   <a href="/knitting/weaving-weft-calculator/">Weft</a>
@@ -18,13 +20,14 @@
   <a href="/knitting/weaving-reed-substitution/">Reed substitution</a>
   <a href="/knitting/weaving-stripe-calculator/" aria-current="page">Stripes</a>
   <a href="/knitting/">All tools</a>
+  </nav>
 </header>
-<main>
+<main id="main">
 <h1>Warp stripe calculator</h1>
 <p class="lead">Turn stripe widths into a winding order: how many ends of each stripe, in sequence.</p>
 <div class="card">
 <form id="f" novalidate>
-  <label for="w">Stripe widths in order <small>separated by commas, inches or cm</small><input id="w" type="text" inputmode="text" value="2, 0.5, 1, 0.5, 2" style="font:inherit;font-size:18px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:48px"></label>
+  <label for="w">Stripe widths in order <small>separated by commas, inches or cm</small><input id="w" type="text" inputmode="text" value="2, 0.5, 1, 0.5, 2"></label>
   <label for="s">Sett <small>ends per inch, or per cm</small><input id="s" type="number" inputmode="decimal" min="0.5" step="0.5" value="10"></label>
 </form>
 <div id="out" class="result" role="status" aria-live="polite"></div>

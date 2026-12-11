@@ -11,6 +11,8 @@
 </head>
 <body>
 <header class="site">
+  <a class="skip" href="#main">Skip to the content</a>
+  <nav aria-label="Site">
   <a class="home" href="/knitting/">Fiber Craft Calculators</a>
   <a href="/knitting/crochet-increase-decrease-evenly/">Increase / decrease evenly</a>
   <a href="/knitting/crochet-circle-calculator/" aria-current="page">Flat circle</a>
@@ -18,8 +20,9 @@
   <a href="/knitting/crochet-blanket-yarn-calculator/">Blanket yarn</a>
   <a href="/knitting/crochet-granny-square-calculator/">Granny squares</a>
   <a href="/knitting/">All tools</a>
+  </nav>
 </header>
-<main>
+<main id="main">
 <h1>Crochet flat circle calculator</h1>
 <p class="lead">Every round of a flat circle written out, with the stitch count for each round.</p>
 <div class="card">
@@ -56,7 +59,7 @@
     KnitCalc.drawFigure(fig,null);
     var r=KnitCalc.circleRounds(Number(f.s.value),Number(f.n.value));
     if(r.error){out.className='result error';out.innerHTML='<p></p>';out.firstChild.textContent=r.error;return;}
-    out.className='result';out.innerHTML='<table><thead><tr><th>Round</th><th>Work</th><th>Stitches</th></tr></thead><tbody></tbody></table>';
+    out.className='result';out.innerHTML='<table><thead><tr><th scope="col">Round</th><th scope="col">Work</th><th scope="col">Stitches</th></tr></thead><tbody></tbody></table>';
     KnitCalc.drawFigure(fig,KnitCalc.figCircle(Number(f.s.value),Number(f.n.value)));
     var tb=out.querySelector('tbody');
     r.rounds.forEach(function(x){var tr=document.createElement('tr');[x.round,x.text,x.total].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);});
