@@ -364,7 +364,7 @@
       ? 'Measure ' + (r.stockMl >= 10 ? Math.round(r.stockMl) : r.stockMl.toFixed(1)) + ' ml of ' + stockPct + '% stock and stir it into the pot.'
       : 'Wearing a dust mask, weigh ' + fmtGrams(r.powder) + ' of dye powder. Stir it into about a cup of hot water until no specks remain, then stir that into the pot.');
     steps.push('Add the wet fiber and stir gently so the dye spreads.');
-    steps.push('Heat slowly to 180 to 200 \u00b0F (82 to 93 \u00b0C), just below boiling. Do not let it boil.');
+    steps.push('Heat slowly to 180 to 200 \u00b0F (82 to 93 \u00b0C), just below boiling. For silk stop at about 185 °F (85 °C). Do not let it boil.');
     steps.push('Push the fiber to one side and pour in about ' + Math.max(1, Math.round(acid.vinegarMl)) + ' ml of white vinegar, or ' + tsp(acid.citricTsp) + ' of citric acid. Do not pour it onto the fiber. Stir.');
     steps.push('Hold that temperature for 30 minutes, stirring often; up to an hour for very dark shades. You can stop early once the water is nearly clear.');
     steps.push('Turn off the heat and let the pot cool with the fiber in it; wool felts if it is shocked. Then wash in warm water with a little mild detergent.');
