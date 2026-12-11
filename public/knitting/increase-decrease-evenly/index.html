@@ -36,6 +36,7 @@
   </fieldset>
 </form>
 <div id="out" class="result" role="status" aria-live="polite"></div>
+<div id="fig" class="figure"></div>
 </div>
 
 <h2>How the spacing is worked out</h2>
@@ -51,8 +52,9 @@
 <script src="/knitting/calc.js"></script>
 <script>
 (function(){
-  var f=document.getElementById('f'),out=document.getElementById('out');
+  var f=document.getElementById('f'),out=document.getElementById('out'),fig=document.getElementById('fig');
   function show(){
+    KnitCalc.drawFigure(fig,null);
     var cur=Number(f.cur.value),tgt=Number(f.tgt.value),flat=f.shape.value==='flat';
     if(!f.cur.value||!f.tgt.value){out.className='result';out.innerHTML='<p>Enter both stitch counts.</p>';return;}
     if(cur===tgt){out.className='result';out.innerHTML='<p>The counts are the same, so there is nothing to change.</p>';return;}
@@ -62,6 +64,7 @@
     out.className='result';
     out.innerHTML='<div class="big"></div><p></p>';
     out.firstChild.textContent=KnitCalc.writeRow(r);
+    KnitCalc.drawFigure(fig,KnitCalc.figEvenly(r));
     out.lastChild.textContent=n+' '+word+(n>1?'s':'')+'. You will have '+r.total+' stitches at the end of the '+(flat?'row':'round')+'.';
   }
   f.addEventListener('input',show);show();

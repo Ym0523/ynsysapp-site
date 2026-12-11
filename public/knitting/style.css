@@ -30,6 +30,8 @@ fieldset label{display:flex;align-items:center;gap:8px;font-weight:400;min-heigh
 .result li{margin:6px 0}
 .figure{margin-top:14px;font-family:system-ui,sans-serif}
 .figure svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}
+.figure.wide svg{max-width:100%}
+.figure:empty{display:none}
 .figure p{margin:8px 0 0;color:var(--muted);font-size:14px;text-align:center}
 .result.error{background:transparent;border:1px solid var(--err);color:var(--err)}
 .result.error p{color:var(--err);margin:0}

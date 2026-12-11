@@ -506,7 +506,153 @@
     if (steps && steps.length) { var ol = add(out, 'ol'); steps.forEach(function (t) { add(ol, 'li', t); }); }
   }
 
+  // ---- Figures drawn from a result ----
+  // Each fig* function returns a plain description: { w, h, wide, label, caption, shapes: [[tag, attrs, style, text]] }.
+  // `label` is the text alternative (it says in words what the drawing shows). drawFigure turns it into an inline SVG.
+  var FIG_W = 300, FIG_PAD = 8;
+  var INK = 'fill:var(--card);stroke:var(--ink);stroke-width:1.5', TXT = 'fill:var(--muted);font:11px system-ui,sans-serif';
+  function fx(v) { return Math.round(v * 100) / 100; }
+  function listSome(a, max) { return a.length <= max ? a.join(', ') : a.slice(0, max).join(', ') + ' and ' + (a.length - max) + ' more'; }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function endLabels(shapes, y, last) {
+    shapes.push(['text', { x: FIG_PAD, y: y }, TXT, '1']);
+    shapes.push(['text', { x: FIG_PAD + FIG_W, y: y, 'text-anchor': 'end' }, TXT, String(last)]);
+  }
+
+  // The row as a strip, in the order it is worked. Increases are lines between stitches, decreases are filled pairs.
+  function figEvenly(r) {
+    if (!r || r.error) return null;
+    var cur = tally(r).used, inc = !!r.increases, s = FIG_W / cur, H = 34, y = FIG_PAD + 6, shapes = [], at = [], pos = 0;
+    shapes.push(['rect', { x: FIG_PAD, y: y, width: FIG_W, height: H }, INK]);
+    r.steps.forEach(function (st) {
+      pos += st.knit;
+      var x = fx(FIG_PAD + pos * s);
+      if (inc) {
+        at.push(pos);
+        shapes.push(['line', { x1: x, y1: y - 6, x2: x, y2: y + H + 6 }, 'stroke:var(--accent);stroke-width:2']);
+      } else {
+        at.push((pos + 1) + '-' + (pos + 2));
+        shapes.push(['rect', { x: x, y: y, width: fx(Math.max(2 * s, 2)), height: H }, 'fill:var(--accent)']);
+        pos += 2;
+      }
+    });
+    endLabels(shapes, y + H + 20, cur);
+    var n = at.length, where = r.flat ? 'row' : 'round';
+    return {
+      w: FIG_W + 2 * FIG_PAD, h: y + H + 26, wide: true, marks: at, shapes: shapes,
+      label: 'The ' + where + ' of ' + cur + ' stitches drawn as a strip, in the order you work it. ' +
+        (inc ? plural(n, 'increase') + ', one after each of these stitches: ' : plural(n, 'decrease') + ', joining these pairs of stitches: ') + listSome(at, 40) + '.',
+      caption: 'The ' + where + ' in the order you work it, stitch 1 at the left. ' +
+        (inc ? 'Each line is an M1 between two stitches.' : 'Each filled block is the two stitches a k2tog joins.')
+    };
+  }
+
+  // The band as a strip with the buttonholes cut out.
+  function figButtonholes(r, stitches, holeWidth) {
+    if (!r || r.error) return null;
+    var s = FIG_W / stitches, H = 34, y = FIG_PAD, shapes = [], at = [], pos = r.before;
+    shapes.push(['rect', { x: FIG_PAD, y: y, width: FIG_W, height: H }, 'fill:var(--soft);stroke:var(--ink);stroke-width:1.5']);
+    function hole() {
+      at.push(holeWidth === 1 ? String(pos + 1) : (pos + 1) + '-' + (pos + holeWidth));
+      shapes.push(['rect', { x: fx(FIG_PAD + pos * s), y: y + 11, width: fx(Math.max(holeWidth * s, 2)), height: H - 22, rx: 2 }, 'fill:var(--bg);stroke:var(--accent);stroke-width:2']);
+      pos += holeWidth;
+    }
+    hole();
+    r.gaps.forEach(function (g) { pos += g; hole(); });
+    endLabels(shapes, y + H + 14, stitches);
+    return {
+      w: FIG_W + 2 * FIG_PAD, h: y + H + 20, wide: true, marks: at, shapes: shapes,
+      label: 'The band of ' + stitches + ' stitches drawn as a strip with ' + plural(at.length, 'buttonhole') + ', worked over these stitches: ' + listSome(at, 40) + '.',
+      caption: 'The band from the first stitch of the row (left) to the last. Each outlined slot is a buttonhole, to scale.'
+    };
+  }
+
+  // The flat circle as rings, one per round, with a dot at each increase (up to 20 rounds).
+  function figCircle(start, rounds) {
+    if (!isPosInt(start) || !isPosInt(rounds) || rounds > 60) return null;
+    var R = FIG_W / 2 - 4, c = FIG_PAD + FIG_W / 2, step = R / rounds, shapes = [], dots = 0, withDots = rounds > 1 && rounds <= 20;
+    for (var r = 1; r <= rounds; r++) {
+      shapes.push(['circle', { cx: c, cy: c, r: fx(r * step) }, 'fill:' + (r === 1 ? 'var(--soft)' : 'none') + ';stroke:var(--ink);stroke-width:' + (rounds > 30 ? 0.6 : 1)]);
+    }
+    if (withDots) for (r = 2; r <= rounds; r++) {
+      // the increase sits after (r - 2) stitches on odd rounds and after half of them on even rounds
+      var off = r % 2 ? r - 2 : Math.floor((r - 2) / 2);
+      for (var j = 0; j < start; j++) {
+        var a = 2 * Math.PI * (off + 1 + j * r) / (start * r) - Math.PI / 2, rad = (r - 0.5) * step;
+        shapes.push(['circle', { cx: fx(c + rad * Math.cos(a)), cy: fx(c + rad * Math.sin(a)), r: fx(Math.min(3, step * 0.3)) }, 'fill:var(--accent)']);
+        dots++;
+      }
+    }
+    return {
+      w: FIG_W + 2 * FIG_PAD, h: FIG_W + 2 * FIG_PAD, wide: false, dots: dots, shapes: shapes,
+      label: 'The circle drawn as ' + plural(rounds, 'ring') + ', one for each round, round 1 in the middle. The outer round has ' + (start * rounds) + ' stitches.' +
+        (withDots ? ' Dots mark the ' + start + ' increases in every round after the first. On even rounds they are shifted half a group, so they do not line up into corners.' : ''),
+      caption: 'One ring for each round, round 1 in the middle.' + (withDots ? ' Each dot is an increase: ' + start + ' in every round, shifted on even rounds.' : rounds > 20 ? ' Increases are not drawn above 20 rounds.' : '')
+    };
+  }
+
+  // One repeat of the reed: a box for each dent with its threads.
+  function figSley(r) {
+    if (!r || r.error) return null;
+    var n = r.pattern.length, cw = Math.min(40, FIG_W / n), x0 = FIG_PAD + (FIG_W - n * cw) / 2, H = 56, y = FIG_PAD, shapes = [], capped = false;
+    r.pattern.forEach(function (k, i) {
+      var x = x0 + i * cw, show = Math.min(k, 6);
+      if (k > 6) capped = true;
+      shapes.push(['rect', { x: fx(x), y: y, width: fx(cw), height: H }, k ? INK : 'fill:var(--bg);stroke:var(--ink);stroke-width:1.5']);
+      for (var t = 1; t <= show; t++) {
+        var tx = fx(x + cw * t / (show + 1));
+        shapes.push(['line', { x1: tx, y1: y + 6, x2: tx, y2: y + H - 6 }, 'stroke:var(--accent);stroke-width:' + (cw < 20 ? 1.2 : 2)]);
+      }
+      shapes.push(['text', { x: fx(x + cw / 2), y: y + H + 14, 'text-anchor': 'middle' }, TXT, String(k)]);
+    });
+    return {
+      w: FIG_W + 2 * FIG_PAD, h: y + H + 22, wide: true, shapes: shapes,
+      label: 'One repeat of the reed drawn as ' + plural(n, 'dent') + ' in a row, holding ' + r.pattern.join(', ') + (n === 1 ? (r.pattern[0] === 1 ? ' end' : ' ends') : ' ends in that order') + '.',
+      caption: 'One repeat: a box for each dent, a line for each end, the count underneath.' + (capped ? ' A box shows at most 6 lines; the number is the count.' : '') + (r.pattern.indexOf(0) >= 0 ? ' An empty box is a dent you skip.' : '')
+    };
+  }
+
+  // The warp as bars in winding order, widths to scale by ends.
+  function figStripes(r) {
+    if (!r || r.error || !r.total) return null;
+    var H = 60, y = FIG_PAD + 16, shapes = [], pos = 0, odd = oddStripes(r.ends);
+    r.ends.forEach(function (e, i) {
+      var x = FIG_PAD + pos / r.total * FIG_W, w = e / r.total * FIG_W;
+      shapes.push(['rect', { x: fx(x), y: y, width: fx(w), height: H }, 'fill:var(--' + (i % 2 ? 'soft' : 'card') + ');stroke:var(--ink);stroke-width:1']);
+      if (w >= 16) shapes.push(['text', { x: fx(x + w / 2), y: y - 5, 'text-anchor': 'middle' }, TXT, String(e)]);
+      if (e % 2 && w > 2) shapes.push(['line', { x1: fx(x + 1), y1: y + H + 5, x2: fx(x + w - 1), y2: y + H + 5 }, 'stroke:var(--accent);stroke-width:3']);
+      pos += e;
+    });
+    return {
+      w: FIG_W + 2 * FIG_PAD, h: y + H + 12, wide: true, shapes: shapes,
+      label: 'The warp of ' + plural(r.total, 'end') + ' drawn as ' + plural(r.ends.length, 'stripe') + ' in winding order, widths to scale: ' + listSome(r.ends, 40) + ' ends.' +
+        (odd.length ? ' Odd counts in stripe' + (odd.length > 1 ? 's ' : ' ') + listSome(odd, 40) + '.' : ' Every stripe has an even count.'),
+      caption: 'Stripes in winding order, widths to scale, ends above. The two shades only tell neighbors apart.' + (odd.length ? ' A line under a stripe marks an odd count.' : '')
+    };
+  }
+
+  // Shared by the pages: put a figure (or nothing) into its box as an inline SVG with a text alternative and a caption.
+  function drawFigure(fig, spec) {
+    fig.textContent = '';
+    if (!spec) return;
+    var d = fig.ownerDocument, NS = 'http://www.w3.org/2000/svg', svg = d.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + spec.w + ' ' + spec.h);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', spec.label);
+    spec.shapes.forEach(function (s) {
+      var e = d.createElementNS(NS, s[0]);
+      for (var k in s[1]) e.setAttribute(k, s[1][k]);
+      if (s[2]) e.setAttribute('style', s[2]);
+      if (s[3] != null) e.textContent = s[3];
+      svg.appendChild(e);
+    });
+    fig.className = spec.wide ? 'figure wide' : 'figure';
+    fig.appendChild(svg);
+    var p = d.createElement('p'); p.textContent = spec.caption; fig.appendChild(p);
+  }
+
   return {
+    figEvenly: figEvenly, figButtonholes: figButtonholes, figCircle: figCircle, figSley: figSley, figStripes: figStripes, drawFigure: drawFigure,
     quiltBacking: quiltBacking, quiltBinding: quiltBinding, settingTriangles: settingTriangles, hstCut: hstCut, quiltBorders: quiltBorders,
     inchFraction: inchFraction, ceilTo: ceilTo, piecesFor: piecesFor, showList: showList,
     dyeSteps: dyeSteps, stockSteps: stockSteps, mordantSteps: mordantSteps, bathSteps: bathSteps, acidFor: acidFor, fmtGrams: fmtGrams,

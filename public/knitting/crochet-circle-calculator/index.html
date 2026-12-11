@@ -29,6 +29,7 @@
   </div>
 </form>
 <div id="out" class="result" role="status" aria-live="polite"></div>
+<div id="fig" class="figure"></div>
 </div>
 <h2>The rule behind a flat circle</h2>
 <p>Add the same number of stitches in every round as you started with. Start with 6 single crochet and every round gains 6: 6, 12, 18, 24. Taller stitches need a bigger start, because each round adds more height: about 8 for half double crochet and 12 for double crochet.</p>
@@ -42,11 +43,13 @@
 <script src="/knitting/calc.js"></script>
 <script>
 (function(){
-  var f=document.getElementById('f'),out=document.getElementById('out');
+  var f=document.getElementById('f'),out=document.getElementById('out'),fig=document.getElementById('fig');
   function show(){
+    KnitCalc.drawFigure(fig,null);
     var r=KnitCalc.circleRounds(Number(f.s.value),Number(f.n.value));
     if(r.error){out.className='result error';out.innerHTML='<p></p>';out.firstChild.textContent=r.error;return;}
     out.className='result';out.innerHTML='<table><thead><tr><th>Round</th><th>Work</th><th>Stitches</th></tr></thead><tbody></tbody></table>';
+    KnitCalc.drawFigure(fig,KnitCalc.figCircle(Number(f.s.value),Number(f.n.value)));
     var tb=out.querySelector('tbody');
     r.rounds.forEach(function(x){var tr=document.createElement('tr');[x.round,x.text,x.total].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);});
   }

@@ -36,6 +36,7 @@
   </div>
 </form>
 <div id="out" class="result" role="status" aria-live="polite"></div>
+<div id="fig" class="figure"></div>
 </div>
 <h2>How the spacing is worked out</h2>
 <p>Take the band stitches, subtract the edge stitches at both ends and the stitches the buttonholes use. What is left is shared between the gaps, and there is always one gap fewer than there are buttonholes. With 80 stitches, 5 buttonholes of 2 stitches and 3 stitches at each end: 80 − 6 − 10 = 64, and 64 ÷ 4 gaps = 16 stitches between buttonholes.</p>
@@ -47,12 +48,14 @@
 <script src="/knitting/calc.js"></script>
 <script>
 (function(){
-  var f=document.getElementById('f'),out=document.getElementById('out');
+  var f=document.getElementById('f'),out=document.getElementById('out'),fig=document.getElementById('fig');
   function show(){
+    KnitCalc.drawFigure(fig,null);
     var w=Number(f.w.value),r=KnitCalc.buttonholes(Number(f.s.value),Number(f.h.value),w,Number(f.e.value));
     if(r.error){out.className='result error';out.innerHTML='<p></p>';out.firstChild.textContent=r.error;return;}
     out.className='result';out.innerHTML='<div class="big"></div><p></p>';
     out.children[0].textContent=KnitCalc.writeButtonholeRow(r,w);
+    KnitCalc.drawFigure(fig,KnitCalc.figButtonholes(r,Number(f.s.value),w));
     var g=r.gaps,mn=Math.min.apply(null,g),mx=Math.max.apply(null,g);
     out.children[1].textContent=g.length?(mn===mx?mn+' stitches between buttonholes.':'Between '+mn+' and '+mx+' stitches between buttonholes.'):'One buttonhole, centered between the edges.';
   }
