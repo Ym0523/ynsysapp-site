@@ -58,7 +58,7 @@
 <div class="card">
 <form id="f" novalidate>
   <label for="year">Year the injuries happened<input id="year" type="number" inputmode="numeric" min="2016" max="2100" step="1"></label>
-  <label for="file">Choose the CSV file<input id="file" type="file" accept=".csv,.txt,text/csv"></label>
+  <label for="file">Choose the file <small>CSV, or the Excel workbook it was made in</small><input id="file" type="file" accept=".csv,.txt,.xlsx,.xlsm,.xls"></label>
   <label for="text">or paste it here <small>with the heading row</small><textarea id="text" rows="7" spellcheck="false" autocomplete="off"></textarea></label>
   <fieldset><legend>Text</legend><label for="clean"><input id="clean" type="checkbox" checked> Replace the characters OSHA's checklist says to avoid</label></fieldset>
   <div><button type="button" class="act main" id="go">Check the file</button><button type="button" class="act" id="bad">Try a file with mistakes</button></div>
@@ -91,10 +91,11 @@
 </main>
 <footer><p>Free to use. What you paste or type stays on this page in your browser: it is not sent anywhere and not saved, and it is gone when you close the page. Independent tools, not made or approved by OSHA; OSHA&#39;s own instructions and the regulation win over anything here, and this is not legal advice. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
 <script src="/tools/osha-ita/app.js"></script>
+<script src="/tools/osha-ita/xlsx.js"></script>
 <script src="/tools/osha-ita/ui.js"></script>
 <script>
 (function () {
-  var A = window.OshaIta, U = window.ItaUI, $ = function (i) { return document.getElementById(i); }, el = U.el, out = $('out');
+  var A = window.OshaIta, U = window.ItaUI, $ = function (i) { return document.getElementById(i); }, el = U.el, out = $('out'), book = false;
   $('year').value = U.dueYear();
   var BAD = A.toCsv(A.SUMMARY, []) + 'Dayton Plant,123456789,Example Metal Works Inc,100 Example Ave,Dayton,OH,45402,332119,,22,1,2026,131,262400,1,0,1,1,1,4,18,3,1,0,0,0,0,\r\nNewark Warehouse,123456789,Example Metal Works Inc,22 Sample St,Newark,NJ,7102,493110,,21,1,2026,58,"113,900",1,0,1,0,0,9,0,1,0,0,0,0,0,\r\n';
   function run() {
@@ -103,16 +104,22 @@
     out.className = 'result'; out.replaceChildren();
     var all = r.head.concat(r.messages), err = all.filter(function (m) { return m.level === 'error'; }).length, rowErr = r.errors;
     out.appendChild(el('p', r.kind + ', ' + r.rows + (r.rows === 1 ? ' row. ' : ' rows. ') + (err ? err + (err === 1 ? ' problem.' : ' problems.') : r.same ? 'It follows the published requirements.' : 'Only formatting to put right.'), 'big'));
-    if (r.csv && !r.same) {
-      out.appendChild(el('p', err ? 'The problems are all in the heading row, and the corrected file has it right.' : 'The corrected file has these changes in it.'));
-      out.appendChild(U.button('Download the corrected file', function () { U.download((/case/.test(r.kind) ? 'osha-300-301-' : 'osha-300a-') + $('year').value + '-corrected.csv', r.csv); }));
+    if (r.csv && (book || !r.same)) {
+      out.appendChild(el('p', r.same ? 'The ITA takes a CSV file, not a workbook. Here it is as CSV, with the zeros kept.' : err ? 'The problems are all in the heading row, and the corrected file has it right.' : 'The corrected file has these changes in it.'));
+      out.appendChild(U.button(r.same ? 'Download the CSV file' : 'Download the corrected file', function () { U.download((/case/.test(r.kind) ? 'osha-300-301-' : 'osha-300a-') + $('year').value + (r.same ? '.csv' : '-corrected.csv'), r.csv); }));
     } else if (rowErr) out.appendChild(el('p', 'These need a decision from you, so there is no corrected file yet. Correct them in your sheet and check again.'));
     U.messages(out, all, r.csv ? 'Put right in the corrected file' : 'Will be put right for you');
   }
   $('go').addEventListener('click', run);
-  $('bad').addEventListener('click', function () { $('text').value = BAD; $('year').value = 2026; run(); });
+  $('bad').addEventListener('click', function () { book = false; $('text').value = BAD; $('year').value = 2026; run(); });
   ['year', 'clean'].forEach(function (i) { $(i).addEventListener('change', function () { if ($('text').value.trim()) run(); }); });
-  U.fileInto($('file'), $('text'), run);
+  U.files($('file'), function (e, books) {
+    if (e) { U.fail(out, e); return; }
+    var b = books[0], s = b.book ? window.ItaXlsx.ready(b.sheets) : null;
+    if (b.book && !s) { U.fail(out, 'No sheet in ' + b.file + ' has one of OSHA\'s two heading rows in its first row. To build the files from your own log, use the log to CSV page.'); return; }
+    book = !!b.book; $('text').value = s ? window.ItaXlsx.tsv(s.rows) : b.text; run();
+  });
+  $('text').addEventListener('input', function () { book = false; });
 })();
 </script>
 </body>

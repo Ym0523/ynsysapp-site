@@ -148,3 +148,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 }
 details summary::before{content:"\25B8";margin-right:.5rem}
 details[open] summary::before{content:"\25BE"}
+
+/* workbook sheets */
+p.note{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--muted);overflow-wrap:anywhere}
+p.note:empty{display:none}
+p.note.bad{color:var(--ink);font-weight:600;border-left:4px solid var(--accent);padding-left:10px}
+fieldset#sheets{display:block}
+.sheetrow{padding:8px 0;border-top:1px solid var(--line)}
+.sheetrow:first-child{border-top:0}
+.sheetrow label{font-size:15px;overflow-wrap:anywhere}
+.sheetrow label.tick{display:flex;gap:10px;align-items:center;min-height:44px}

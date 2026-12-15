@@ -19,13 +19,18 @@
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
   }
-  // Puts a chosen file's text into a textarea. The file is read by the browser on this device only.
-  function fileInto(input, area, done) {
+  // Reads the chosen files in the browser, on this device only. fn(error text or '', [{file, sheets}]); a text file becomes one sheet and keeps its text.
+  function files(input, fn) {
     input.addEventListener('change', function () {
-      var f = input.files && input.files[0]; if (!f) return;
-      var r = new FileReader();
-      r.onload = function () { area.value = /^PK\u0003\u0004/.test(r.result) ? 'PK\u0003\u0004' : r.result; input.value = ''; if (done) done(); };
-      r.readAsText(f);
+      var list = Array.prototype.slice.call(input.files || []); if (!list.length) return;
+      Promise.all(list.map(function (f) {
+        return f.arrayBuffer().then(function (buf) {
+          var b = new Uint8Array(buf.slice(0, 2));
+          if ((b[0] === 0x50 && b[1] === 0x4B) || (b[0] === 0xD0 && b[1] === 0xCF)) return window.ItaXlsx.read(buf).then(function (sheets) { return { file: f.name, sheets: sheets, book: true }; });
+          var text = new TextDecoder().decode(buf);
+          return { file: f.name, text: text, sheets: [{ name: f.name.replace(/\.[^.]+$/, ''), hidden: false, hiddenRows: 0, rows: window.OshaIta.parse(text).rows }] };
+        }).catch(function (e) { throw new Error(f.name + ': ' + e.message); });
+      })).then(function (books) { fn('', books); }, function (e) { fn(e.message, []); }).then(function () { input.value = ''; });
     });
   }
   // Errors, then things to look at, then what was put right (grouped, because it repeats on every row).
@@ -52,5 +57,5 @@
   function dueYear() { var d = new Date(); return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1; }
   // Enter in a form with a single field submits it, which reloads the page and throws away what was typed.
   document.addEventListener('submit', function (e) { e.preventDefault(); });
-  window.ItaUI = { el: el, add: add, button: button, list: list, table: table, download: download, fileInto: fileInto, messages: messages, fail: fail, dueYear: dueYear };
+  window.ItaUI = { el: el, add: add, button: button, list: list, table: table, download: download, files: files, messages: messages, fail: fail, dueYear: dueYear };
 })();

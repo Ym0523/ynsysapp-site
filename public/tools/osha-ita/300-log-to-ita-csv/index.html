@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSHA 300 log to ITA CSV: build the 300A and 300/301 upload files</title>
-<meta name="description" content="Paste your OSHA 300 log from Excel, for one site or many, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. Totals are added up from the log, names are left out, and problems are listed row by row.">
+<meta name="description" content="Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. Totals are added up, names are left out, problems are listed row by row.">
 <link rel="stylesheet" href="/tools/osha-ita/style.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "OSHA 300 log to ITA CSV",
- "description": "Paste your OSHA 300 log from Excel, for one site or many, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. Totals are added up from the log, names are left out, and problems are listed row by row.",
+ "description": "Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. Totals are added up, names are left out, problems are listed row by row.",
  "url": "https://yodakiya.com/tools/osha-ita/300-log-to-ita-csv/",
  "applicationCategory": "BusinessApplication",
  "operatingSystem": "Any",
@@ -24,7 +24,8 @@
   "priceCurrency": "USD"
  },
  "featureList": [
-  "Reads a 300 log pasted from a spreadsheet, with your own column names",
+  "Opens .xlsx workbooks and puts the logs of several sites together",
+  "Reads a 300 log with your own column names or in the layout of Form 300",
   "Adds up the 300A totals for each establishment",
   "Writes the 300A summary file and the 300/301 case file",
   "Leaves the employee name column out and looks for those names in the free text",
@@ -55,7 +56,7 @@
 </header>
 <main>
 <h1>OSHA 300 log to ITA CSV</h1>
-<p class="lead">For whoever files the injury records of several sites. Paste your list of establishments and your 300 log as they are in Excel; the page adds up the 300A totals for each site and writes the two CSV files that OSHA's Injury Tracking Application (ITA) takes. It stops and tells you the row when something would be rejected or does not add up.</p>
+<p class="lead">For whoever files the injury records of several sites. Choose your Excel files, or paste your list of establishments and your 300 log; one sheet for all sites or one for each works. The page adds up the 300A totals for each site and writes the two CSV files that OSHA's Injury Tracking Application (ITA) takes. It stops and tells you the row when something would be rejected or does not add up.</p>
 <div class="card">
 <form id="f" novalidate>
   <div class="row">
@@ -63,9 +64,12 @@
     <label for="casefor">Write case rows for<select id="casefor"><option value="hundred">Sites with 100 or more employees</option><option value="all">Every site</option><option value="none">No site (300A only)</option></select></label>
   </div>
   <label for="est">1. Establishments <small>one row per site, column names in the first row; copy the cells in Excel and paste</small><textarea id="est" rows="5" spellcheck="false" autocomplete="off"></textarea></label>
-  <label for="estfile" class="file">or choose a CSV file<input id="estfile" type="file" accept=".csv,.tsv,.txt,text/csv"></label>
-  <label for="log">2. The 300 log <small>one row per case, all sites in one sheet; leave empty if nobody was hurt</small><textarea id="log" rows="7" spellcheck="false" autocomplete="off"></textarea></label>
-  <label for="logfile" class="file">or choose a CSV file<input id="logfile" type="file" accept=".csv,.tsv,.txt,text/csv"></label>
+  <label for="estfile" class="file">or choose an Excel or CSV file<input id="estfile" type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt"></label>
+  <p id="estnote" class="note" role="status"></p>
+  <label for="log">2. The 300 log <small>one row per case; leave empty if nobody was hurt</small><textarea id="log" rows="7" spellcheck="false" autocomplete="off"></textarea></label>
+  <label for="logfile" class="file">or choose Excel or CSV files, also several at once<input id="logfile" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt"></label>
+  <p id="lognote" class="note" role="status"></p>
+  <fieldset id="sheets" hidden><legend>Log sheets found</legend><div id="sheetlist"></div></fieldset>
   <fieldset><legend>Text</legend><label for="clean"><input id="clean" type="checkbox" checked> Replace the characters OSHA's checklist says to avoid</label></fieldset>
   <div><button type="button" class="act main" id="go">Build the files</button><button type="button" class="act" id="sample">Try it with made-up data</button><button type="button" class="act" id="blank">Get blank sheets</button><button type="button" class="act" id="clear">Clear</button></div>
 </form>
@@ -75,8 +79,12 @@
 
 <h2>What goes in</h2>
 <p><b>Establishments:</b> name, EIN, company name, street address, city, state, ZIP, NAICS code, the most employees who worked there at any point in the year, the annual average number of employees, and total hours worked. Last year's 300A upload file works as it is: paste it, change the year, the employees and the hours, and take the old totals out.</p>
-<p><b>The log:</b> the columns of Form 300, with their letters (A) to (M) or with plain names such as "Days away" and "Outcome", and a column that says which site the case belongs to. Title lines above the column names do no harm. For sites that have to send case data, the sheet also needs the Form 301 answers: date of birth, date hired, emergency room, in-patient, the two times and the four descriptions.</p>
+<p><b>The log:</b> the columns of Form 300, with their letters (A) to (M) or with plain names such as "Days away" and "Outcome", and, with several sites, a column that says which site the case belongs to. Title lines above the column names do no harm, and neither does the layout of the form itself, with letters above some headings and below others, dates of month and day only, and a line of page totals. For sites that have to send case data, the sheet also needs the Form 301 answers: date of birth, date hired, emergency room, in-patient, the two times and the four descriptions. The log form alone does not have them: add them as columns to the right.</p>
 <p>The employee name may stay in the sheet. It is never copied to a file; it is used for one thing, to look whether the name also turns up in the descriptions.</p>
+
+<h2>One log for each site</h2>
+<p>OSHA wants a separate log for each place of work, so many firms have a sheet or a workbook per site. Choose the workbook, or several at once. Every sheet that looks like a log is listed with a tick box and the site it was taken to be: the name after "Establishment name" on the form, else the name of the sheet or the file. Correct it there if your list spells it another way. Sheets that say another year are left unticked. The logs are then put under each other, and every message names the file, the sheet and the row to go to.</p>
+<p>Excel's own formats are respected: a date stays the date you see, and a case number shown as 2026-007 is not cut to 7. Hidden sheets are passed over; hidden or filtered rows are read, and you are told. Older .xls files have to be saved as .xlsx first.</p>
 
 <h2>How the 300A totals are made</h2>
 <p>Each case counts once among deaths (G), days away (H), transfer or restriction (I) and other recordable (J), and once among the six types (M1 to M6). The days in columns K and L are added up. Because both counts come from the same rows, the two sides that the ITA compares always agree.</p>
@@ -104,10 +112,11 @@
 <p>Do not open and save the files in Excel on the way: it drops the zeros again. The data for a year are due by March 2 of the next year, and the ITA takes late data until December 31.</p>
 
 <h2>Sources</h2>
-<p>Read in full on December 15, 2026: OSHA's <a href="https://www.osha.gov/sites/default/files/osha_ita_csv_specifications.pdf">ITA CSV Upload Requirements</a> (updated December 2026), both template and both sample files on the <a href="https://www.osha.gov/injuryreporting">ITA page</a>, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.41">29 CFR 1904.41</a> and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32">1904.32</a>. Read in the parts on CSV files: the ITA User Guide and the ITA questions and answers. They differ in five places; the <a href="/tools/osha-ita/ita-csv-columns/">column guide</a> says where and what this page does about it. No file from this page has been sent to OSHA by us: the tests compare it with OSHA's published templates, sample files and rules.</p>
+<p>Read in full on December 15, 2026: OSHA's <a href="https://www.osha.gov/sites/default/files/osha_ita_csv_specifications.pdf">ITA CSV Upload Requirements</a> (updated December 2026), both template and both sample files on the <a href="https://www.osha.gov/injuryreporting">ITA page</a>, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.41">29 CFR 1904.41</a> and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32">1904.32</a>. Read in the parts on CSV files: the ITA User Guide and the ITA questions and answers. The layout of Form 300 was taken from OSHA's fillable forms package (Rev. 04/2004) as the <a href="https://labor.arkansas.gov/wp-content/uploads/OSHA-300-fillable.pdf">Arkansas labor department publishes it</a>. The ITA papers differ in five places; the <a href="/tools/osha-ita/ita-csv-columns/">column guide</a> says where and what this page does about it. No file from this page has been sent to OSHA by us: the tests compare it with OSHA's published templates, sample files and rules. The Excel reading is tested with workbooks saved by Excel itself, laid out like the form; OSHA's or a state's own Excel version of the form has not been tried.</p>
 </main>
 <footer><p>Free to use. What you paste or type stays on this page in your browser: it is not sent anywhere and not saved, and it is gone when you close the page. Independent tools, not made or approved by OSHA; OSHA&#39;s own instructions and the regulation win over anything here, and this is not legal advice. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
 <script src="/tools/osha-ita/app.js"></script>
+<script src="/tools/osha-ita/xlsx.js"></script>
 <script src="/tools/osha-ita/ui.js"></script>
 <script>
 (function () {
@@ -134,6 +143,7 @@
     if (!r.errors) out.appendChild(U.list('ol', ['Compare the totals above with the 300A you post at each site.', 'Upload the 300A file and wait for the e-mail that says it was accepted.'].concat(r.caseRows.length ? ['Read the descriptions once more for names, then upload the case file.'] : [], ['Keep both files with your records. Do not open and save them in Excel before the upload.'])));
     out.appendChild(el('p', 'Made with the free tools at yodakiya.com/tools/osha-ita/', 'printonly credit'));
   }
+  function forget() { found = []; drawSheets(); note('estnote', ''); note('lognote', ''); }
   function drawMaps(o) {
     var box = $('maps'); box.replaceChildren(); maps = {};
     [['est', 'Establishments', A.EST_FIELDS], ['log', 'Log', A.LOG_FIELDS]].forEach(function (p) {
@@ -155,13 +165,55 @@
   }
   $('go').addEventListener('click', function () { build(); });
   ['year', 'casefor', 'clean'].forEach(function (i) { $(i).addEventListener('change', function () { if ($('est').value.trim()) build(!!maps); }); });
-  $('sample').addEventListener('click', function () { if (($('est').value + $('log').value).trim() && !window.confirm('Replace what you pasted with the made-up data?')) return; $('est').value = A.SAMPLE.est; $('log').value = A.SAMPLE.log; $('year').value = A.SAMPLE.year; build(); });
+  $('sample').addEventListener('click', function () { if (($('est').value + $('log').value).trim() && !window.confirm('Replace what you pasted with the made-up data?')) return; forget(); $('est').value = A.SAMPLE.est; $('log').value = A.SAMPLE.log; $('year').value = A.SAMPLE.year; build(); });
   $('blank').addEventListener('click', function () {
     var head = function (t) { return A.toCsv(A.parse(t).rows[0].map(function (h) { return '"' + h.replace(/"/g, '""') + '"'; }), []); };
     U.download('establishments-blank.csv', head(A.SAMPLE.est)); setTimeout(function () { U.download('300-log-blank.csv', head(A.SAMPLE.log)); }, 400);
   });
-  $('clear').addEventListener('click', function () { $('est').value = ''; $('log').value = ''; maps = null; $('mapbox').hidden = true; out.className = 'result'; out.replaceChildren(el('p', 'Cleared.')); });
-  U.fileInto($('estfile'), $('est')); U.fileInto($('logfile'), $('log'));
+  $('clear').addEventListener('click', function () { $('est').value = ''; $('log').value = ''; forget(); maps = null; $('mapbox').hidden = true; out.className = 'result'; out.replaceChildren(el('p', 'Cleared.')); });
+
+  // ---------- files ----------
+  var X = window.ItaXlsx, found = [];
+  function note(id, text, bad) { $(id).textContent = text; $(id).className = bad ? 'note bad' : 'note'; }
+  function cases(n) { return n + (n === 1 ? ' case' : ' cases'); }
+  U.files($('estfile'), function (err, books) {
+    if (err) { note('estnote', err, true); return; }
+    var b = books[0]; if (!b.book) { $('est').value = b.text; note('estnote', 'Read ' + b.file + '.'); return; }
+    var s = X.sites(b.sheets);
+    if (!s) { note('estnote', 'No sheet in ' + b.file + ' looks like a list of sites. It needs column names such as Establishment, EIN and Hours worked.', true); return; }
+    $('est').value = X.tsv(s.rows); note('estnote', 'Read the sheet "' + s.name + '" of ' + b.file + '.');
+  });
+  function compose() {
+    var on = found.filter(function (l) { return l.use; });
+    $('log').value = on.length ? X.join(on) : '';
+    var hidden = on.reduce(function (n, l) { return n + l.hiddenRows; }, 0), bare = on.length > 1 && on.some(function (l) { return !l.ownSite && !l.site; });
+    note('lognote', (on.length ? 'Read ' + on.map(function (l) { return '"' + l.name + '"'; }).join(', ') + ': ' + cases(on.reduce(function (n, l) { return n + l.cases; }, 0)) + '.' : 'No sheet is ticked.') + (hidden ? ' ' + hidden + (hidden === 1 ? ' hidden row is' : ' hidden rows are') + ' included.' : '') + (bare ? ' Fill in the site of each sheet.' : '') + (on.length ? ' Now press "Build the files".' : ''), !on.length || bare);
+  }
+  function drawSheets() {
+    var box = $('sheetlist'); box.replaceChildren(); $('sheets').hidden = !found.length;
+    found.forEach(function (l, i) {
+      var d = el('div', undefined, 'sheetrow'), a = el('label', undefined, 'tick'), t = el('input');
+      t.type = 'checkbox'; t.id = 'use-' + i; a.htmlFor = t.id; t.checked = l.use; a.appendChild(t);
+      a.appendChild(document.createTextNode(' ' + (l.file.replace(/\.[^.]+$/, '') === l.name ? l.file : l.file + ', sheet "' + l.name + '"') + ', ' + cases(l.cases) + (l.year ? ', year ' + l.year : '')));
+      t.addEventListener('change', function () { l.use = t.checked; compose(); }); d.appendChild(a);
+      if (!l.ownSite) {
+        var n = el('label', found.length > 1 ? 'Site, spelled as in your list' : 'Site, only needed when your list has more than one'), s = el('input');
+        s.type = 'text'; s.autocomplete = 'off'; s.id = 'site-' + i; n.htmlFor = s.id; s.value = l.site; n.appendChild(s);
+        s.addEventListener('input', function () { l.site = s.value.trim(); compose(); }); d.appendChild(n);
+      }
+      box.appendChild(d);
+    });
+  }
+  U.files($('logfile'), function (err, books) {
+    if (err) { note('lognote', err, true); return; }
+    if (books.length === 1 && !books[0].book) { found = []; drawSheets(); $('log').value = books[0].text; note('lognote', 'Read ' + books[0].file + '.'); return; }
+    var l = X.logs(books), y = +$('year').value;
+    if (!l.length) { note('lognote', 'No sheet in ' + books.map(function (b) { return b.file; }).join(', ') + ' looks like a 300 log. It needs column names such as Case number, Date of injury and Description.', true); return; }
+    found = l; l.forEach(function (x) { x.use = !x.year || x.year === y; if (l.length === 1) x.site = ''; });
+    drawSheets(); compose();
+    var s = $('est').value.trim() ? null : books.map(function (b) { return X.sites(b.sheets); }).filter(Boolean)[0];
+    if (s) { $('est').value = X.tsv(s.rows); note('estnote', 'Filled in from the sheet "' + s.name + '" of the same file.'); }
+  });
 })();
 </script>
 </body>

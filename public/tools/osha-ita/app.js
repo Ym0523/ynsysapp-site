@@ -34,6 +34,7 @@
   var LOG_FIELDS = [
     ['establishment_name', 'Establishment name', /^(establishment|site|facility|plant|store|branch|worksite)(name)?$/],
     ['year_of_filing', 'Year', /^(year|yearoffiling|filingyear)$/],
+    ['source_row', 'Sheet and row', /^sheetandrow$/],
     ['case_number', 'Case number (A)', /^a?(case|incident|log)(number|no|num|id)?$/],
     ['employee_name', 'Employee name (B), never copied', /^b?(employee|worker|injuredemployee|injuredworker|injuredperson)s?(full)?(name)?$|^(full|last)?name$/],
     ['job_title', 'Job title (C)', /^c?(job|jobtitle|occupation|position)(eg.*)?$/],
@@ -59,7 +60,7 @@
     ['sex', 'Sex', /^(sex|gender|maleorfemale)$/],
     ['treatment_facility_type', 'Treated in an emergency room', /^treatmentfacilitytype$|emergencyroom|^er(visit|treated)?$/],
     ['treatment_in_patient', 'Hospitalized overnight as an in-patient', /^treatmentinpatient$|inpatient|^hospitalized/],
-    ['time_started_work', 'Time work began', /^time(started|employeebegan|began|workbegan)work?$|^(shift)?start(time|ofshift)?$/],
+    ['time_started_work', 'Time work began', /^time(started|employeebegan|began|employeestarted)(work)?$|^timework(began|started)$|^(shift)?start(time|ofshift)?$/],
     ['time_of_incident', 'Time of event', /^timeof(incident|event|injury|accident)$|^(incident|event|injury)time$/],
     ['time_unknown', 'Time of event unknown', /^time(of(incident|event))?unknown$/],
     ['nar_before_incident', 'What the employee was doing just before', /^narbeforeincident$|justbefore|^activitybefore|^beforeincident$/],
@@ -105,29 +106,53 @@
     return map;
   }
 
+  // Form 300 prints the letters in rows of their own: (A) to (F) above the words, (G) to (L) and (1) to (6) below them.
+  function letterRow(cells) {
+    var n = 0, full = 0;
+    cells.forEach(function (c) { if (c) { full++; if (/^\(\s*([A-M]|[1-6])\s*\)$/i.test(c)) n++; } });
+    return n >= 2 && n * 2 >= full;
+  }
   // Finds the heading row (a log often has title lines above it) and returns the data rows under it.
   function readSheet(text, fields) {
-    if (/^PK\u0003\u0004/.test(text || '')) return { error: 'this is an Excel workbook. Copy the cells and paste them here, or save the sheet as CSV first.' };
-    var p = parse(text), best = -1, score = 0, r;
-    for (r = 0; r < Math.min(p.rows.length, 20); r++) {
+    if (/^PK\u0003\u0004/.test(text || '')) return { error: 'this is an Excel workbook. Use the button that chooses a file, or copy the cells and paste them here.' };
+    var p = parse(text), best = -1, score = 0, r, first, head;
+    for (r = 0; r < Math.min(p.rows.length, 40); r++) {
       var n = Object.keys(guess(p.rows[r], fields)).length;
       if (n > score) { score = n; best = r; }
     }
     if (best < 0 || score < 2) return { error: 'no heading row was found. The first row of the paste should hold the column names.' };
     if (p.unclosed) return { error: 'a quotation mark is opened and never closed, so the rows cannot be told apart. Copy the cells from the spreadsheet again.' };
-    var rows = [];
-    p.rows.slice(best + 1).forEach(function (cells, i) { if (cells.some(function (c) { return c !== ''; })) rows.push({ line: best + 2 + i, cells: cells }); });
-    return { head: p.rows[best], rows: rows, map: guess(p.rows[best], fields) };
+    head = p.rows[best].slice(); first = best + 1;
+    var isLog = fields === LOG_FIELDS;
+    if (isLog && !letterRow(head)) for (r = Math.max(0, best - 3); r <= Math.min(p.rows.length - 1, best + 3); r++) {
+      if (r === best || !letterRow(p.rows[r])) continue;
+      p.rows[r].forEach(function (c, i) { if (/^\(\s*([A-L]|[1-6])\s*\)$/i.test(c) && !formKey(head[i] || '')) head[i] = c + (head[i] ? ' ' + head[i] : ''); });
+      if (r >= first) first = r + 1;
+    }
+    // All the letters in one row, and the words in the row under it.
+    if (isLog && letterRow(head) && p.rows[first] && Object.keys(guess(p.rows[first], fields)).length >= 3) { p.rows[first].forEach(function (c, i) { head[i] = ((head[i] || '') + ' ' + c).trim(); }); first++; }
+    for (r = 0; r < head.length; r++) if (head[r] === undefined) head[r] = '';
+    var rows = [], title = p.rows[letterRow(p.rows[best]) ? first - 1 : best].map(norm).join('|');
+    p.rows.slice(first).forEach(function (cells, i) {
+      if (!cells.some(function (c) { return c !== ''; })) return;
+      if (isLog && (letterRow(cells) || cells.map(norm).join('|') === title)) return; // the headings again, on the next page of the form
+      rows.push({ line: first + 1 + i, cells: cells });
+    });
+    return { head: head, rows: rows, map: guess(head, fields), first: first };
   }
 
   // ---------- single values: each returns {v} with an optional note, or {err} ----------
   function pad(n) { return ('0' + n).slice(-2); }
   function ymd(y, m, d) { var t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? { y: y, m: m, d: d, n: t.getTime() / 864e5 } : null; }
   var MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-  function toDate(s, birth) {
+  // year: for a log whose dates carry only month and day, as Form 300 prints them
+  function toDate(s, birth, year) {
     var t = String(s).trim().replace(/[ T]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*([AP]M)?Z?$/i, ''), m, d = null, note = '';
     if (t === '') return { v: '' };
-    if ((m = t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/))) { if (+m[1] > 12 && +m[2] <= 12) return { err: 'the date "' + s + '" looks like day first; OSHA wants month/day/year' }; d = ymd(+m[3], +m[1], +m[2]); }
+    if (year && ((m = t.match(/^(\d{1,2})\s*[\/\-]\s*(\d{1,2})$/)) || (m = t.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})$/)))) {
+      d = ymd(year, /\d/.test(m[1]) ? +m[1] : MONTHS.indexOf(m[1].toLowerCase()) + 1, +m[2]);
+      if (d) note = 'the date has no year, so the year chosen above was added';
+    } else if ((m = t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/))) { if (+m[1] > 12 && +m[2] <= 12) return { err: 'the date "' + s + '" looks like day first; OSHA wants month/day/year' }; d = ymd(+m[3], +m[1], +m[2]); }
     else if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) d = ymd(+m[1], +m[2], +m[3]);
     else if ((m = t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/))) { if (birth) return { err: 'the date "' + s + '" has a two-digit year; write all four digits' }; d = ymd(2000 + +m[3], +m[1], +m[2]); }
     else if ((m = t.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})$/))) d = ymd(+m[3], MONTHS.indexOf(m[1].toLowerCase()) + 1, +m[2]);
@@ -324,9 +349,14 @@
       var seen = Object.create(null), has = function (k) { return lm[k] !== undefined && lm[k] !== '' && lm[k] >= 0; }, oneCol = has('incident_outcome'), typeCol = has('type_of_incident');
       L.rows.forEach(function (row) {
         function get(k) { return cellOf(row, lm, k); }
-        var num = get('case_number'), where = 'Log, row ' + row.line + (num ? ' (case ' + num + ')' : '');
+        var num = get('case_number'), src = get('source_row'), where = (src ? 'Log, ' + src : 'Log, row ' + row.line) + (num ? ' (case ' + num + ')' : '');
         // Lines such as "Page totals" under the log carry no case number, no date and no description.
         if (!num && !get('date_of_incident') && !get('incident_description')) { say('warn', 'both', where, 'Left out: the row has no case number, date or description. A totals line can be ignored.'); return; }
+        var date = get('date_of_incident'), full = row.cells.filter(function (c, i) { return c && ['establishment_name', 'year_of_filing', 'source_row'].every(function (k) { return +lm[k] !== i || lm[k] === undefined; }); });
+        if (!o.casesOnly && !date && full.some(function (c) { return /^((page|grand|sub|year|yearly)[\s-]*)?totals?\W*$/i.test(c); })) { say('warn', 'both', where, 'Left out: a totals line. The totals here are added up from the cases.'); return; }
+        if (!num && !date && full.length === 1 && cases.length && cases[cases.length - 1].line === row.line - 1 && full[0] === (get('incident_description') || get('incident_location') || get('job_title'))) { say('error', 'both', where, 'It has text but no case number, date or mark. If it continues the case above, put both lines into one row.'); return; }
+        if (!o.casesOnly && !date && full.length === 1) { say('warn', 'both', where, 'Left out: the row holds nothing but "' + (full[0].length > 60 ? full[0].slice(0, 57) + '...' : full[0]) + '".'); return; }
+        if (!num && !date && !full.some(function (c) { return /^(x|\d+|true|yes)$/i.test(c); })) { say('error', 'both', where, 'It has text but no case number, date or mark. If it continues the case above, put both lines into one row.'); return; }
         var name = get('establishment_name'), e = null;
         if (o.casesOnly) {
           if (!name) say('error', 'cases', where, 'The establishment name is empty.');
@@ -361,8 +391,8 @@
           else if (!ms.length) say('error', 'both', where, 'No injury or illness type is marked (columns M1 to M6).');
         }
 
-        c.away = conv(toInt(get('dafw_num_away'))) || 0;
-        c.restr = conv(toInt(get('djtr_num_tr'))) || 0;
+        c.away = conv(toInt(get('dafw_num_away').replace(/\s*days?$/i, ''))) || 0;
+        c.restr = conv(toInt(get('djtr_num_tr').replace(/\s*days?$/i, ''))) || 0;
         if (c.outcome === 2 && !c.away) say('error', 'both', where, 'It is marked as a days-away case and the number of days away is 0 or empty.');
         if (c.outcome === 3 && !c.restr) say('error', 'both', where, 'It is marked as a transfer or restriction case and the number of those days is 0 or empty.');
         if (c.outcome === 3 && c.away) say('error', 'both', where, 'It has ' + c.away + ' days away but is marked as transfer or restriction. A case with days away belongs in column H.');
@@ -371,9 +401,9 @@
         if (c.away + c.restr > 180) say('warn', 'both', where, 'It has ' + (c.away + c.restr) + ' days. The rule lets you stop at 180 for days away and restricted days together.');
         if (c.away > 999 || c.restr > 999) say('error', 'cases', where, 'The day count is longer than the three digits OSHA takes.');
 
-        var dt = toDate(get('date_of_incident'));
+        var dt = toDate(date, false, o.casesOnly ? 0 : year);
         c.date = conv(dt); c.n = dt.n;
-        if (!get('date_of_incident')) say('error', 'both', where, 'The date of the injury or illness is empty.');
+        if (!date) say('error', 'both', where, 'The date of the injury or illness is empty.');
         else if (dt.y && dt.y !== year) say('error', 'both', where, 'The date ' + dt.v + ' is not in ' + year + '. A case stays on the log of the year it happened in.');
         if (o.casesOnly && get('year_of_filing') !== String(year)) say('error', 'cases', where, 'year_of_filing is "' + get('year_of_filing') + '" and the year chosen here is ' + year + '.');
         if (!num) say('error', 'both', where, 'The case number is empty.');
@@ -468,7 +498,7 @@
       return r;
     });
     function blocked(f) { return msgs.some(function (m) { return m.level === 'error' && (m.file === f || m.file === 'both'); }); }
-    var left = L ? L.head.filter(function (h, i) { return h && (i === lm.employee_name || !Object.keys(lm).some(function (k) { return +lm[k] === i && lm[k] !== ''; })); }) : [];
+    var left = L ? L.head.filter(function (h, i) { return h && i !== lm.source_row && (i === lm.employee_name || !Object.keys(lm).some(function (k) { return +lm[k] === i && lm[k] !== ''; })); }) : [];
     return {
       establishments: est, messages: msgs, summaryRows: sumRows, caseRows: caseRows, logCases: cases.length, leftOut: left,
       summaryCsv: sumRows.length && !blocked('300A') ? toCsv(SUMMARY, sumRows) : '', casesCsv: caseRows.length && !blocked('cases') ? toCsv(CASES, caseRows) : '',
@@ -483,7 +513,7 @@
 
   // Looks at a finished ITA file: the heading row against OSHA's template, then the same checks as build().
   function check(text, year, doClean) {
-    if (/^PK\u0003\u0004/.test(text || '')) return { error: 'This is an Excel workbook. Copy the cells and paste them here, or save the sheet as CSV first.' };
+    if (/^PK\u0003\u0004/.test(text || '')) return { error: 'This is an Excel workbook. Use the button that chooses a file, or copy the cells and paste them here.' };
     var p = parse(text), head = p.rows[0] || [];
     if (!head.some(Boolean)) return { error: 'Paste the file, or choose it, first.' };
     var low = head.map(function (h) { return h.toLowerCase(); }), isCases = low.indexOf('incident_outcome') >= 0 || low.indexOf('case_number') >= 0, want = isCases ? CASES : SUMMARY;
