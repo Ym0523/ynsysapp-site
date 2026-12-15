@@ -28,6 +28,7 @@
   "Rate each test pass really put down and how far off it is",
   "Which way to move the setting, and an estimate of the next setting from two passes",
   "Test passes kept in the browser while you walk between the lawn and the scale",
+  "Width one pass covers, from the full throw or a row of catch pans",
   "Printable record of the setting that worked"
  ],
  "isPartOf": {
@@ -85,15 +86,29 @@
 
 <h2>The width one pass covers</h2>
 <p><b>Drop spreader:</b> the width of the hopper opening. Clemson says the effective width "is equal to the width of the spreader".</p>
-<p><b>Rotary spreader:</b> not the full distance the granules fly. A rotary spreader puts most of the product down in front of itself and less toward the edges, so passes have to overlap. The two publications describe the same idea in different words:</p>
+<p><b>Rotary spreader:</b> not the full distance the granules fly. A rotary spreader puts most of the product down in front of itself and less toward the edges, so passes have to overlap. Four publications give a way to find the width that counts:</p>
 <ul>
 <li>Clemson: set pans a foot apart across the path, walk over the centre pan several times, and find the pan that holds half of what the centre pan holds. That distance, doubled, is the effective width, and passes are spaced that far apart. In its example the fourth pan holds half, so the width is 8 ft.</li>
 <li>Texas A&amp;M: the effective width is the spacing at which the pans to the left and right hold half the amount in the centre, and passes should overlap by half the width of the pattern.</li>
+<li>The Sports Field Management Association (formerly the Sports Turf Managers Association): the same half-of-the-centre rule, with a row of pans a foot apart. Its example falls to half at 6 ft on each side, so the width is 12 ft.</li>
+<li>University of Kentucky, without pans: have a helper mark the farthest granule on each side, measure between the marks, and take 75 percent. A 12 ft throw gives a 9 ft width.</li>
 </ul>
-<p>If you have not done the pan test, use the spacing you really walk between passes. Whatever number you type here is the spacing you must then keep on the lawn: calibrate for 6 ft and walk 8 ft apart, and a quarter less goes down than you think.</p>
+<p>The pan test measures your spreader with your product; the 75 percent rule is a rule of thumb and can land on a different width. Use the pans if you have them.</p>
+<div class="card noprint">
+<form id="w" novalidate>
+  <label for="how">How did you measure it?<select id="how"><option value="throw" selected>Full throw, edge to edge</option><option value="pans">Row of catch pans</option></select></label>
+  <label for="throw" id="throwbox">Full throw <small>feet, from the farthest granule on one side to the farthest on the other</small><input id="throw" type="number" inputmode="decimal" min="2" max="50" step="any" value="12"></label>
+  <div id="pansbox" hidden>
+    <label for="pans">Weight in each pan, left to right <small>any unit, the same for all; commas between; the centre pan in the middle</small><input id="pans" type="text" autocomplete="off" value="1, 3, 5, 8, 10, 8, 5, 3, 1"></label>
+    <label for="spacing">Distance between pan centres <small>feet</small><input id="spacing" type="number" inputmode="decimal" min="0.5" max="5" step="any" value="1"></label>
+  </div>
+</form>
+<div id="wout" class="result" role="status" aria-live="polite"></div>
+</div>
+<p>If you have done neither, use the spacing you really walk between passes. Whatever number you type here is the spacing you must then keep on the lawn: calibrate for 6 ft and walk 8 ft apart, and a quarter less goes down than you think.</p>
 
 <h2>What "done" means on this page</h2>
-<p>The page calls a pass good when it is within 5 percent of the rate you want. That figure is this page's choice. We saw 5 percent quoted from a University of Massachusetts fact sheet in a search result, but could not open the sheet itself; Clemson and Texas A&amp;M give no figure and only say to repeat until the wanted rate is reached. A home scale and a short strip cannot measure much finer than that anyway: on a 600 sq ft pass at 2.6 lb per 1,000, 5 percent is about an ounce and a quarter.</p>
+<p>The page calls a pass good when it is within 5 percent of the rate you want. The Sports Field Management Association's rotary spreader guide uses the same figure: for a goal of 6.25 lb per 1,000 sq ft it accepts 5.94 to 6.56 lb. Clemson, Texas A&amp;M and Kentucky give no figure and only say to repeat until the wanted rate is reached; Kentucky adds that this usually takes three passes. A home scale and a short strip cannot measure much finer than 5 percent anyway: on a 600 sq ft pass at 2.6 lb per 1,000, it is about an ounce and a quarter.</p>
 
 <h2>The suggested setting is an estimate</h2>
 <p>After two passes at different settings, the page draws a straight line between them and reads off the setting for your rate. No publication we read describes this; it is ordinary interpolation, and spreader openings are not perfectly even from one number to the next. Treat it as the next setting to test, not as the answer. If a wider opening weighed less than a narrower one, the page makes no suggestion: something else changed (walking speed, a clogged port, a weighing slip), so repeat the pass.</p>
@@ -114,7 +129,7 @@
 <li>Using the throw width of a rotary spreader as its width. See above.</li>
 <li>Calibrating with a nearly empty hopper. Clemson fills it about half full for the pan test and suggests 10 lb for the strip.</li>
 </ul>
-<p>Sources read on December 11, 2026: <a href="https://hgic.clemson.edu/factsheet/calibrating-spreaders/" rel="noopener">Clemson HGIC 1657, Calibrating Spreaders</a> (revised 2019); <a href="https://agrilifeextension.tamu.edu/wp-content/uploads/2025/06/Spreader-Calibration-for-Turfgrass.pdf" rel="noopener">Texas A&amp;M E-539, Spreader Calibration for Turfgrass</a> (1999); <a href="https://extension.unh.edu/resource/calculating-lawn-fertilizer-rates-fact-sheet" rel="noopener">UNH Extension, Calculating Lawn Fertilizer Rates</a>, whose example (2 lb on 600 sq ft) the test also checks. This page is for granular fertilizer. For weed or insect products, follow the product label.</p>
+<p>Sources read on December 11, 2026: <a href="https://hgic.clemson.edu/factsheet/calibrating-spreaders/" rel="noopener">Clemson HGIC 1657, Calibrating Spreaders</a> (revised 2019); <a href="https://agrilifeextension.tamu.edu/wp-content/uploads/2025/06/Spreader-Calibration-for-Turfgrass.pdf" rel="noopener">Texas A&amp;M E-539, Spreader Calibration for Turfgrass</a> (1999); <a href="https://extension.unh.edu/resource/calculating-lawn-fertilizer-rates-fact-sheet" rel="noopener">UNH Extension, Calculating Lawn Fertilizer Rates</a>, whose example (2 lb on 600 sq ft) the test also checks. Read on December 15, 2026: <a href="https://www.sportsfieldmanagement.org/wp-content/uploads/2017/11/Rotary_Spread_Calib_Final.pdf" rel="noopener">Sports Field Management Association, Rotary Spreader Calibration</a>; <a href="https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/AGR211.pdf" rel="noopener">University of Kentucky AGR-211, Calibrating Fertilizer Spreaders for the Home Lawn</a> (2014). The test checks the worked examples of both. This page is for granular fertilizer. For weed or insect products, follow the product label.</p>
 </main>
 <script src="/tools/lawn-care/app.js"></script>
 <script src="/tools/lawn-care/ui.js"></script>
@@ -194,8 +209,24 @@
   document.getElementById('drop').addEventListener('click',function(){st.trials.pop();if(!st.trials.length)st.trials.push({});rows();show();});
   document.getElementById('clear').addEventListener('click',function(){st.trials=[{}];rows();show();});
   f.addEventListener('input',function(e){if(!body.contains(e.target))show();});
+  var w=document.getElementById('w'),wout=document.getElementById('wout');
+  function width(){
+    var pans=w.how.value==='pans';
+    document.getElementById('throwbox').hidden=pans;document.getElementById('pansbox').hidden=!pans;
+    var r=pans?T.widthFromPans({weights:w.pans.value.trim().split(/[\s,;]+/).map(U.n),spacing:U.n(w.spacing.value)}):T.widthFromThrow(U.n(w['throw'].value));
+    if(U.fail(wout,r))return;
+    var use=T.round(r.width,1),kids=[U.el('p','Width one pass covers: about '+F(use)+' ft','big')];
+    if(pans){
+      kids.push(U.el('p','The catch falls to half of the centre pan '+F(r.left,1)+' ft out on the left and '+F(r.right,1)+' ft out on the right. Read on a straight line between neighbouring pans.'));
+      if(r.lopsided)kids.push(U.el('p','One side throws farther than the other by more than a pan. Repeat the test, and if it stays that way adjust the spreader pattern as its manual describes before you calibrate.','warn'));
+    }else kids.push(U.el('p','75 percent of '+F(U.n(w['throw'].value))+' ft, a rule of thumb. The pan test is closer to what your spreader does.'));
+    kids.push(U.button('Use '+F(use)+' ft in the calculation above',function(){f.kind.value='rotary';f.swath.value=use;show();f.swath.focus();}));
+    wout.replaceChildren.apply(wout,kids);
+  }
+  w.addEventListener('input',width);
+  w.addEventListener('submit',function(e){e.preventDefault();});
   if(!st.trials.length)st.trials.push({});
-  rows();show();
+  rows();show();width();
 })();
 </script>
 <footer><p>Free to use. Nothing you type is sent anywhere; saved figures stay in this browser. The product label and your state&#39;s fertilizer rules win over anything here. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>

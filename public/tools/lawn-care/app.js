@@ -88,6 +88,34 @@
     return { setting: round(s, 1), kind: kind, from: [Math.min(a.s, b.s), Math.max(a.s, b.s)] };
   }
 
+  // Working width of a rotary spreader from its full throw (University of Kentucky AGR-211: 75 percent of the throw).
+  function widthFromThrow(feet) {
+    if (!num(feet) || feet < 2 || feet > 50) return { error: 'Enter the full throw in feet, edge to edge (2 to 50).' };
+    return { width: feet * 0.75 };
+  }
+
+  // Working width from a row of catch pans. o: { weights: [left ... centre ... right], spacing: feet between pan centres }
+  // Each side: the distance from the centre pan to where the catch first falls to half the centre pan, read on a
+  // straight line between neighbouring pans. The width is the two distances added together.
+  function widthFromPans(o) {
+    var w = o.weights || [], c = (w.length - 1) / 2, i;
+    if (!num(o.spacing) || o.spacing < 0.5 || o.spacing > 5) return { error: 'Enter the distance between pan centres in feet (0.5 to 5).' };
+    for (i = 0; i < w.length; i++) if (!num(w[i]) || w[i] < 0) return { error: 'Pan weights are numbers, 0 or more, with a comma or a space between them.' };
+    if (w.length < 5 || w.length > 41 || w.length % 2 === 0) return { error: 'Enter an odd number of pans, 5 to 41, so that one sits in the centre.' };
+    var half = w[c] / 2;
+    if (!(half > 0)) return { error: 'The centre pan is empty. Check the order: left end first, centre pan in the middle.' };
+    function side(step) {
+      for (var k = 1; k <= c; k++) {
+        var here = w[c + step * k], before = w[c + step * (k - 1)];
+        if (here <= half) return (k - 1 + (before - half) / (before - here)) * o.spacing;
+      }
+      return null;
+    }
+    var left = side(-1), right = side(1);
+    if (left === null || right === null) return { error: 'The ' + (left === null ? 'left' : 'right') + ' side never falls to half of the centre pan. Set pans farther out and repeat.' };
+    return { width: left + right, left: left, right: right, half: half, lopsided: Math.abs(left - right) > o.spacing + 1e-9 };
+  }
+
   // Lawn area from simple shapes. shapes: [{ kind: 'rect'|'tri'|'circle', a, b, minus: bool, label }]
   // rect: a x b. tri: base a, height b, half of a x b. circle: a is the distance across (diameter).
   function shapeArea(s) {
@@ -181,5 +209,5 @@
     return out.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
   }
 
-  return { fmt: fmt, round: round, productRate: productRate, fertilizerPlan: fertilizerPlan, stripTarget: stripTarget, measuredRate: measuredRate, calibration: calibration, suggestSetting: suggestSetting, shapeArea: shapeArea, areaTotal: areaTotal, GRASSES: GRASSES, SOURCES: SOURCES, grass: grass, cleanApplication: cleanApplication, seasonLog: seasonLog, logCsv: logCsv, validDate: validDate };
+  return { fmt: fmt, round: round, productRate: productRate, fertilizerPlan: fertilizerPlan, stripTarget: stripTarget, measuredRate: measuredRate, calibration: calibration, suggestSetting: suggestSetting, widthFromThrow: widthFromThrow, widthFromPans: widthFromPans, shapeArea: shapeArea, areaTotal: areaTotal, GRASSES: GRASSES, SOURCES: SOURCES, grass: grass, cleanApplication: cleanApplication, seasonLog: seasonLog, logCsv: logCsv, validDate: validDate };
 });

@@ -115,3 +115,5 @@ p#msg{margin:0;font-size:15px;color:var(--muted)}
   main>p.printonly{font:10pt/1.4 system-ui,sans-serif;margin:14pt 0 0}
   main>h3{font:600 11pt system-ui,sans-serif;margin:10pt 0 2pt;break-after:avoid}
 }
+[hidden]{display:none!important}
+#pansbox{display:grid;gap:14px}
