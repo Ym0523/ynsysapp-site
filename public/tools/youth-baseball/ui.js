@@ -39,6 +39,8 @@
     opened.forEach(function (d) { d.open = true; });
   });
   window.addEventListener('afterprint', function () { opened.forEach(function (d) { d.open = false; }); opened = []; });
+  // Enter in a form with a single field submits it, which reloads the page and throws away what was typed.
+  document.addEventListener('submit', function (e) { e.preventDefault(); });
   var target = document.getElementById('out');
   if (target && target.parentNode) {
     var credit = el('p', 'Made with the free coach tools at yodakiya.com/tools/youth-baseball/', 'printonly credit');

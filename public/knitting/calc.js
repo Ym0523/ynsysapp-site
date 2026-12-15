@@ -754,6 +754,8 @@
       else byHand(text);
     });
     print.addEventListener('click', function () { fillPaper(); win.print(); });
+    // Enter in a form with a single field submits it, which reloads the page and throws away what was typed.
+    f.addEventListener('submit', function (e) { e.preventDefault(); });
     f.addEventListener('input', fillPaper); f.addEventListener('change', fillPaper);
     if (win) win.addEventListener('beforeprint', fillPaper);
     fillPaper();

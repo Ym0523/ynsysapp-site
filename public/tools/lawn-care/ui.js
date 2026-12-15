@@ -29,6 +29,8 @@
     t.appendChild(tb); wrap.appendChild(t); return wrap;
   }
   function list(tag, items) { var l = el(tag); items.forEach(function (t) { l.appendChild(el('li', t)); }); return l; }
+  // Enter in a form with a single field submits it, which reloads the page and throws away what was typed.
+  document.addEventListener('submit', function (e) { e.preventDefault(); });
   var target = document.getElementById('out');
   if (target && target.parentNode) {
     var credit = el('p', 'Made with the free lawn tools at yodakiya.com/tools/lawn-care/', 'printonly credit');
