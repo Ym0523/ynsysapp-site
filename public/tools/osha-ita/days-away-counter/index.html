@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSHA days away and restricted day counter for the 300 log</title>
+<meta name="description" content="Type the day of the injury and the periods off work or on restricted duty. The page counts calendar days the way 29 CFR 1904.7 says, skips the day of the injury, stops at 180, and tells you what goes in columns H to L of the 300 log.">
+<link rel="stylesheet" href="/tools/osha-ita/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Days away and restricted day counter",
+ "description": "Type the day of the injury and the periods off work or on restricted duty. The page counts calendar days the way 29 CFR 1904.7 says, skips the day of the injury, stops at 180, and tells you what goes in columns H to L of the 300 log.",
+ "url": "https://yodakiya.com/tools/osha-ita/days-away-counter/",
+ "applicationCategory": "BusinessApplication",
+ "operatingSystem": "Any",
+ "browserRequirements": "Requires JavaScript. Runs in the browser; nothing to install.",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "featureList": [
+  "Counts calendar days, weekends and holidays included",
+  "Leaves out the day of the injury",
+  "Stops at 180 days for days away and restricted days together",
+  "Says which column to mark and what to write in K and L",
+  "Prints as a record of how the count was made"
+ ],
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "Injury Log File Tools",
+  "url": "https://yodakiya.com/tools/osha-ita/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "Yodakiya",
+  "url": "https://yodakiya.com/"
+ }
+}
+</script>
+<link rel="canonical" href="https://yodakiya.com/tools/osha-ita/days-away-counter/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/tools/osha-ita/">Injury Log File Tools</a>
+  <a href="/tools/osha-ita/300-log-to-ita-csv/">Log to CSV</a>
+  <a href="/tools/osha-ita/ita-csv-checker/">File checker</a>
+  <a href="/tools/osha-ita/days-away-counter/" aria-current="page">Day counter</a>
+  <a href="/tools/osha-ita/ita-csv-columns/">Column guide</a>
+  <a href="/tools/">All tools</a>
+</header>
+<main>
+<h1>Days away and restricted day counter</h1>
+<p class="lead">For the person who keeps the OSHA 300 log. Type the day of the injury and each stretch off work or on restricted duty; the page counts the calendar days for columns K and L, says whether the case belongs in H or I, and prints a sheet that shows how the count was made.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row">
+    <label for="injury">Day of the injury, or day the illness began<input id="injury" type="date"></label>
+    <label for="ref">Case number <small>for the printout; no names</small><input id="ref" type="text" maxlength="40" autocomplete="off"></label>
+  </div>
+  <div id="periods"></div>
+  <div><button type="button" class="act" id="more">Add a period</button><button type="button" class="act" id="sample">Show an example</button></div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"></div>
+</div>
+
+<h2>How the days are counted</h2>
+<ul>
+<li>The count begins on the day after the injury, whatever happened on the day itself.</li>
+<li>Calendar days count, not shifts: weekends, holidays and vacation days are in, if the person could not have worked on them.</li>
+<li>A day counts once, as away or as restricted. A part day of work counts as restricted.</li>
+<li>Days away and restricted days together may stop at 180. The regulation says that 180 in the days-away column is then adequate.</li>
+<li>A case with at least one day away goes in column H, even when most of its days were restricted ones. One with restricted days only goes in column I.</li>
+</ul>
+<p><b>Worked example.</b> Injury on Monday, March 2, 2026. Off work from March 3 to March 13, then restricted duty from March 14 to April 3. Days away: March 3 to 13 is 11 days, the weekend included. Restricted: March 14 to April 3 is 21 days. Mark column H, write 11 in K and 21 in L.</p>
+
+<h2>Cases that trip people up</h2>
+<ul>
+<li><b>Still off at the end of the year.</b> Estimate the last day and count up to it, also into the next year. The whole count stays on the log of the year the injury happened in; correct it when the real day is known.</li>
+<li><b>The doctor said stay home and the person came in anyway.</b> The recommended days count.</li>
+<li><b>The doctor said go back and the person stayed home.</b> The count ends on the day the doctor named.</li>
+<li><b>Injured on a Friday, back on Monday.</b> The weekend counts only if a doctor or other licensed professional says the person should not have worked, or only with restrictions, on those days.</li>
+<li><b>Restricted for the rest of that day only.</b> No day counts and the case is not a restricted one. It may still be recordable for another reason, such as medical treatment.</li>
+<li><b>The person left the company.</b> If for a reason that has nothing to do with the injury, the count may stop. If because of the injury, estimate the total.</li>
+</ul>
+
+<h2>What this page does not decide</h2>
+<p>It counts days. It does not decide whether a case is work-related or has to be recorded, and it does not say which advice to follow when two doctors disagree; the regulation leaves that choice to the employer.</p>
+
+<h2>Sources</h2>
+<p><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7">29 CFR 1904.7(b)(3) and (b)(4)</a>, read in full on OSHA's site on December 15, 2026, and compared with search summaries of two published explanations of the same rule. They agree that the 180 days are for both kinds together. The regulation does not say how to split the 180 when a case has both; this page counts in the order of the dates and stops there.</p>
+</main>
+<footer><p>Free to use. What you paste or type stays on this page in your browser: it is not sent anywhere and not saved, and it is gone when you close the page. Independent tools, not made or approved by OSHA; OSHA&#39;s own instructions and the regulation win over anything here, and this is not legal advice. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
+<script src="/tools/osha-ita/app.js"></script>
+<script src="/tools/osha-ita/ui.js"></script>
+<script>
+(function () {
+  var A = window.OshaIta, U = window.ItaUI, $ = function (i) { return document.getElementById(i); }, el = U.el, out = $('out'), count = 0;
+  var D = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  function show(s) { return D.format(new Date(s + 'T00:00:00Z')); }
+  function addPeriod(kind, from, to) {
+    count++; var n = count, g = el('fieldset', undefined, 'period'), r = el('div', undefined, 'row');
+    g.appendChild(el('legend', 'Period ' + n));
+    var l = el('label', 'The person was'), s = el('select'); s.id = 'k' + n; l.htmlFor = s.id;
+    [['away', 'away from work'], ['restricted', 'restricted or transferred']].forEach(function (o) { var p = el('option', o[1]); p.value = o[0]; s.appendChild(p); });
+    s.value = kind || 'away'; l.appendChild(s); r.appendChild(l);
+    [['a', 'First day', from], ['b', 'Last day', to]].forEach(function (d) { var m = el('label', d[1]), i = el('input'); i.type = 'date'; i.id = d[0] + n; m.htmlFor = i.id; i.value = d[2] || ''; m.appendChild(i); r.appendChild(m); });
+    g.appendChild(r); $('periods').appendChild(g);
+  }
+  function run() {
+    var ps = []; for (var i = 1; i <= count; i++) ps.push({ kind: $('k' + i).value, from: $('a' + i).value, to: $('b' + i).value });
+    if (!$('injury').value) { out.className = 'result'; out.replaceChildren(el('p', 'Type the day of the injury and at least one period.')); return; }
+    var r = A.countDays($('injury').value, ps);
+    if (r.error) { U.fail(out, r.error); return; }
+    out.className = 'result'; out.replaceChildren();
+    if ($('ref').value.trim()) out.appendChild(el('p', 'Case ' + $('ref').value.trim(), 'printonly'));
+    out.appendChild(el('p', r.outcome === 4 ? 'No day counts.' : 'K, days away: ' + r.away + '. L, restricted or transferred: ' + r.restricted + '.', 'big'));
+    out.appendChild(el('p', r.outcome === 2 ? 'Mark column H, days away from work, on the ' + r.year + ' log.' : r.outcome === 3 ? 'Mark column I, job transfer or restriction, on the ' + r.year + ' log.' : 'By the day count this is neither a days-away nor a restricted case. If it has to be recorded for another reason, such as medical treatment, it goes in column J.'));
+    if (r.steps.length) out.appendChild(U.table('How the count was made', ['Period', 'Kind', 'Calendar days', 'Counted', 'Total so far'], r.steps.map(function (s) { return [show(s.from) + ' to ' + show(s.to), s.kind === 'away' ? 'away' : 'restricted', s.all + (s.skipped ? ' (day of injury left out)' : ''), s.counted, s.running]; })));
+    if (r.capDay) out.appendChild(el('p', 'Day 180 is ' + show(r.capDay) + '. Counting may stop there' + (r.capped ? '; the periods run to ' + r.full + ' days.' : '.')));
+    if (r.steps.some(function (s) { return +s.to.slice(0, 4) > r.year; })) out.appendChild(el('p', 'Part of this falls in a later year. All of it goes on the ' + r.year + ' log, and nothing on the next one.'));
+    out.appendChild(U.button('Print this', function () { window.print(); }));
+    out.appendChild(el('p', 'Day of the injury: ' + show($('injury').value) + '. Counted by 29 CFR 1904.7(b)(3) and (4) with the free tools at yodakiya.com/tools/osha-ita/', 'printonly credit'));
+  }
+  $('f').addEventListener('input', run); $('f').addEventListener('change', run);
+  $('more').addEventListener('click', function () { addPeriod(); $('k' + count).focus(); });
+  $('sample').addEventListener('click', function () { $('periods').replaceChildren(); count = 0; $('injury').value = '2026-03-02'; addPeriod('away', '2026-03-03', '2026-03-13'); addPeriod('restricted', '2026-03-14', '2026-04-03'); run(); });
+  addPeriod(); run();
+})();
+</script>
+</body>
+</html>
