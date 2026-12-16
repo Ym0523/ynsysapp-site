@@ -423,7 +423,7 @@
         if (c.type) t[TOTALS[5 + c.type]]++;
       });
       var given = Object.keys(e.given);
-      if (hasLog) given.forEach(function (k) { if (e.given[k] !== t[k]) say('error', '300A', e.where, 'Your list says ' + k + ' is ' + e.given[k] + ', and the log adds up to ' + t[k] + '.'); });
+      if (hasLog) given.forEach(function (k) { if (e.given[k] !== t[k]) say('error', '300A', e.where, 'Your list or 300A sheet says ' + k + ' is ' + e.given[k] + ', and the log adds up to ' + t[k] + '.'); });
       else if (given.length) {
         if (given.length < TOTALS.length) say('error', '300A', e.where, 'Some of the 300A totals are empty: ' + TOTALS.filter(function (k) { return e.given[k] === undefined; }).join(', ') + '. Write 0 where there were none.');
         given.forEach(function (k) { t[k] = e.given[k]; });

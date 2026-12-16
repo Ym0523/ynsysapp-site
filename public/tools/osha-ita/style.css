@@ -153,8 +153,10 @@ details[open] summary::before{content:"\25BE"}
 p.note{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--muted);overflow-wrap:anywhere}
 p.note:empty{display:none}
 p.note.bad{color:var(--ink);font-weight:600;border-left:4px solid var(--accent);padding-left:10px}
-fieldset#sheets{display:block}
+fieldset.found{display:block}
 .sheetrow{padding:8px 0;border-top:1px solid var(--line)}
 .sheetrow:first-child{border-top:0}
 .sheetrow label{font-size:15px;overflow-wrap:anywhere}
 .sheetrow label.tick{display:flex;gap:10px;align-items:center;min-height:44px}
+.sheetrow .row{align-items:end;margin:6px 0 4px}
+.sheetrow .row label,.sheetrow>label:not(.tick){display:grid;gap:4px;min-height:0}
