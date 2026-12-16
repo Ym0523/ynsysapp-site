@@ -283,11 +283,12 @@
     if (E) E.rows.forEach(function (row) {
       var where = 'Establishments, row ' + row.line, e = { row: row.line, given: {}, cases: [] };
       function get(k) { return cellOf(row, em, k); }
-      function use(k, fn, label, need) {
-        var raw = get(k), r = fn(raw);
-        if (r.err) { say('error', '300A', where, cap(label) + ': ' + r.err + '.'); return ''; }
+      // file 'ITA': wrong for the upload, but the figure is not on the 300A sheet that is posted
+      function use(k, fn, label, need, file) {
+        var raw = get(k), r = fn(raw); file = file || '300A';
+        if (r.err) { say('error', file, where, cap(label) + ': ' + r.err + '.'); return ''; }
         if (r.note) say('fixed', '300A', where, r.note);
-        if (r.v === '' && need) say('error', '300A', where, cap(label) + ' is empty.');
+        if (r.v === '' && need) say('error', file, where, cap(label) + ' is empty.');
         return r.v;
       }
       e.name = get('establishment_name');
@@ -296,7 +297,7 @@
       if (!e.name) say('error', 'both', where, 'The establishment name is empty.');
       else if (e.name.length > 100) say('error', 'both', where, 'The name is ' + e.name.length + ' characters long; the limit is 100.');
       if (e.name) { if (byName[norm(e.name)]) say('error', 'both', where, 'This name is in the list twice. Every establishment needs its own name.'); else byName[norm(e.name)] = e; }
-      e.ein = use('ein', toEin, 'EIN', true);
+      e.ein = use('ein', toEin, 'EIN', true, 'ITA');
       e.company = get('company_name');
       if (!e.company) say('warn', '300A', where, 'No company name. OSHA asks for the legal company name either here or inside the establishment name.');
       e.street = get('street_address');
@@ -308,20 +309,20 @@
       e.state = use('state', toState, 'state', true);
       e.zip = use('zip', toZip, 'ZIP code', true);
       e.naics = digits(get('naics_code')).replace(/\.0+$/, '');
-      if (!/^\d{6}$/.test(e.naics)) say('error', '300A', where, e.naics ? 'NAICS code "' + get('naics_code') + '" should have exactly six digits.' : 'NAICS code is empty.');
+      if (!/^\d{6}$/.test(e.naics)) say('error', 'ITA', where, e.naics ? 'NAICS code "' + get('naics_code') + '" should have exactly six digits.' : 'NAICS code is empty.');
       else if (!/^(11|21|22|23|31|32|33|42|44|45|48|49|51|52|53|54|55|56|61|62|71|72|81|92)/.test(e.naics)) say('warn', '300A', where, 'No NAICS sector starts with ' + e.naics.slice(0, 2) + '. Look the code up again.');
       e.industry = get('industry_description');
       if (e.industry.length > 300) say('error', '300A', where, 'The industry description is longer than 300 characters.');
-      var peak = use('peak', toInt, 'most employees', false), size = get('size');
+      var peak = use('peak', toInt, 'most employees', false, 'ITA'), size = get('size');
       if (peak !== '') {
         e.size = peak < 20 ? 1 : peak < 100 ? 21 : peak < 250 ? 22 : 3;
-        if (size !== '' && +size !== e.size) say('error', '300A', where, 'The size code ' + size + ' does not fit ' + peak + ' employees, which is code ' + e.size + '.');
-      } else if (size === '2') say('error', '300A', where, 'Size code 2 was retired in 2023. Use 21 for 20 to 99 employees and 22 for 100 to 249.');
+        if (size !== '' && +size !== e.size) say('error', 'ITA', where, 'The size code ' + size + ' does not fit ' + peak + ' employees, which is code ' + e.size + '.');
+      } else if (size === '2') say('error', 'ITA', where, 'Size code 2 was retired in 2023. Use 21 for 20 to 99 employees and 22 for 100 to 249.');
       else if (/^(1|21|22|3)$/.test(size)) e.size = +size;
-      else say('error', '300A', where, size === '' ? 'The size is empty. Give the most employees who worked there at any point in the year, or OSHA\'s size code.' : 'Size code "' + size + '" is not one of 1, 21, 22 and 3.');
+      else say('error', 'ITA', where, size === '' ? 'The size is empty. Give the most employees who worked there at any point in the year, or OSHA\'s size code.' : 'Size code "' + size + '" is not one of 1, 21, 22 and 3.');
       var type = get('establishment_type');
       e.type = type === '' || /^(no|n|private)$/i.test(type) ? 1 : /^[123]$/.test(type) ? +type : /^state/i.test(type) ? 2 : /^(local|city|county)/i.test(type) ? 3 : 0;
-      if (!e.type) say('error', '300A', where, 'Government entity "' + type + '" should be 1 (not government), 2 (state) or 3 (local).');
+      if (!e.type) say('error', 'ITA', where, 'Government entity "' + type + '" should be 1 (not government), 2 (state) or 3 (local).');
       else if (type === '') say('fixed', '300A', where, 'establishment type filled in as 1, not a government entity');
       var ey = get('year_filing_for');
       if (ey !== '' && +ey !== year) say('error', '300A', where, 'The year in the list is ' + ey + ', and the year chosen here is ' + year + '.');
@@ -337,11 +338,11 @@
       }
       var top = { 1: 19, 21: 99, 22: 249 }[e.size];
       if (e.avg && top && e.avg > top) say('warn', '300A', where, 'The average (' + e.avg + ') is above the size group, which goes by the most employees at any point and stops at ' + top + '.');
-      e.send = use('send_cases', toYes, 'send case data', false);
+      e.send = use('send_cases', toYes, 'send case data', false, 'ITA');
       TOTALS.forEach(function (k) { var v = use(k, toInt, k, false); if (v !== '') e.given[k] = v; });
       e.flag = get('no_injuries_illnesses');
       e.reason = get('change_reason');
-      if (e.reason.length > 100) say('error', '300A', where, 'The reason for the change is longer than 100 characters.');
+      if (e.reason.length > 100) say('error', 'ITA', where, 'The reason for the change is longer than 100 characters.');
       est.push(e);
     });
 
@@ -497,11 +498,12 @@
       TOTALS.forEach(function (k) { r[k] = e.t[k]; });
       return r;
     });
-    function blocked(f) { return msgs.some(function (m) { return m.level === 'error' && (m.file === f || m.file === 'both'); }); }
+    function blocked(f) { return msgs.some(function (m) { return m.level === 'error' && (m.file === f || m.file === 'both' || (f === 'ITA' && m.file === '300A')); }); }
     var left = L ? L.head.filter(function (h, i) { return h && i !== lm.source_row && (i === lm.employee_name || !Object.keys(lm).some(function (k) { return +lm[k] === i && lm[k] !== ''; })); }) : [];
     return {
       establishments: est, messages: msgs, summaryRows: sumRows, caseRows: caseRows, logCases: cases.length, leftOut: left,
-      summaryCsv: sumRows.length && !blocked('300A') ? toCsv(SUMMARY, sumRows) : '', casesCsv: caseRows.length && !blocked('cases') ? toCsv(CASES, caseRows) : '',
+      posting: est.length && !o.casesOnly && !blocked('300A') ? est.map(function (e) { return posting(e, year); }) : [],
+      summaryCsv: sumRows.length && !blocked('ITA') ? toCsv(SUMMARY, sumRows) : '', casesCsv: caseRows.length && !blocked('cases') ? toCsv(CASES, caseRows) : '',
       errors: msgs.filter(function (m) { return m.level === 'error'; }).length
     };
   }
@@ -573,6 +575,27 @@
   }
 
   // Made-up data for the "try it" button.
+  // What goes on the yearly summary posted at one site (29 CFR 1904.32(b)(2)), in the order of Form 300A.
+  // The four statements are those of the form; an equivalent form has to carry the ones on access and on penalties.
+  var POST_TEXT = {
+    all: 'All establishments covered by Part 1904 must complete this Summary page, even if no work-related injuries or illnesses occurred during the year. Remember to review the Log to verify that the entries are complete and accurate before completing this summary.',
+    access: 'Employees, former employees, and their representatives have the right to review the OSHA Form 300 in its entirety. They also have limited access to the OSHA Form 301 or its equivalent. See 29 CFR Part 1904.35, in OSHA\'s recordkeeping rule, for further details on the access provisions for these forms.',
+    penalty: 'Knowingly falsifying this document may result in a fine.',
+    certify: 'I certify that I have examined this document and that to the best of my knowledge the entries are true, accurate, and complete.'
+  };
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+  function posting(e, year) {
+    function pick(list) { return list.map(function (p) { return [p[0], p[1], group(e.t[TOTALS[p[2]]])]; }); }
+    return {
+      year: year, from: 'February 1, ' + (year + 1), to: 'April 30, ' + (year + 1),
+      site: [['Establishment name', e.name], ['Company name', e.company], ['Street', e.street], ['City, state, ZIP', [e.city, e.state].filter(Boolean).join(', ') + ' ' + e.zip], ['Industry description', e.industry], ['NAICS code, if known', e.naics]],
+      staff: [['Annual average number of employees', group(e.avg)], ['Total hours worked by all employees', group(e.hours)]],
+      cases: pick([['G', 'Deaths', 0], ['H', 'Cases with days away from work', 1], ['I', 'Cases with job transfer or restriction', 2], ['J', 'Other recordable cases', 3]]),
+      days: pick([['K', 'Days away from work', 4], ['L', 'Days of job transfer or restriction', 5]]),
+      types: pick([['M1', 'Injuries', 6], ['M2', 'Skin disorders', 7], ['M3', 'Respiratory conditions', 8], ['M4', 'Poisonings', 9], ['M5', 'Hearing loss', 10], ['M6', 'All other illnesses', 11]])
+    };
+  }
+
   function tsv(rows) { return rows.map(function (r) { return r.join('\t'); }).join('\n') + '\n'; }
   var SAMPLE = {
     year: 2026,
@@ -591,5 +614,5 @@
     ])
   };
 
-  return { SUMMARY: SUMMARY, CASES: CASES, TOTALS: TOTALS, EST_FIELDS: EST_FIELDS, LOG_FIELDS: LOG_FIELDS, parse: parse, readSheet: readSheet, guess: guess, toDate: toDate, toTime: toTime, toInt: toInt, toYes: toYes, toEin: toEin, toZip: toZip, toState: toState, toOutcome: toOutcome, toType: toType, clean: clean, personal: personal, build: build, check: check, toCsv: toCsv, countDays: countDays, SAMPLE: SAMPLE };
+  return { SUMMARY: SUMMARY, CASES: CASES, TOTALS: TOTALS, POST_TEXT: POST_TEXT, EST_FIELDS: EST_FIELDS, LOG_FIELDS: LOG_FIELDS, parse: parse, readSheet: readSheet, guess: guess, toDate: toDate, toTime: toTime, toInt: toInt, toYes: toYes, toEin: toEin, toZip: toZip, toState: toState, toOutcome: toOutcome, toType: toType, clean: clean, personal: personal, build: build, check: check, toCsv: toCsv, countDays: countDays, SAMPLE: SAMPLE };
 });

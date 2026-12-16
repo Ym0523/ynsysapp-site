@@ -160,3 +160,31 @@ fieldset.found{display:block}
 .sheetrow label.tick{display:flex;gap:10px;align-items:center;min-height:44px}
 .sheetrow .row{align-items:end;margin:6px 0 4px}
 .sheetrow .row label,.sheetrow>label:not(.tick){display:grid;gap:4px;min-height:0}
+
+/* the yearly summary to post: one page for each site, on paper only */
+#post{display:none}
+@media print{
+  body.posting>:not(#post){display:none!important}
+  body.posting>#post{display:block}
+  #post{font:9.5pt/1.3 system-ui,sans-serif;color:#000}
+  #post .sheet{position:relative;break-after:page;break-inside:avoid}
+  #post .sheet:last-child{break-after:auto}
+  #post h1{font-size:17pt;margin:0;padding-right:40mm}
+  #post h2{font-size:11pt;margin:9pt 0 2pt;border-bottom:1.5pt solid #000}
+  #post p{margin:4pt 0}
+  #post .yr{position:absolute;right:0;top:0;margin:0;font-weight:700;font-size:12pt}
+  #post table{font-size:inherit}
+  #post .tight{font-size:8.5pt}
+  #post th,#post td{padding:2.5pt 4pt;border-bottom:.5pt solid #888;font-weight:400;overflow-wrap:anywhere}
+  #post .facts th{width:30%}
+  #post .pair .facts th{width:70%}
+  #post .facts td,#post .num{font-weight:700}
+  #post .counts td:first-child{width:11mm}
+  #post .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm;align-items:start}
+  #post .num{text-align:right;width:18mm;vertical-align:bottom;font-size:11pt}
+  #post .access{margin-top:9pt}
+  #post .pen{font-weight:700}
+  #post .sign{display:grid;grid-template-columns:3fr 2fr;gap:20pt 10mm;margin-top:24pt}
+  #post .sign span{border-top:.75pt solid #000;padding-top:2pt;font-size:9pt}
+  #post .when{font-weight:700;margin-top:10pt}
+}

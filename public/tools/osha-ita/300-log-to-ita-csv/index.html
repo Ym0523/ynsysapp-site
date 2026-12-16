@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSHA 300 log to ITA CSV: build the 300A and 300/301 upload files</title>
-<meta name="description" content="Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. Totals are added up, names are left out, problems are listed row by row.">
+<meta name="description" content="Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. It also prints the 300A to post at each site. Names are left out, problems are listed row by row.">
 <link rel="stylesheet" href="/tools/osha-ita/style.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "OSHA 300 log to ITA CSV",
- "description": "Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. Totals are added up, names are left out, problems are listed row by row.",
+ "description": "Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. It also prints the 300A to post at each site. Names are left out, problems are listed row by row.",
  "url": "https://yodakiya.com/tools/osha-ita/300-log-to-ita-csv/",
  "applicationCategory": "BusinessApplication",
  "operatingSystem": "Any",
@@ -29,6 +29,7 @@
   "Reads a 300 log with your own column names or in the layout of Form 300",
   "Adds up the 300A totals for each establishment",
   "Writes the 300A summary file and the 300/301 case file",
+  "Prints the yearly summary to sign and post, one page for each site",
   "Leaves the employee name column out and looks for those names in the free text",
   "Lists every problem with its row before a file is offered"
  ],
@@ -57,7 +58,7 @@
 </header>
 <main>
 <h1>OSHA 300 log to ITA CSV</h1>
-<p class="lead">For whoever files the injury records of several sites. Choose your Excel files, or paste your list of establishments and your 300 log; one sheet for all sites or one for each works. The page adds up the 300A totals for each site and writes the two CSV files that OSHA's Injury Tracking Application (ITA) takes. It stops and tells you the row when something would be rejected or does not add up.</p>
+<p class="lead">For whoever files the injury records of several sites. Choose your Excel files, or paste your list of establishments and your 300 log; one sheet for all sites or one for each works. The page adds up the 300A totals for each site and writes the two CSV files that OSHA's Injury Tracking Application (ITA) takes. It also prints the summary that has to hang at each site from February 1, one page per site. It stops and tells you the row when something would be rejected or does not add up.</p>
 <div class="card">
 <form id="f" novalidate>
   <div class="row">
@@ -96,6 +97,15 @@
 <p>Each case counts once among deaths (G), days away (H), transfer or restriction (I) and other recordable (J), and once among the six types (M1 to M6). The days in columns K and L are added up. Because both counts come from the same rows, the two sides that the ITA compares always agree.</p>
 <p><b>Worked example</b> (the made-up data). Dayton Plant has three cases: 4 days away and 6 restricted, 12 restricted, and one other recordable. So H = 1, I = 1, J = 1, days away = 4, restricted days = 6 + 12 = 18, injuries = 2, skin disorders = 1. Both sides come to 3. Dayton Office has no case and is filed with zeros, with the code 2 that stands for "no injuries or illnesses".</p>
 
+<h2 id="posting">The summary to post by February 1</h2>
+<p>Filing with OSHA is one duty, the notice board is another. Each place of work that has to keep the log posts its yearly summary from February 1 to April 30, also when nobody was hurt and also when the site is too small to file. "Print the 300A to post" makes one page for each site in your list, with zeros where there was nothing and empty lines for the signature. The EIN, the size and the NAICS code are not needed for this: the sheets are offered as soon as the log, the address, the employees and the hours are in order.</p>
+<ul>
+<li><b>It is an equivalent form,</b> not OSHA's own sheet. The regulation allows one that has the same information, is as easy to read and is filled in by the same instructions, if it carries the form's statements on employee access and on penalties. These pages do.</li>
+<li><b>Who signs:</b> a company executive, meaning an owner (of a sole proprietorship or partnership), an officer of the corporation, the highest ranking company official at that site, or that person's immediate supervisor. They certify that they have examined the log, so give them the log with the sheet.</li>
+<li><b>Where it hangs:</b> at each site, in a conspicuous place where notices to employees usually are, and not covered by anything.</li>
+<li><b>Already have a Form 300A for each site?</b> Post that one. Choose the forms under 1 together with the log, and the page checks their totals first.</li>
+</ul>
+
 <h2>What is put right for you, and what is not</h2>
 <ul>
 <li><b>Put right, and listed:</b> dates and times in other styles, dashes in the EIN and ZIP, the leading zero that Excel drops from a New Jersey or New England ZIP code, commas and decimals in numbers, state names, the spelling of a site name that differs from your list only in spaces or capitals.</li>
@@ -118,8 +128,9 @@
 <p>Do not open and save the files in Excel on the way: it drops the zeros again. The data for a year are due by March 2 of the next year, and the ITA takes late data until December 31.</p>
 
 <h2>Sources</h2>
-<p>Read in full on December 15, 2026: OSHA's <a href="https://www.osha.gov/sites/default/files/osha_ita_csv_specifications.pdf">ITA CSV Upload Requirements</a> (updated December 2026), both template and both sample files on the <a href="https://www.osha.gov/injuryreporting">ITA page</a>, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.41">29 CFR 1904.41</a> and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32">1904.32</a>. Read in the parts on CSV files: the ITA User Guide and the ITA questions and answers. The layouts of Form 300 and Form 300A were taken from OSHA's fillable forms package (Rev. 04/2004) as the <a href="https://labor.arkansas.gov/wp-content/uploads/OSHA-300-fillable.pdf">Arkansas labor department publishes it</a>. The ITA papers differ in five places; the <a href="/tools/osha-ita/ita-csv-columns/">column guide</a> says where and what this page does about it. No file from this page has been sent to OSHA by us: the tests compare it with OSHA's published templates, sample files and rules. The Excel reading is tested with workbooks saved by Excel itself, laid out like the form; OSHA's or a state's own Excel version of either form has not been tried, so compare what was read with your sheet.</p>
+<p>Read in full on December 15, 2026: OSHA's <a href="https://www.osha.gov/sites/default/files/osha_ita_csv_specifications.pdf">ITA CSV Upload Requirements</a> (updated December 2026), both template and both sample files on the <a href="https://www.osha.gov/injuryreporting">ITA page</a>, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.41">29 CFR 1904.41</a> and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32">1904.32</a>; on December 16, 2026, 1904.32 again and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29">1904.29(b)(4)</a> on equivalent forms. Read in the parts on CSV files: the ITA User Guide and the ITA questions and answers. The layouts of Form 300 and Form 300A were taken from OSHA's fillable forms package (Rev. 04/2004) and so were the statements on the printed summary, as the <a href="https://labor.arkansas.gov/wp-content/uploads/OSHA-300-fillable.pdf">Arkansas labor department publishes it</a>. The ITA papers differ in five places; the <a href="/tools/osha-ita/ita-csv-columns/">column guide</a> says where and what this page does about it. No file from this page has been sent to OSHA by us: the tests compare it with OSHA's published templates, sample files and rules. The Excel reading is tested with workbooks saved by Excel itself, laid out like the form; OSHA's or a state's own Excel version of either form has not been tried, so compare what was read with your sheet.</p>
 </main>
+<div id="post" hidden></div>
 <footer><p>Free to use. What you paste or type stays on this page in your browser: it is not sent anywhere and not saved, and it is gone when you close the page. Independent tools, not made or approved by OSHA; OSHA&#39;s own instructions and the regulation win over anything here, and this is not legal advice. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
 <script src="/tools/osha-ita/app.js"></script>
 <script src="/tools/osha-ita/xlsx.js"></script>
@@ -141,13 +152,35 @@
     if (r.casesCsv) file.push(U.button('Download the 300/301 case file', function () { U.download('osha-300-301-' + o.year + '.csv', r.casesCsv); }));
     out.appendChild(el('p', n + (n === 1 ? ' site' : ' sites') + (o.log.trim() ? ', ' + r.logCases + (r.logCases === 1 ? ' case. ' : ' cases. ') : ', no log. ') + (r.errors ? r.errors + (r.errors === 1 ? ' thing' : ' things') + ' to put right first.' : r.caseRows.length ? 'Both files are ready.' : 'The 300A file is ready.'), 'big'));
     if (r.errors && file.length) out.appendChild(el('p', 'One file is not affected by the problems below and can be downloaded already.'));
+    if (r.posting.length) file.push(U.button(n === 1 ? 'Print the 300A to post' : 'Print the 300A to post, ' + n + ' pages', function () { printPosting(r.posting); }));
+    if (r.errors && r.posting.length && file.length === 1) out.appendChild(el('p', 'The problems below concern the upload. The summary to post can be printed already.'));
     var bar = el('div'); file.forEach(function (b) { bar.appendChild(b); }); out.appendChild(bar);
     U.messages(out, r.messages, 'Put right for you');
     out.appendChild(U.table('300A totals by site, ' + o.year, ['Site', 'G deaths', 'H days away', 'I transfer or restr.', 'J other', 'K days away', 'L days restr.', 'M1 injury', 'M2 skin', 'M3 resp.', 'M4 poison.', 'M5 hearing', 'M6 other', 'Case rows'],
       r.establishments.map(function (e) { return [e.name || '(no name)'].concat(A.TOTALS.map(function (k) { return e.t[k]; }), e.includeCases ? e.cases.length : 'not sent'); })));
     if (r.leftOut.length) out.appendChild(el('p', 'Columns of your log that are in neither file: ' + r.leftOut.join(', ') + '.'));
-    if (!r.errors) out.appendChild(U.list('ol', ['Compare the totals above with the 300A you post at each site.', 'Upload the 300A file and wait for the e-mail that says it was accepted.'].concat(r.caseRows.length ? ['Read the descriptions once more for names, then upload the case file.'] : [], ['Keep both files with your records. Do not open and save them in Excel before the upload.'])));
+    if (!r.errors) out.appendChild(U.list('ol', ['Compare the totals above with the 300A you post at each site.', 'Upload the 300A file and wait for the e-mail that says it was accepted.'].concat(r.caseRows.length ? ['Read the descriptions once more for names, then upload the case file.'] : [], ['Print the summary for each site, have it signed, and post it from February 1 to April 30, ' + (+o.year + 1) + '.'], ['Keep both files with your records. Do not open and save them in Excel before the upload.'])));
     out.appendChild(el('p', 'Made with the free tools at yodakiya.com/tools/osha-ita/', 'printonly credit'));
+  }
+  // One page for each site. The sheets exist only while printing; Ctrl+P prints the result as before.
+  function printPosting(sheets) {
+    var box = $('post'), T = A.POST_TEXT; box.replaceChildren();
+    function facts(rows) { var t = el('table', undefined, 'facts'); rows.forEach(function (r) { var tr = el('tr'), h = el('th', r[0]); h.scope = 'row'; tr.appendChild(h); tr.appendChild(el('td', r[1])); t.appendChild(tr); }); return t; }
+    function counts(rows) { var t = el('table', undefined, 'counts'); rows.forEach(function (r) { var tr = el('tr'), h = el('th', r[1]); h.scope = 'row'; tr.appendChild(el('td', '(' + r[0] + ')')); tr.appendChild(h); tr.appendChild(el('td', r[2], 'num')); t.appendChild(tr); }); return t; }
+    function pair(a, b) { return U.add(el('div', undefined, 'pair'), a, b); }
+    sheets.forEach(function (s) {
+      var p = el('section', undefined, s.site.reduce(function (n, f) { return n + f[1].length; }, 0) > 220 ? 'sheet tight' : 'sheet'), sign = el('div', undefined, 'sign');
+      U.add(p, el('p', 'Calendar year ' + s.year, 'yr'), el('h1', 'Summary of Work-Related Injuries and Illnesses'), el('p', 'Equivalent of OSHA Form 300A (29 CFR 1904.29(b)(4) and 1904.32)', 'sub'), el('p', T.all),
+        el('h2', 'Establishment'), facts(s.site), el('h2', 'Employment'), pair(facts(s.staff.slice(0, 1)), facts(s.staff.slice(1))),
+        pair(U.add(el('div'), el('h2', 'Total number of cases'), counts(s.cases)), U.add(el('div'), el('h2', 'Total number of days'), counts(s.days))), el('h2', 'Injury and illness types, total number of'), pair(counts(s.types.slice(0, 3)), counts(s.types.slice(3))),
+        el('p', T.access, 'access'), el('h2', 'Sign here'), el('p', T.penalty, 'pen'), el('p', T.certify));
+      ['Company executive', 'Title', 'Phone', 'Date'].forEach(function (t) { sign.appendChild(el('span', t)); });
+      U.add(p, sign, el('p', 'Post this summary from ' + s.from + ' to ' + s.to + '.', 'when')); box.appendChild(p);
+    });
+    var title = document.title;
+    function done() { window.removeEventListener('afterprint', done); document.body.classList.remove('posting'); box.hidden = true; document.title = title; }
+    window.addEventListener('afterprint', done);
+    document.title = 'OSHA 300A summary ' + sheets[0].year; box.hidden = false; document.body.classList.add('posting'); window.print();
   }
   function forget() { found = []; drawSheets(); sums = []; drawForms(); note('estnote', ''); note('lognote', ''); }
   function drawMaps(o) {
