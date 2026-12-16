@@ -213,3 +213,8 @@ fieldset.sites label.file{margin-bottom:6px}
 }
 .result label.record{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}
 .result label.one{margin-top:14px}
+
+/* answers with a reason */
+table.grid.reasons th,table.grid.reasons td{white-space:normal;text-align:left;vertical-align:top}
+table.grid.reasons tbody td:nth-child(3){min-width:15rem}
+table.grid.reasons tbody th{min-width:7rem;overflow-wrap:anywhere}
