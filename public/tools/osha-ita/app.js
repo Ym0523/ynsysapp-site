@@ -325,7 +325,7 @@
       if (!e.type) say('error', 'ITA', where, 'Government entity "' + type + '" should be 1 (not government), 2 (state) or 3 (local).');
       else if (type === '') say('fixed', '300A', where, 'establishment type filled in as 1, not a government entity');
       var ey = get('year_filing_for');
-      if (ey !== '' && +ey !== year) say('error', '300A', where, 'The year in the list is ' + ey + ', and the year chosen here is ' + year + '.');
+      if (ey !== '' && +ey !== year) e.doubt = true, say('error', '300A', where, 'The year in the list is ' + ey + ', and the year chosen here is ' + year + '.');
       else if (ey === '' && em.year_filing_for !== undefined) say('fixed', '300A', where, 'empty year filled in with ' + year);
       e.avg = use('annual_average_employees', toInt, 'annual average number of employees', true);
       e.hours = use('total_hours_worked', toInt, 'total hours worked', true);
@@ -333,7 +333,7 @@
       if (e.hours === 0) say('error', '300A', where, 'Hours worked cannot be 0.');
       if (e.avg && e.hours) {
         var per = e.hours / e.avg;
-        if (per >= 8760) say('error', '300A', where, 'Hours divided by average employees is ' + Math.round(per) + '. It must be under 8,760, the hours in a year.');
+        if (per >= 8760) e.doubt = true, say('error', '300A', where, 'Hours divided by average employees is ' + Math.round(per) + '. It must be under 8,760, the hours in a year.');
         else if (per <= 500) say('warn', '300A', where, 'Hours divided by average employees is ' + Math.round(per) + '. OSHA\'s check expects more than 500; look at both figures again.');
       }
       var top = { 1: 19, 21: 99, 22: 249 }[e.size];
@@ -424,19 +424,19 @@
         if (c.type) t[TOTALS[5 + c.type]]++;
       });
       var given = Object.keys(e.given);
-      if (hasLog) given.forEach(function (k) { if (e.given[k] !== t[k]) say('error', '300A', e.where, 'Your list or 300A sheet says ' + k + ' is ' + e.given[k] + ', and the log adds up to ' + t[k] + '.'); });
+      if (hasLog) given.forEach(function (k) { if (e.given[k] !== t[k]) e.doubt = true, say('error', '300A', e.where, 'Your list or 300A sheet says ' + k + ' is ' + e.given[k] + ', and the log adds up to ' + t[k] + '.'); });
       else if (given.length) {
-        if (given.length < TOTALS.length) say('error', '300A', e.where, 'Some of the 300A totals are empty: ' + TOTALS.filter(function (k) { return e.given[k] === undefined; }).join(', ') + '. Write 0 where there were none.');
+        if (given.length < TOTALS.length) e.doubt = true, say('error', '300A', e.where, 'Some of the 300A totals are empty: ' + TOTALS.filter(function (k) { return e.given[k] === undefined; }).join(', ') + '. Write 0 where there were none.');
         given.forEach(function (k) { t[k] = e.given[k]; });
       }
       var a = t.total_deaths + t.total_dafw_cases + t.total_djtr_cases + t.total_other_cases, b = TOTALS.slice(6).reduce(function (s, k) { return s + t[k]; }, 0);
       if (!hasLog && given.length === TOTALS.length) {
-        if (a !== b) say('error', '300A', e.where, 'The case totals (G to J) add up to ' + a + ' and the injury and illness types (M1 to M6) to ' + b + '. They must be equal.');
+        if (a !== b) e.doubt = true, say('error', '300A', e.where, 'The case totals (G to J) add up to ' + a + ' and the injury and illness types (M1 to M6) to ' + b + '. They must be equal.');
         if (t.total_dafw_days < t.total_dafw_cases) say('error', '300A', e.where, t.total_dafw_cases + ' days-away cases but only ' + t.total_dafw_days + ' days away. Each such case has at least one day.');
         if (t.total_djtr_days < t.total_djtr_cases) say('error', '300A', e.where, t.total_djtr_cases + ' transfer or restriction cases but only ' + t.total_djtr_days + ' days. Each such case has at least one day.');
         if (e.flag && e.flag !== (a ? '1' : '2')) say('error', '300A', e.where, 'no_injuries_illnesses is ' + e.flag + ' with ' + a + ' cases. 1 means there were injuries or illnesses, 2 means there were none.');
       }
-      e.t = t; e.total = a;
+      e.t = t; e.total = a; if (!hasLog && !given.length) e.doubt = true;
       if (a === 0 && !given.length && !e.cases.length) say('warn', '300A', e.where, hasLog ? 'No case in the log belongs here, so it is filed with zeros.' : 'No log and no totals were given, so it is filed with zeros.');
       e.includeCases = !hasLog ? false : e.send !== '' ? !!e.send : o.caseFor === 'all' ? true : o.caseFor === 'none' ? false : e.size === 22 || e.size === 3;
     });
@@ -501,7 +501,7 @@
     function blocked(f) { return msgs.some(function (m) { return m.level === 'error' && (m.file === f || m.file === 'both' || (f === 'ITA' && m.file === '300A')); }); }
     var left = L ? L.head.filter(function (h, i) { return h && i !== lm.source_row && (i === lm.employee_name || !Object.keys(lm).some(function (k) { return +lm[k] === i && lm[k] !== ''; })); }) : [];
     return {
-      establishments: est, messages: msgs, summaryRows: sumRows, caseRows: caseRows, logCases: cases.length, leftOut: left,
+      establishments: est, rates: o.casesOnly || msgs.some(function (m) { return m.level === 'error' && m.file === 'both'; }) ? [] : rates(est), messages: msgs, summaryRows: sumRows, caseRows: caseRows, logCases: cases.length, leftOut: left,
       posting: est.length && !o.casesOnly && !blocked('300A') ? est.map(function (e) { return posting(e, year); }) : [],
       summaryCsv: sumRows.length && !blocked('ITA') ? toCsv(SUMMARY, sumRows) : '', casesCsv: caseRows.length && !blocked('cases') ? toCsv(CASES, caseRows) : '',
       errors: msgs.filter(function (m) { return m.level === 'error'; }).length
@@ -584,6 +584,26 @@
     certify: 'I certify that I have examined this document and that to the best of my knowledge the entries are true, accurate, and complete.'
   };
   function group(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+  // Cases x 200,000 / hours worked, with two decimals. OSHA's forms package: all recordable cases = G + H + I + J, DART = H + I, days away = H.
+  function rate(cases, hours) { return (Math.round(cases * 2e7 / hours) / 100).toFixed(2); }
+  // One row for each site and one for all of them. Nothing at all when a figure of any site is missing or in doubt, because the last row would be wrong.
+  function rates(est) {
+    if (!est.length || est.some(function (e) { return e.doubt || !e.hours; })) return [];
+    function line(name, hours, t) {
+      var all = t[0] + t[1] + t[2] + t[3], dart = t[1] + t[2];
+      return { name: name, hours: hours, cases: all, trir: rate(all, hours), dart_cases: dart, dart: rate(dart, hours), away_cases: t[1], away: rate(t[1], hours), one_more: rate(1, hours) };
+    }
+    var sum = [0, 0, 0, 0], hours = 0, rows = est.map(function (e) {
+      var t = TOTALS.slice(0, 4).map(function (k) { return e.t[k]; });
+      t.forEach(function (n, i) { sum[i] += n; }); hours += e.hours; return line(e.name, e.hours, t);
+    });
+    if (rows.length > 1) { rows.push(line('All sites together', hours, sum)); rows[rows.length - 1].all = true; }
+    return rows;
+  }
+  function ratesCsv(rows, year) {
+    var head = ['Site', 'Year', 'Hours worked', 'Recordable cases (G to J)', 'TRIR', 'DART cases (H and I)', 'DART rate', 'Days-away cases (H)', 'Days-away rate'];
+    return toCsv(head, rows.map(function (r) { var v = [r.name, year, r.hours, r.cases, r.trir, r.dart_cases, r.dart, r.away_cases, r.away], o = {}; head.forEach(function (h, i) { o[h] = v[i]; }); return o; }));
+  }
   function posting(e, year) {
     function pick(list) { return list.map(function (p) { return [p[0], p[1], group(e.t[TOTALS[p[2]]])]; }); }
     return {
@@ -614,5 +634,5 @@
     ])
   };
 
-  return { SUMMARY: SUMMARY, CASES: CASES, TOTALS: TOTALS, POST_TEXT: POST_TEXT, EST_FIELDS: EST_FIELDS, LOG_FIELDS: LOG_FIELDS, parse: parse, readSheet: readSheet, guess: guess, toDate: toDate, toTime: toTime, toInt: toInt, toYes: toYes, toEin: toEin, toZip: toZip, toState: toState, toOutcome: toOutcome, toType: toType, clean: clean, personal: personal, build: build, check: check, toCsv: toCsv, countDays: countDays, SAMPLE: SAMPLE };
+  return { SUMMARY: SUMMARY, CASES: CASES, TOTALS: TOTALS, POST_TEXT: POST_TEXT, EST_FIELDS: EST_FIELDS, LOG_FIELDS: LOG_FIELDS, parse: parse, readSheet: readSheet, guess: guess, toDate: toDate, toTime: toTime, toInt: toInt, toYes: toYes, toEin: toEin, toZip: toZip, toState: toState, toOutcome: toOutcome, toType: toType, clean: clean, personal: personal, build: build, check: check, toCsv: toCsv, countDays: countDays, rate: rate, ratesCsv: ratesCsv, SAMPLE: SAMPLE };
 });

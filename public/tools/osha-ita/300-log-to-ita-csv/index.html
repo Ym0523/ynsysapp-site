@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSHA 300 log to ITA CSV: build the 300A and 300/301 upload files</title>
-<meta name="description" content="Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. It also prints the 300A to post at each site. Names are left out, problems are listed row by row.">
+<meta name="description" content="Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. It also prints the 300A to post and works out TRIR and DART for each site. Names are left out, problems are listed row by row.">
 <link rel="stylesheet" href="/tools/osha-ita/style.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "OSHA 300 log to ITA CSV",
- "description": "Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. It also prints the 300A to post at each site. Names are left out, problems are listed row by row.",
+ "description": "Choose or paste your OSHA 300 log from Excel, one sheet for all sites or one for each, and get the two CSV files the Injury Tracking Application takes: the 300A summary and the 300/301 cases. It also prints the 300A to post and works out TRIR and DART for each site. Names are left out, problems are listed row by row.",
  "url": "https://yodakiya.com/tools/osha-ita/300-log-to-ita-csv/",
  "applicationCategory": "BusinessApplication",
  "operatingSystem": "Any",
@@ -30,6 +30,7 @@
   "Adds up the 300A totals for each establishment",
   "Writes the 300A summary file and the 300/301 case file",
   "Prints the yearly summary to sign and post, one page for each site",
+  "Works out TRIR, DART and days-away rates for each site and for all sites together",
   "Leaves the employee name column out and looks for those names in the free text",
   "Lists every problem with its row before a file is offered"
  ],
@@ -58,7 +59,7 @@
 </header>
 <main>
 <h1>OSHA 300 log to ITA CSV</h1>
-<p class="lead">For whoever files the injury records of several sites. Choose your Excel files, or paste your list of establishments and your 300 log; one sheet for all sites or one for each works. The page adds up the 300A totals for each site and writes the two CSV files that OSHA's Injury Tracking Application (ITA) takes. It also prints the summary that has to hang at each site from February 1, one page per site. It stops and tells you the row when something would be rejected or does not add up.</p>
+<p class="lead">For whoever files the injury records of several sites. Choose your Excel files, or paste your list of establishments and your 300 log; one sheet for all sites or one for each works. The page adds up the 300A totals for each site and writes the two CSV files that OSHA's Injury Tracking Application (ITA) takes. It also prints the summary that has to hang at each site from February 1, one page per site, and works out TRIR and DART for each site and for the company. It stops and tells you the row when something would be rejected or does not add up.</p>
 <div class="card">
 <form id="f" novalidate>
   <div class="row">
@@ -106,6 +107,22 @@
 <li><b>Already have a Form 300A for each site?</b> Post that one. Choose the forms under 1 together with the log, and the page checks their totals first.</li>
 </ul>
 
+<h2 id="rates">TRIR and DART, for each site and for the company</h2>
+<p>Customers, insurers and bid forms often ask for these rates, and the figures for them are already in your list and your log. The formula is the one in OSHA's forms package: cases x 200,000 / hours worked by all employees. 200,000 hours are 100 people working 40 hours a week for 50 weeks.</p>
+<ul>
+<li><b>TRIR,</b> the total recordable case rate: every case on the log, columns G, H, I and J.</li>
+<li><b>DART:</b> cases with days away, restriction or transfer, columns H and I. The number of cases counts, not the number of days. By this formula a death is in the TRIR and not in the DART rate.</li>
+<li><b>Days-away rate:</b> column H alone. Some forms call it the lost time rate (LTIR); definitions of that name differ, for example on deaths, so read the form that asks.</li>
+</ul>
+<p><b>Worked example</b> (the made-up data). Dayton Plant has 3 cases in 262,400 hours: 3 x 200,000 / 262,400 = 2.29. Newark Warehouse has 1 case in 113,900 hours: 1.76. Dayton Office has none: 0.00. Together that is 4 cases in 418,300 hours, a TRIR of 1.91. The average of the three site rates would be 1.35, which is wrong: add up the cases and the hours first, then work out the rate.</p>
+<ul>
+<li><b>Hours are hours worked.</b> The Bureau of Labor Statistics leaves out vacation, sick leave and holidays, even when they are paid. Paid hours taken from payroll make the rate look better than it is.</li>
+<li><b>One case weighs a lot at a small site.</b> The last column shows how much one more case would add: 0.76 at the plant, 4.76 at the office. OSHA suggests putting several years together for small employers: add up the cases of those years and the hours of those years.</li>
+<li><b>Two decimals are shown.</b> The Bureau's own example rounds to one. Give as many as the form asks for.</li>
+<li><b>All sites of your list are in the last row.</b> If the list holds more than one company, build the rates for each company by itself.</li>
+</ul>
+<p>The rates are held back while a site has no hours, or a case or total is in doubt, because the company rate would be wrong too.</p>
+
 <h2>What is put right for you, and what is not</h2>
 <ul>
 <li><b>Put right, and listed:</b> dates and times in other styles, dashes in the EIN and ZIP, the leading zero that Excel drops from a New Jersey or New England ZIP code, commas and decimals in numbers, state names, the spelling of a site name that differs from your list only in spaces or capitals.</li>
@@ -128,7 +145,7 @@
 <p>Do not open and save the files in Excel on the way: it drops the zeros again. The data for a year are due by March 2 of the next year, and the ITA takes late data until December 31.</p>
 
 <h2>Sources</h2>
-<p>Read in full on December 15, 2026: OSHA's <a href="https://www.osha.gov/sites/default/files/osha_ita_csv_specifications.pdf">ITA CSV Upload Requirements</a> (updated December 2026), both template and both sample files on the <a href="https://www.osha.gov/injuryreporting">ITA page</a>, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.41">29 CFR 1904.41</a> and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32">1904.32</a>; on December 16, 2026, 1904.32 again and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29">1904.29(b)(4)</a> on equivalent forms. Read in the parts on CSV files: the ITA User Guide and the ITA questions and answers. The layouts of Form 300 and Form 300A were taken from OSHA's fillable forms package (Rev. 04/2004) and so were the statements on the printed summary, as the <a href="https://labor.arkansas.gov/wp-content/uploads/OSHA-300-fillable.pdf">Arkansas labor department publishes it</a>. The ITA papers differ in five places; the <a href="/tools/osha-ita/ita-csv-columns/">column guide</a> says where and what this page does about it. No file from this page has been sent to OSHA by us: the tests compare it with OSHA's published templates, sample files and rules. The Excel reading is tested with workbooks saved by Excel itself, laid out like the form; OSHA's or a state's own Excel version of either form has not been tried, so compare what was read with your sheet.</p>
+<p>Read in full on December 15, 2026: OSHA's <a href="https://www.osha.gov/sites/default/files/osha_ita_csv_specifications.pdf">ITA CSV Upload Requirements</a> (updated December 2026), both template and both sample files on the <a href="https://www.osha.gov/injuryreporting">ITA page</a>, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.41">29 CFR 1904.41</a> and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32">1904.32</a>; on December 16, 2026, 1904.32 again and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29">1904.29(b)(4)</a> on equivalent forms. Read in the parts on CSV files: the ITA User Guide and the ITA questions and answers. The layouts of Form 300 and Form 300A were taken from OSHA's fillable forms package (Rev. 04/2004) and so were the statements on the printed summary, as the <a href="https://labor.arkansas.gov/wp-content/uploads/OSHA-300-fillable.pdf">Arkansas labor department publishes it</a>. The rates follow the page "Calculating Injury and Illness Incidence Rates" of OSHA's forms package, as the <a href="https://www.nj.gov/labor/safetyandhealth/assets/PDFs/Survey/form300.pdf">New Jersey labor department publishes it</a>, and <a href="https://www.bls.gov/iif/oshwc/osh/os/osh06_appc.pdf">Appendix C of the Bureau of Labor Statistics</a>, both read in full on December 16, 2026; the advice for small employers is from an <a href="https://www.osha.gov/laws-regs/standardinterpretations/2016-08-23">OSHA letter of August 23, 2016</a>. The ITA papers differ in five places; the <a href="/tools/osha-ita/ita-csv-columns/">column guide</a> says where and what this page does about it. No file from this page has been sent to OSHA by us: the tests compare it with OSHA's published templates, sample files and rules. The Excel reading is tested with workbooks saved by Excel itself, laid out like the form; OSHA's or a state's own Excel version of either form has not been tried, so compare what was read with your sheet.</p>
 </main>
 <div id="post" hidden></div>
 <footer><p>Free to use. What you paste or type stays on this page in your browser: it is not sent anywhere and not saved, and it is gone when you close the page. Independent tools, not made or approved by OSHA; OSHA&#39;s own instructions and the regulation win over anything here, and this is not legal advice. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
@@ -158,6 +175,13 @@
     U.messages(out, r.messages, 'Put right for you');
     out.appendChild(U.table('300A totals by site, ' + o.year, ['Site', 'G deaths', 'H days away', 'I transfer or restr.', 'J other', 'K days away', 'L days restr.', 'M1 injury', 'M2 skin', 'M3 resp.', 'M4 poison.', 'M5 hearing', 'M6 other', 'Case rows'],
       r.establishments.map(function (e) { return [e.name || '(no name)'].concat(A.TOTALS.map(function (k) { return e.t[k]; }), e.includeCases ? e.cases.length : 'not sent'); })));
+    if (r.rates.length) {
+      var all = r.rates[r.rates.length - 1];
+      out.appendChild(U.table('Incident rates, ' + o.year, ['Site', 'TRIR', 'DART', 'Days-away rate', 'Cases G to J', 'H and I', 'H', 'Hours', 'One more case adds'],
+        r.rates.map(function (x) { return [x.name, x.trir, x.dart, x.away, x.cases, x.dart_cases, x.away_cases, x.hours.toLocaleString('en-US'), x.one_more]; })));
+      out.appendChild(el('p', 'TRIR' + (all.all ? ' of all sites' : '') + ': ' + all.cases + ' x 200,000 / ' + all.hours.toLocaleString('en-US') + ' hours = ' + all.trir + '. The rates are not part of the upload or of the posted summary.'));
+      out.appendChild(U.button('Download the rates', function () { U.download('incident-rates-' + o.year + '.csv', A.ratesCsv(r.rates, o.year)); }));
+    }
     if (r.leftOut.length) out.appendChild(el('p', 'Columns of your log that are in neither file: ' + r.leftOut.join(', ') + '.'));
     if (!r.errors) out.appendChild(U.list('ol', ['Compare the totals above with the 300A you post at each site.', 'Upload the 300A file and wait for the e-mail that says it was accepted.'].concat(r.caseRows.length ? ['Read the descriptions once more for names, then upload the case file.'] : [], ['Print the summary for each site, have it signed, and post it from February 1 to April 30, ' + (+o.year + 1) + '.'], ['Keep both files with your records. Do not open and save them in Excel before the upload.'])));
     out.appendChild(el('p', 'Made with the free tools at yodakiya.com/tools/osha-ita/', 'printonly credit'));
