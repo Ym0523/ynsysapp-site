@@ -144,7 +144,49 @@ pages.push(page({
   </div>
 </section>
 
-<section style="background:var(--bg-soft)">
+<section style="background:var(--bg-soft)" id="works">
+  <div class="wrap">
+    <div class="eyebrow reveal">制作例</div>
+    <h2 class="reveal">宮崎市のサロン様のホームページ</h2>
+    <div class="prose reveal">
+      <p>宮崎市のリラクゼーションサロン様の公式ホームページを、1ページ構成でつくりました。はじめてのお客様が、お店の雰囲気・料金・行き方を確かめてから予約できるように並べています。</p>
+    </div>
+    <ul class="checks reveal">
+      <li>メニューと料金を、施術の写真つきで掲載</li>
+      <li>来店からお帰りまでの流れを、写真で順番に紹介</li>
+      <li>地図に加えて、お店までの道順を案内</li>
+      <li>お客様の声を掲載</li>
+      <li>公式LINEと、いつもの予約サイトへのボタンを設置</li>
+      <li>店名・住所・営業時間を、Googleが読み取れる形で設定</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">業種ごとに</div>
+    <h2 class="reveal">お店や会社に合わせて載せる内容</h2>
+    <div class="prose reveal"><p>ホームページを見る人が知りたいことは、業種によって違います。お話を伺いながら、載せるものを一緒に決めます。</p></div>
+    <div class="feature-grid">
+      <div class="feature reveal"><h3>サロン・美容室</h3><p>メニューと料金、施術の流れ、お店の雰囲気が分かる写真、予約の方法。ひとりで営業しているお店なら、施術中に電話に出られないことも書いておくと親切です。</p></div>
+      <div class="feature reveal"><h3>飲食店</h3><p>メニュー、営業時間と定休日、駐車場の有無、席の数や個室、予約の方法。初めての方は、行く前に駐車場と定休日を確かめることが多いです。</p></div>
+      <div class="feature reveal"><h3>工務店・設備・便利屋</h3><p>対応できる作業、対応地域、施工前後の写真、見積りまでの流れ。料金の幅が分かるだけでも、問い合わせのしやすさが変わります。</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg-soft)" id="area">
+  <div class="wrap">
+    <div class="eyebrow reveal">対応地域</div>
+    <h2 class="reveal">宮崎県全域でお受けしています</h2>
+    <div class="prose reveal">
+      <p>宮崎市・都城市・延岡市・日向市・日南市・小林市・西都市・えびの市・串間市と、県内の町村からのご相談をお受けしています。打ち合わせは対面とオンラインのどちらでも大丈夫です。山間部など行き来に時間がかかる地域でも、オンラインなら移動なしで進められます。</p>
+      <p>県外のお店・会社からのご依頼は、オンラインを中心にお受けしています。</p>
+    </div>
+  </div>
+</section>
+
+<section>
   <div class="wrap">
     <div class="eyebrow reveal">進め方</div>
     <h2 class="reveal">制作の流れ</h2>
@@ -154,6 +196,20 @@ pages.push(page({
       <li class="reveal"><h3>ご提案・お見積り</h3><p>ページの構成と費用をお伝えします。納得いただけたら進めます。</p></li>
       <li class="reveal"><h3>制作・公開</h3><p>確認していただきながら仕上げ、公開後の更新もお手伝いします。</p></li>
     </ol>
+  </div>
+</section>
+
+<section style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="eyebrow reveal">よくある質問</div>
+    <h2 class="reveal">ホームページ制作でよく迷うところ</h2>
+    <div class="faq">
+      <details class="reveal"><summary>InstagramやGoogleマップがあれば、ホームページはいりませんか？</summary><p>お店によっては、それで足りることもあります。ホームページが役立つのは、料金・行き方・よくある質問などを一か所にまとめて見せたいときや、会社名で調べた取引先・求職者に確かめてもらいたいときです。必要かどうかの相談からで構いません。</p></details>
+      <details class="reveal"><summary>1ページで足りますか？</summary><p>メニューや料金、アクセス、問い合わせ先を伝えるのが目的なら、1ページでも十分に伝わります。サービスの種類が多い、事例を増やしていきたいといった場合は、ページを分けたほうが見やすくなります。</p></details>
+      <details class="reveal"><summary>公開すれば、すぐ検索で上に出ますか？</summary><p>すぐには出ません。Googleに登録されるまでに数日から数週間、お店の名前以外の言葉で見つけてもらえるようになるまでには、さらに時間がかかります。順位の保証はできませんが、検索に必要な基本の設定は制作のときにおこないます。</p></details>
+      <details class="reveal"><summary>今のホームページを作り直すとき、確認しておくことはありますか？</summary><p>ドメイン（〇〇.com などのアドレス）が誰の名義になっているかを、先に確認してください。制作会社の名義だと、同じアドレスを使い続けるために手続きが必要になることがあります。分からなければ、調べるところからお手伝いします。</p></details>
+    </div>
+    <div class="more-links reveal"><a href="/faq/">ほかの質問を見る →</a></div>
   </div>
 </section>
 
