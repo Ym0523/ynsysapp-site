@@ -52,6 +52,7 @@
 <header class="site">
   <a class="home" href="/tools/osha-ita/">Injury Log File Tools</a>
   <a href="/tools/osha-ita/300-log-to-ita-csv/" aria-current="page">Log to CSV</a>
+  <a href="/tools/osha-ita/300a-to-post/">300A to post</a>
   <a href="/tools/osha-ita/ita-csv-checker/">File checker</a>
   <a href="/tools/osha-ita/days-away-counter/">Day counter</a>
   <a href="/tools/osha-ita/ita-csv-columns/">Column guide</a>
@@ -99,6 +100,7 @@
 <p><b>Worked example</b> (the made-up data). Dayton Plant has three cases: 4 days away and 6 restricted, 12 restricted, and one other recordable. So H = 1, I = 1, J = 1, days away = 4, restricted days = 6 + 12 = 18, injuries = 2, skin disorders = 1. Both sides come to 3. Dayton Office has no case and is filed with zeros, with the code 2 that stands for "no injuries or illnesses".</p>
 
 <h2 id="posting">The summary to post by February 1</h2>
+<p>If posting is all you need, the <a href="/tools/osha-ita/300a-to-post/">300A to post</a> page asks for less: no EIN and no size, and the totals can be typed from a paper log.</p>
 <p>Filing with OSHA is one duty, the notice board is another. Each place of work that has to keep the log posts its yearly summary from February 1 to April 30, also when nobody was hurt and also when the site is too small to file. "Print the 300A to post" makes one page for each site in your list, with zeros where there was nothing and empty lines for the signature. The EIN, the size and the NAICS code are not needed for this: the sheets are offered as soon as the log, the address, the employees and the hours are in order.</p>
 <ul>
 <li><b>It is an equivalent form,</b> not OSHA's own sheet. The regulation allows one that has the same information, is as easy to read and is filled in by the same instructions, if it carries the form's statements on employee access and on penalties. These pages do.</li>
@@ -169,7 +171,7 @@
     if (r.casesCsv) file.push(U.button('Download the 300/301 case file', function () { U.download('osha-300-301-' + o.year + '.csv', r.casesCsv); }));
     out.appendChild(el('p', n + (n === 1 ? ' site' : ' sites') + (o.log.trim() ? ', ' + r.logCases + (r.logCases === 1 ? ' case. ' : ' cases. ') : ', no log. ') + (r.errors ? r.errors + (r.errors === 1 ? ' thing' : ' things') + ' to put right first.' : r.caseRows.length ? 'Both files are ready.' : 'The 300A file is ready.'), 'big'));
     if (r.errors && file.length) out.appendChild(el('p', 'One file is not affected by the problems below and can be downloaded already.'));
-    if (r.posting.length) file.push(U.button(n === 1 ? 'Print the 300A to post' : 'Print the 300A to post, ' + n + ' pages', function () { printPosting(r.posting); }));
+    if (r.posting.length) file.push(U.button(n === 1 ? 'Print the 300A to post' : 'Print the 300A to post, ' + n + ' pages', function () { U.printPosting(r.posting); }));
     if (r.errors && r.posting.length && file.length === 1) out.appendChild(el('p', 'The problems below concern the upload. The summary to post can be printed already.'));
     var bar = el('div'); file.forEach(function (b) { bar.appendChild(b); }); out.appendChild(bar);
     U.messages(out, r.messages, 'Put right for you');
@@ -185,26 +187,6 @@
     if (r.leftOut.length) out.appendChild(el('p', 'Columns of your log that are in neither file: ' + r.leftOut.join(', ') + '.'));
     if (!r.errors) out.appendChild(U.list('ol', ['Compare the totals above with the 300A you post at each site.', 'Upload the 300A file and wait for the e-mail that says it was accepted.'].concat(r.caseRows.length ? ['Read the descriptions once more for names, then upload the case file.'] : [], ['Print the summary for each site, have it signed, and post it from February 1 to April 30, ' + (+o.year + 1) + '.'], ['Keep both files with your records. Do not open and save them in Excel before the upload.'])));
     out.appendChild(el('p', 'Made with the free tools at yodakiya.com/tools/osha-ita/', 'printonly credit'));
-  }
-  // One page for each site. The sheets exist only while printing; Ctrl+P prints the result as before.
-  function printPosting(sheets) {
-    var box = $('post'), T = A.POST_TEXT; box.replaceChildren();
-    function facts(rows) { var t = el('table', undefined, 'facts'); rows.forEach(function (r) { var tr = el('tr'), h = el('th', r[0]); h.scope = 'row'; tr.appendChild(h); tr.appendChild(el('td', r[1])); t.appendChild(tr); }); return t; }
-    function counts(rows) { var t = el('table', undefined, 'counts'); rows.forEach(function (r) { var tr = el('tr'), h = el('th', r[1]); h.scope = 'row'; tr.appendChild(el('td', '(' + r[0] + ')')); tr.appendChild(h); tr.appendChild(el('td', r[2], 'num')); t.appendChild(tr); }); return t; }
-    function pair(a, b) { return U.add(el('div', undefined, 'pair'), a, b); }
-    sheets.forEach(function (s) {
-      var p = el('section', undefined, s.site.reduce(function (n, f) { return n + f[1].length; }, 0) > 220 ? 'sheet tight' : 'sheet'), sign = el('div', undefined, 'sign');
-      U.add(p, el('p', 'Calendar year ' + s.year, 'yr'), el('h1', 'Summary of Work-Related Injuries and Illnesses'), el('p', 'Equivalent of OSHA Form 300A (29 CFR 1904.29(b)(4) and 1904.32)', 'sub'), el('p', T.all),
-        el('h2', 'Establishment'), facts(s.site), el('h2', 'Employment'), pair(facts(s.staff.slice(0, 1)), facts(s.staff.slice(1))),
-        pair(U.add(el('div'), el('h2', 'Total number of cases'), counts(s.cases)), U.add(el('div'), el('h2', 'Total number of days'), counts(s.days))), el('h2', 'Injury and illness types, total number of'), pair(counts(s.types.slice(0, 3)), counts(s.types.slice(3))),
-        el('p', T.access, 'access'), el('h2', 'Sign here'), el('p', T.penalty, 'pen'), el('p', T.certify));
-      ['Company executive', 'Title', 'Phone', 'Date'].forEach(function (t) { sign.appendChild(el('span', t)); });
-      U.add(p, sign, el('p', 'Post this summary from ' + s.from + ' to ' + s.to + '.', 'when')); box.appendChild(p);
-    });
-    var title = document.title;
-    function done() { window.removeEventListener('afterprint', done); document.body.classList.remove('posting'); box.hidden = true; document.title = title; }
-    window.addEventListener('afterprint', done);
-    document.title = 'OSHA 300A summary ' + sheets[0].year; box.hidden = false; document.body.classList.add('posting'); window.print();
   }
   function forget() { found = []; drawSheets(); sums = []; drawForms(); note('estnote', ''); note('lognote', ''); }
   function drawMaps(o) {

@@ -188,3 +188,28 @@ fieldset.found{display:block}
   #post .sign span{border-top:.75pt solid #000;padding-top:2pt;font-size:9pt}
   #post .when{font-weight:700;margin-top:10pt}
 }
+
+/* 300A to post */
+fieldset.sites,fieldset.ways{display:block}
+fieldset.ways label{min-height:44px}
+input[type=radio]{width:22px;height:22px;flex:none}
+details.site{border:1px solid var(--line);border-radius:8px;padding:2px 12px;margin:8px 0}
+details.site[open]{padding-bottom:12px}
+details.site summary{overflow-wrap:anywhere}
+fieldset.sites label{display:grid;gap:6px;font-size:15px;align-items:stretch}
+fieldset.sites label:not(.file){font-weight:600;min-height:0}
+fieldset.sites label.file{margin-bottom:6px}
+.worksheet label{font-size:15px}
+.grid12{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end;margin-top:10px}
+.worksheet{display:grid;gap:14px;font-family:system-ui,sans-serif}
+.worksheet p{margin:0;font-size:15px}
+.worksheet h3{margin:8px 0 0}
+@media print{
+  details.worksheetbox{display:none!important}
+  #post .record th,#post .record td{border:.75pt solid #000;padding:6pt 5pt;height:26pt;text-align:left;vertical-align:top}
+  #post .record thead th{height:auto;font-weight:700}
+  #post .record tr{break-inside:avoid}
+  #post .list{break-inside:auto}
+}
+.result label.record{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}
+.result label.one{margin-top:14px}

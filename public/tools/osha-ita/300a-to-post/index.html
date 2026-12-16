@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSHA 300A to post: one summary sheet for each site, ready to sign</title>
+<meta name="description" content="Make the yearly OSHA 300A summary for the notice board, one printed page for each site. Start from last year's forms, count the cases from your 300 log or type the totals, and work out average employees and hours. No account; nothing is uploaded.">
+<link rel="stylesheet" href="/tools/osha-ita/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "OSHA 300A to post",
+ "description": "Make the yearly OSHA 300A summary for the notice board, one printed page for each site. Start from last year's forms, count the cases from your 300 log or type the totals, and work out average employees and hours. No account; nothing is uploaded.",
+ "url": "https://yodakiya.com/tools/osha-ita/300a-to-post/",
+ "applicationCategory": "BusinessApplication",
+ "operatingSystem": "Any",
+ "browserRequirements": "Requires JavaScript. Runs in the browser; nothing to install.",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "featureList": [
+  "Prints one summary page for each site, with lines for the signature",
+  "Takes names and addresses from last year's Form 300A workbooks or from a list",
+  "Counts the totals from one log or from the logs of several sites",
+  "Takes typed totals from a paper log and checks that both sides agree",
+  "Works out the annual average number of employees and the hours worked",
+  "Prints a posting record: who signed, when it went up and when it came down",
+  "Saves the list of sites as a file for next year"
+ ],
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "Injury Log File Tools",
+  "url": "https://yodakiya.com/tools/osha-ita/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "Yodakiya",
+  "url": "https://yodakiya.com/"
+ }
+}
+</script>
+<link rel="canonical" href="https://yodakiya.com/tools/osha-ita/300a-to-post/">
+</head>
+<body>
+<header class="site">
+  <a class="home" href="/tools/osha-ita/">Injury Log File Tools</a>
+  <a href="/tools/osha-ita/300-log-to-ita-csv/">Log to CSV</a>
+  <a href="/tools/osha-ita/300a-to-post/" aria-current="page">300A to post</a>
+  <a href="/tools/osha-ita/ita-csv-checker/">File checker</a>
+  <a href="/tools/osha-ita/days-away-counter/">Day counter</a>
+  <a href="/tools/osha-ita/ita-csv-columns/">Column guide</a>
+  <a href="/tools/">All tools</a>
+</header>
+<main>
+<h1>OSHA 300A to post</h1>
+<p class="lead">For the person who has to get a signed injury summary onto the notice board of every site by February 1. Put in your sites and either the log or the totals; you get one page to print for each site, with zeros where nobody was hurt, and a record sheet for who signed and when it went up. Next year you start from the list you save here.</p>
+<div class="card">
+<form id="f" novalidate>
+  <div class="row"><label for="year">Year the injuries happened<input id="year" type="number" inputmode="numeric" min="2016" max="2100" step="1"></label></div>
+  <fieldset class="sites"><legend>1. Your sites</legend>
+    <label for="sitefile" class="file">Choose last year's Form 300A workbooks, or a list of sites (Excel or CSV)<input id="sitefile" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt"></label>
+    <p id="sitenote" class="note" role="status"></p>
+    <div id="sitelist"></div>
+    <div><button type="button" class="act" id="addsite">Add another site</button><button type="button" class="act" id="savesites">Save the list of sites</button></div>
+  </fieldset>
+  <fieldset class="ways" id="ways"><legend>2. The cases of the year</legend>
+    <label for="way-log"><input id="way-log" type="radio" name="way" value="log" checked> Count them from the 300 log</label>
+    <label for="way-type"><input id="way-type" type="radio" name="way" value="type"> I type the totals of each site</label>
+    <label for="way-none"><input id="way-none" type="radio" name="way" value="none"> No site had a recordable case</label>
+  </fieldset>
+  <div id="logbox">
+    <label for="logfile" class="file">Choose the log (Excel or CSV), also several files at once<input id="logfile" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt"></label>
+    <p id="lognote" class="note" role="status"></p>
+    <fieldset id="sheets" class="found" hidden><legend>Log sheets found</legend><div id="sheetlist"></div></fieldset>
+    <label for="log">or paste the cells <small>one row per case, column names in the first row</small><textarea id="log" rows="5" spellcheck="false" autocomplete="off"></textarea></label>
+  </div>
+  <div><button type="button" class="act main" id="go">Make the sheets</button><button type="button" class="act" id="sample">Try it with made-up data</button><button type="button" class="act" id="clear">Clear</button></div>
+</form>
+<div id="out" class="result" role="status" aria-live="polite"><p>Nothing filled in yet. The made-up data shows what comes out.</p></div>
+<details class="worksheetbox" id="help"><summary>Work out the average employees and the hours</summary>
+<div class="worksheet">
+  <h3>Annual average number of employees</h3>
+  <label for="paid">Employees paid in each pay period <small>one number for each period, 0 where nobody was paid; a column copied from Excel works</small><textarea id="paid" rows="3" spellcheck="false" autocomplete="off"></textarea></label>
+  <p id="avgout" role="status"></p>
+  <h3>Total hours worked</h3>
+  <div class="row">
+    <label for="ft">Full-time employees<input id="ft" type="text" inputmode="numeric" autocomplete="off"></label>
+    <label for="fth">Hours one of them worked in the year<input id="fth" type="text" inputmode="numeric" autocomplete="off"></label>
+    <label for="ot">Overtime hours, all together<input id="ot" type="text" inputmode="numeric" autocomplete="off"></label>
+    <label for="pt">Hours of part-time, temporary and seasonal workers<input id="pt" type="text" inputmode="numeric" autocomplete="off"></label>
+  </div>
+  <p id="hrsout" role="status"></p>
+  <div class="row"><label for="into">Put both figures into<select id="into"></select></label></div>
+  <div><button type="button" class="act" id="put">Put them in</button></div>
+  <p id="putnote" role="status"></p>
+</div></details>
+</div>
+
+<h2>What you need for each site</h2>
+<ul>
+<li><b>Name and address of the place itself,</b> the company name, and the industry in a few words with its NAICS code if you know it.</li>
+<li><b>Average employees and hours worked.</b> The box above works them out the way the form's own worksheet does.</li>
+<li><b>The log of the year, or its totals.</b> With a paper log, add up the columns and choose "I type the totals". Cases counted under (G) to (J) must come to the same number as the types under (M); the page tells you when they do not.</li>
+</ul>
+<p>The EIN and the size of the site are not on this form. They are only asked for when the figures are <a href="/tools/osha-ita/300-log-to-ita-csv/">sent to OSHA as a CSV file</a>, which is a separate duty with its own date and does not replace the notice board.</p>
+
+<h2>Start from last year</h2>
+<p>If the forms of last year are in Excel, choose them all at once. Names, addresses, industry and NAICS code are taken over; employees, hours and totals of another year are left out on purpose, so that an old figure cannot end up on the new sheet. A form that shows the year you chose keeps its figures. "Save the list of sites" gives you a CSV file to choose here next January.</p>
+<p>Older .xls files have to be saved as .xlsx first, and a PDF cannot be read.</p>
+
+<h2>Average employees and hours, with an example</h2>
+<p><b>Average employees:</b> add up the number of people paid in every pay period of the year, divide by the number of pay periods, and round up. Everyone on the payroll counts: full-time, part-time, temporary, seasonal, salaried and hourly. Periods in which nobody was paid count as well. Example: 26 pay periods with 1,490 people paid in all give 1,490 / 26 = 57.3, so 58 goes on the form.</p>
+<p><b>Hours:</b> hours worked, not hours paid. Leave out vacation, sick leave and holidays. Put in salaried people, and workers of a temp agency whom you supervise day to day. Example: 52 full-time employees who each worked 1,880 hours (47 weeks of 40) are 97,760 hours; with 4,140 hours of overtime and 12,000 hours of part-time staff that makes 113,900.</p>
+<p>A mistake that is easy to make: 40 hours times 52 weeks is 2,080, but nobody who took a vacation worked that many. The figure matters beyond the notice board, because the <a href="/tools/osha-ita/300-log-to-ita-csv/#rates">TRIR and DART rates</a> are divided by it.</p>
+
+<h2>Which sites need a sheet</h2>
+<ul>
+<li><b>Each establishment has its own.</b> The rule speaks of a single physical location where business is done. A site that is expected to run for a year or longer has its own log, and its own summary is made from that log. One sheet with the figures of the whole company does not do it.</li>
+<li><b>Sites of less than a year</b> can share one log, for all of them or by division or region. Enter that log as one line in the list.</li>
+<li><b>People without a fixed place,</b> such as crews, drivers and people who work from home, are linked to one of your establishments, and their cases and hours belong there. A home is not an establishment.</li>
+<li><b>No case in the year?</b> The sheet is still posted, with zeros.</li>
+<li><b>Exempt employers:</b> a company that never had more than 10 employees during last year does not have to keep the log, and neither does a site in one of the industries listed in the rule, unless OSHA or the Bureau of Labor Statistics asks in writing. The size is counted for the whole company, the industry for each site.</li>
+<li><b>States with their own program</b> may have their own version of the form. California does. Look at your state's site first if you are in one.</li>
+</ul>
+
+<h2>From the printer to the wall</h2>
+<ol>
+<li><b>Compare</b> each sheet with its log. The signer has to have examined the log, so send both.</li>
+<li><b>Sign.</b> It takes a company executive: an owner (of a sole proprietorship or partnership), an officer of the corporation, the highest ranking company official at the site, or that person's immediate supervisor. The safety manager or bookkeeper who filled it in is not enough unless they are one of these.</li>
+<li><b>Post</b> a copy at each site by February 1, where notices to employees usually hang. OSHA's answer to whether posting it on a computer is enough is no.</li>
+<li><b>Leave it up</b> until April 30, and see that nothing covers it.</li>
+<li><b>Write it down.</b> The last printed page is a record for your office: site, who signed, when and where it was posted, when it came down. The rule does not ask for it; it helps when there are many sites. Keep the summary with the log of that year.</li>
+</ol>
+<p>Post only the summary. The log itself has names and injuries on it and does not belong on the wall.</p>
+
+<h2>Is this sheet allowed?</h2>
+<p>It is an equivalent form, not OSHA's own sheet. The regulation accepts one that has the same information, is as readable and understandable, and is filled in by the same instructions; an equivalent summary also has to carry the form's statements on employee access and on penalties, and these pages do. That it meets the rule is our reading; nobody at OSHA has approved it. If you would rather use the official form, the totals shown above can be copied onto it.</p>
+
+<h2>Sources</h2>
+<p>Read on December 16, 2026: <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32">29 CFR 1904.32</a> (summary, signature, posting), <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.30">1904.30</a> (several sites), <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.46">1904.46</a> (what an establishment is), <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29">1904.29(b)(4)</a> (equivalent forms), <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1">1904.1</a> and <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.2">1904.2</a> (exemptions), and OSHA's answers on <a href="https://www.osha.gov/faq/32-1">hours worked</a> and on <a href="https://www.osha.gov/faq/32-3">posting by computer</a>. The steps for the average and the hours are those of the worksheet that comes with the form, read in <a href="https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf">California's package</a>. The statements on the sheet come from OSHA's forms package (Rev. 04/2004). The reading of Excel files is tested with workbooks saved by Excel and laid out like the form; no state's own Excel version has been tried, so compare what was read with your sheet.</p>
+</main>
+<div id="post" hidden></div>
+<footer><p>Free to use. What you paste or type stays on this page in your browser: it is not sent anywhere and not saved, and it is gone when you close the page. Independent tools, not made or approved by OSHA; OSHA&#39;s own instructions and the regulation win over anything here, and this is not legal advice. Made with AI assistance and tested; the checks are described on each page. Run by Yodakiya. Corrections: info@yodakiya.com</p></footer>
+<script src="/tools/osha-ita/app.js"></script>
+<script src="/tools/osha-ita/xlsx.js"></script>
+<script src="/tools/osha-ita/ui.js"></script>
+<script>
+(function () {
+  var A = window.OshaIta, U = window.ItaUI, X = window.ItaXlsx, $ = function (i) { return document.getElementById(i); }, el = U.el, out = $('out');
+  var sites = [], found = [], LABELS = ['Establishment name', 'Company name', 'Street', 'City', 'State', 'ZIP code', 'Industry, in a few words', 'NAICS code, if known', 'Average employees', 'Total hours worked'];
+  function blank() { return { totals: {} }; }
+  function year() { return +$('year').value; }
+  function way() { return document.querySelector('input[name=way]:checked').value; }
+  function note(id, text, bad) { $(id).textContent = text; $(id).className = bad ? 'note bad' : 'note'; }
+  function known() { return sites.map(function (s) { return (s.establishment_name || '').trim(); }).filter(Boolean); }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function option(sel, text, value) { var o = el('option', text); o.value = value; sel.appendChild(o); }
+  $('year').value = U.dueYear();
+
+  // ---------- sites ----------
+  function headline(s, i) {
+    var miss = []; if (!(s.annual_average_employees || '').trim()) miss.push('employees'); if (!(s.total_hours_worked || '').trim()) miss.push('hours');
+    return (s.establishment_name || 'Site ' + (i + 1)) + (s.establishment_name && miss.length ? ': ' + miss.join(' and ') + ' missing' : '');
+  }
+  function drawSites(open) {
+    var box = $('sitelist'); box.replaceChildren();
+    sites.forEach(function (s, i) {
+      var d = el('details', undefined, 'site'), h = el('summary', headline(s, i)), g = el('div', undefined, 'row'); d.open = sites.length < 3 || i === open; d.appendChild(h);
+      function field(id, label, from, key, num) {
+        var l = el('label', label), n = el('input'); n.type = 'text'; n.autocomplete = 'off'; if (num) n.inputMode = 'numeric'; n.id = id; l.htmlFor = id; n.value = from[key] || '';
+        n.addEventListener('input', function () { from[key] = n.value; h.textContent = headline(s, i); }); if (key === 'establishment_name') n.addEventListener('change', names); l.appendChild(n); return l;
+      }
+      A.POST_KEYS.forEach(function (k, j) { g.appendChild(field('s' + i + '-' + k, LABELS[j], s, k, j === 5 || j > 6)); });
+      d.appendChild(g);
+      if (way() === 'type') {
+        var t = el('div', undefined, 'grid12');
+        A.TOTALS.forEach(function (k, j) { t.appendChild(field('s' + i + '-' + k, A.TOTAL_NAMES[j], s.totals, k, true)); });
+        d.appendChild(t);
+      }
+      if (sites.length > 1) d.appendChild(U.button('Take this site out', function () { sites.splice(i, 1); drawSites(); }));
+      box.appendChild(d);
+    });
+    names();
+  }
+  // The names are also the choices of the worksheet and of the log sheets.
+  function names() {
+    var sel = $('into'), was = sel.value; sel.replaceChildren();
+    sites.forEach(function (s, i) { option(sel, s.establishment_name || 'Site ' + (i + 1), i); });
+    if (was && +was < sites.length) sel.value = was;
+    drawSheets();
+  }
+  function takeOver(list, cleared, from) {
+    sites = list; var full = list.some(function (s) { return Object.keys(s.totals).length === A.TOTALS.length; });
+    if (full && way() === 'log' && !$('log').value.trim()) $('way-type').checked = true;
+    ways(); note('sitenote', 'Read ' + plural(list.length, 'site') + ' from ' + from + '.' + (cleared ? ' Employees, hours and totals of ' + plural(cleared, 'site') + ' were left out, because the file is not for ' + year() + ' or does not say its year.' : ''));
+  }
+  function fromBooks(books) {
+    var list = null, l = X.summaries(books);
+    books.some(function (b) { var s = X.sites(b.sheets); if (s) list = { file: b.file, s: s }; return !!s; });
+    if (list) {
+      var r = A.sitesFrom(X.tsv(list.s.rows), year()); if (r.error) { note('sitenote', list.file + ': ' + r.error, true); return true; }
+      takeOver(r.sites, r.cleared, list.file); return true;
+    }
+    l = l.filter(function (x) { return x.f.establishment_name; }); if (!l.length) return false;
+    // The same site in the forms of two years: the form of the chosen year, else the newest.
+    l.sort(function (a, b) { return (b.year === year()) - (a.year === year()) || b.year - a.year; });
+    var seen = {}, cleared = 0, take = [];
+    l.forEach(function (x) { var n = ' ' + x.f.establishment_name.toLowerCase().replace(/\s+/g, ' '); if (seen[n]) return; seen[n] = 1; var t = A.toSite(x.f, x.year, year()); if (t.cleared) cleared++; take.push(t.site); });
+    takeOver(take, cleared, plural(l.length, 'form')); return true;
+  }
+  U.files($('sitefile'), function (err, books) {
+    if (err) { note('sitenote', err, true); return; }
+    if (known().length && !window.confirm('Replace the sites on this page with those of the file?')) return;
+    if (!fromBooks(books)) note('sitenote', 'No Form 300A and no list of sites was found in ' + books.map(function (b) { return b.file; }).join(', ') + '. A form needs its labels, such as "Annual average number of employees"; a list needs column names such as Establishment, Street address and City.', true);
+  });
+  $('addsite').addEventListener('click', function () { var b = blank(), last = sites[sites.length - 1]; if (last && last.company_name) b.company_name = last.company_name; sites.push(b); drawSites(sites.length - 1); $('s' + (sites.length - 1) + '-establishment_name').focus(); });
+  $('savesites').addEventListener('click', function () { if (!known().length) { note('sitenote', 'There is no site to save yet.', true); return; } U.download('sites-' + year() + '.csv', A.siteFile(sites, year())); note('sitenote', 'Saved as sites-' + year() + '.csv. Choose that file here next year.'); });
+
+  // ---------- log ----------
+  function ways() { $('logbox').hidden = way() !== 'log'; drawSites(); }
+  ['log', 'type', 'none'].forEach(function (w) { $('way-' + w).addEventListener('change', ways); });
+  function compose() {
+    var on = found.filter(function (l) { return l.use; }), bare = on.some(function (l) { return !l.ownSite && !l.site; }) && (on.length > 1 || known().length > 1);
+    $('log').value = on.length ? X.join(on) : '';
+    note('lognote', on.length ? 'Read ' + plural(on.length, 'sheet') + ' with ' + plural(on.reduce(function (n, l) { return n + l.cases; }, 0), 'case') + '.' + (bare ? ' Choose the site of each sheet.' : '') : 'No sheet is ticked.', !on.length || bare);
+  }
+  function drawSheets() {
+    var box = $('sheetlist'), list = known(); box.replaceChildren(); $('sheets').hidden = !found.length;
+    found.forEach(function (l, i) {
+      var d = el('div', undefined, 'sheetrow'), a = el('label', undefined, 'tick'), t = el('input');
+      t.type = 'checkbox'; t.id = 'use-' + i; a.htmlFor = t.id; t.checked = l.use; a.appendChild(t);
+      a.appendChild(document.createTextNode(' ' + l.file + ', sheet "' + l.name + '", ' + plural(l.cases, 'case') + (l.year ? ', year ' + l.year : '')));
+      t.addEventListener('change', function () { l.use = t.checked; compose(); }); d.appendChild(a);
+      if (!l.ownSite) {
+        var n = el('label', 'Site of this sheet' + (l.said ? ' (the sheet says "' + l.said + '")' : '')), s = el('select'), want = (l.site || l.said || '').toLowerCase(), hit = list.filter(function (x) { return x.toLowerCase() === want; })[0];
+        s.id = 'site-' + i; n.htmlFor = s.id; option(s, '(choose)', ''); list.forEach(function (x) { option(s, x, x); });
+        l.site = hit || (list.length === 1 && found.length === 1 ? list[0] : ''); s.value = l.site;
+        s.addEventListener('change', function () { l.site = s.value; compose(); }); n.appendChild(s); d.appendChild(n);
+      }
+      box.appendChild(d);
+    });
+    if (found.length) compose();
+  }
+  U.files($('logfile'), function (err, books) {
+    if (err) { note('lognote', err, true); return; }
+    if (books.length === 1 && !books[0].book) { found = []; drawSheets(); $('log').value = books[0].text; note('lognote', 'Read ' + books[0].file + '.'); return; }
+    var l = X.logs(books), y = year();
+    if (!l.length) { note('lognote', 'No sheet in ' + books.map(function (b) { return b.file; }).join(', ') + ' looks like a 300 log. It needs column names such as Case number, Date of injury and Description.', true); return; }
+    l.forEach(function (x) { x.use = !x.year || x.year === y; x.said = x.site; });
+    if (!known().length && !fromBooks(books)) { // the names of the logs are a start for the list of sites
+      var n = []; l.forEach(function (x) { if (x.use && x.site && n.indexOf(x.site) < 0) n.push(x.site); });
+      if (n.length) { sites = n.map(function (x) { var b = blank(); b.establishment_name = x; return b; }); note('sitenote', plural(n.length, 'site') + ' named after the log sheets. Fill in the rest.'); }
+    }
+    found = l; $('way-log').checked = true; ways();
+  });
+  $('log').addEventListener('input', function () { if (found.length) { found = []; $('sheetlist').replaceChildren(); $('sheets').hidden = true; note('lognote', 'The cells below were changed by hand, so the sheets are no longer listed.'); } });
+
+  // ---------- result ----------
+  function make() {
+    var r = A.postOnly(sites, way(), $('log').value, $('year').value);
+    if (r.error) { U.fail(out, r.error); return; }
+    out.className = 'result'; out.replaceChildren();
+    var n = r.establishments.length, p = r.posting;
+    out.appendChild(el('p', p.length ? plural(n, 'sheet') + ' ready for ' + $('year').value + '.' : plural(r.errors, 'thing') + ' to put right first.', 'big'));
+    if (p.length) {
+      var rec = el('input'), rl = el('label', undefined, 'record'); rec.type = 'checkbox'; rec.id = 'record'; rec.checked = n > 1; rl.htmlFor = 'record'; rl.appendChild(rec); rl.appendChild(document.createTextNode(' Add a posting record for the office as the last page'));
+      out.appendChild(rl);
+      var all = U.button(n === 1 ? 'Print the sheet' : 'Print all ' + n + ' sheets', function () { U.printPosting(p, rec.checked); }); all.className = 'act main'; out.appendChild(all);
+      if (n > 1) {
+        var pick = el('select'), pl = el('label', 'or only one site', 'one'); pick.id = 'onesite'; pl.htmlFor = 'onesite'; p.forEach(function (s, i) { option(pick, s.site[0][1], i); }); pl.appendChild(pick);
+        out.appendChild(pl); out.appendChild(U.button('Print this one', function () { U.printPosting([p[+pick.value]], false); }));
+      }
+    }
+    U.messages(out, r.messages, 'Put right for you');
+    out.appendChild(U.table('Totals on the sheets, ' + $('year').value, ['Site'].concat(A.TOTAL_NAMES, ['Average employees', 'Hours']), r.establishments.map(function (e) { return [e.name || '(no name)'].concat(A.TOTALS.map(function (k) { return e.t[k]; }), [e.avg || '', e.hours ? e.hours.toLocaleString('en-US') : '']); })));
+    if (p.length) out.appendChild(U.list('ol', ['Compare each sheet with its log.', 'Have a company executive sign it.', 'Post it at the site from ' + p[0].from + ' to ' + p[0].to + '.', 'Save the list of sites for next year. This page forgets everything when you close it.']));
+    out.appendChild(el('p', 'Made with the free tools at yodakiya.com/tools/osha-ita/', 'printonly credit'));
+  }
+  $('go').addEventListener('click', make);
+  $('sample').addEventListener('click', function () {
+    if ((known().length || $('log').value.trim()) && !window.confirm('Replace what you filled in with the made-up data?')) return;
+    found = []; $('year').value = A.SAMPLE.year; sites = A.sitesFrom(A.SAMPLE.est, A.SAMPLE.year).sites; $('log').value = A.SAMPLE.log; $('way-log').checked = true; note('sitenote', ''); note('lognote', ''); ways(); make();
+  });
+  $('clear').addEventListener('click', function () { sites = [blank()]; found = []; $('log').value = ''; note('sitenote', ''); note('lognote', ''); ways(); out.className = 'result'; out.replaceChildren(el('p', 'Cleared.')); });
+
+  // ---------- worksheet ----------
+  var avg = null, hrs = null;
+  function work() {
+    var a = A.averageEmployees($('paid').value), any = ['ft', 'fth', 'ot', 'pt'].some(function (i) { return $(i).value.trim(); }), h = A.hoursWorked($('ft').value, $('fth').value, $('ot').value, $('pt').value);
+    avg = $('paid').value.trim() && !a.error ? a.average : null; hrs = any && !h.error ? h.hours : null;
+    $('avgout').textContent = !$('paid').value.trim() ? '' : a.error || a.sum.toLocaleString('en-US') + ' people paid / ' + plural(a.periods, 'pay period') + ' = ' + (Math.round(a.exact * 100) / 100) + ', so ' + a.average + ' goes on the form.' + ([12, 24, 26, 27, 52, 53].indexOf(a.periods) < 0 ? ' A full year usually has 12, 24, 26 or 52 periods; check that none is missing.' : '');
+    $('hrsout').textContent = !any ? '' : h.error || h.hours.toLocaleString('en-US') + ' hours.'; $('putnote').textContent = '';
+  }
+  ['paid', 'ft', 'fth', 'ot', 'pt'].forEach(function (i) { $(i).addEventListener('input', work); });
+  $('put').addEventListener('click', function () {
+    var i = +$('into').value, s = sites[i]; if (avg === null && hrs === null) { $('putnote').textContent = 'Nothing is worked out yet.'; return; }
+    if (avg !== null) s.annual_average_employees = String(avg); if (hrs !== null) s.total_hours_worked = String(hrs);
+    drawSites(i); $('putnote').textContent = 'Put into ' + (s.establishment_name || 'Site ' + (i + 1)) + (avg === null ? ': the hours.' : hrs === null ? ': the employees.' : ': employees and hours.') + ' Now press "Make the sheets".';
+  });
+  sites = [blank()]; ways();
+})();
+</script>
+</body>
+</html>

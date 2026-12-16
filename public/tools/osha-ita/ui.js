@@ -57,5 +57,32 @@
   function dueYear() { var d = new Date(); return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1; }
   // Enter in a form with a single field submits it, which reloads the page and throws away what was typed.
   document.addEventListener('submit', function (e) { e.preventDefault(); });
-  window.ItaUI = { el: el, add: add, button: button, list: list, table: table, download: download, files: files, messages: messages, fail: fail, dueYear: dueYear };
+  // One page for each site. The sheets exist only while printing; Ctrl+P prints the result as before.
+  // record: a last page for the office, where who signed and when it was posted is written down.
+  function printPosting(sheets, record) {
+    var box = document.getElementById('post'), T = window.OshaIta.POST_TEXT; box.replaceChildren();
+    function facts(rows) { var t = el('table', undefined, 'facts'); rows.forEach(function (r) { var tr = el('tr'), h = el('th', r[0]); h.scope = 'row'; tr.appendChild(h); tr.appendChild(el('td', r[1])); t.appendChild(tr); }); return t; }
+    function counts(rows) { var t = el('table', undefined, 'counts'); rows.forEach(function (r) { var tr = el('tr'), h = el('th', r[1]); h.scope = 'row'; tr.appendChild(el('td', '(' + r[0] + ')')); tr.appendChild(h); tr.appendChild(el('td', r[2], 'num')); t.appendChild(tr); }); return t; }
+    function pair(a, b) { return add(el('div', undefined, 'pair'), a, b); }
+    sheets.forEach(function (s) {
+      var p = el('section', undefined, s.site.reduce(function (n, f) { return n + f[1].length; }, 0) > 220 ? 'sheet tight' : 'sheet'), sign = el('div', undefined, 'sign');
+      add(p, el('p', 'Calendar year ' + s.year, 'yr'), el('h1', 'Summary of Work-Related Injuries and Illnesses'), el('p', 'Equivalent of OSHA Form 300A (29 CFR 1904.29(b)(4) and 1904.32)', 'sub'), el('p', T.all),
+        el('h2', 'Establishment'), facts(s.site), el('h2', 'Employment'), pair(facts(s.staff.slice(0, 1)), facts(s.staff.slice(1))),
+        pair(add(el('div'), el('h2', 'Total number of cases'), counts(s.cases)), add(el('div'), el('h2', 'Total number of days'), counts(s.days))), el('h2', 'Injury and illness types, total number of'), pair(counts(s.types.slice(0, 3)), counts(s.types.slice(3))),
+        el('p', T.access, 'access'), el('h2', 'Sign here'), el('p', T.penalty, 'pen'), el('p', T.certify));
+      ['Company executive', 'Title', 'Phone', 'Date'].forEach(function (t) { sign.appendChild(el('span', t)); });
+      add(p, sign, el('p', 'Post this summary from ' + s.from + ' to ' + s.to + '.', 'when')); box.appendChild(p);
+    });
+    if (record) {
+      var t = el('table', undefined, 'record'), hr = el('tr');
+      ['Site', 'Signed by, title', 'Signed on', 'Posted on, place', 'Taken down on'].forEach(function (x) { var c = el('th', x); c.scope = 'col'; hr.appendChild(c); }); add(t, add(el('thead'), hr));
+      var tb = el('tbody'); sheets.forEach(function (s) { var tr = el('tr'), c = el('th', s.site[0][1]); c.scope = 'row'; tr.appendChild(c); for (var i = 0; i < 4; i++) tr.appendChild(el('td')); tb.appendChild(tr); }); t.appendChild(tb);
+      box.appendChild(add(el('section', undefined, 'sheet list'), el('p', 'Calendar year ' + sheets[0].year, 'yr'), el('h1', 'Posting record'), el('p', 'For the office file, not for the notice board. Post by ' + sheets[0].from + ', take down after ' + sheets[0].to + '.', 'sub'), t));
+    }
+    var title = document.title;
+    function done() { window.removeEventListener('afterprint', done); document.body.classList.remove('posting'); box.hidden = true; document.title = title; }
+    window.addEventListener('afterprint', done);
+    document.title = 'OSHA 300A summary ' + sheets[0].year; box.hidden = false; document.body.classList.add('posting'); window.print();
+  }
+  window.ItaUI = { el: el, add: add, button: button, list: list, table: table, download: download, files: files, messages: messages, fail: fail, dueYear: dueYear, printPosting: printPosting };
 })();

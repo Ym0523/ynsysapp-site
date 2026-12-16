@@ -616,6 +616,70 @@
     };
   }
 
+  // ---------- the page that only makes the 300A to post ----------
+  var POST_KEYS = ['establishment_name', 'company_name', 'street_address', 'city', 'state', 'zip', 'industry_description', 'naics_code', 'annual_average_employees', 'total_hours_worked'];
+  var POST_HEAD = ['Establishment name', 'Company name', 'Street address', 'City', 'State', 'ZIP', 'Industry description', 'NAICS', 'Average employees', 'Hours worked', 'Year'];
+  var TOTAL_NAMES = ['G, deaths', 'H, cases with days away', 'I, cases with transfer or restriction', 'J, other recordable cases', 'K, days away', 'L, days of transfer or restriction', 'M1, injuries', 'M2, skin disorders', 'M3, respiratory conditions', 'M4, poisonings', 'M5, hearing loss', 'M6, all other illnesses'];
+  function filled(s) { return POST_KEYS.some(function (k) { return String(s[k] || '').trim() !== ''; }); }
+  // sites: [{establishment_name, ..., totals}], mode: 'log', 'type' (totals typed for each site) or 'none' (nobody was hurt anywhere).
+  // Built by the same code as the upload files; what only the upload needs is left out of the messages.
+  function postOnly(sites, mode, log, year) {
+    var used = [], keys = mode === 'type' ? POST_KEYS.concat(TOTALS) : POST_KEYS;
+    sites.forEach(function (s, i) { if (filled(s)) used.push({ s: s, i: i }); });
+    if (!used.length) return { error: 'Fill in at least one site, or choose a file with your sites.' };
+    if (mode === 'log' && !String(log || '').trim()) return { error: 'There is no log yet. Choose or paste it, type the totals instead, or say that no site had a case.' };
+    var r = build({ year: year, caseFor: 'none', log: mode === 'log' ? log : '', est: toCsv(keys, used.map(function (u) { var o = {}; keys.forEach(function (k) { var v = TOTALS.indexOf(k) >= 0 ? (u.s.totals || {})[k] : u.s[k]; o[k] = String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(); }); return o; })) });
+    if (r.error) return r;
+    if (mode === 'log' && !r.logCases && !r.messages.some(function (m) { return m.level === 'error' && /^Log/.test(m.where); })) return { error: 'No case was found in the log. If nobody was hurt at any site, choose "No site had a recordable case".' };
+    var msgs = r.messages.filter(function (m) { return (m.file === '300A' || m.file === 'both' || (m.level === 'fixed' && /spelled as in the list/.test(m.text))) && !/^establishment type|^number written/.test(m.text) && !(mode === 'none' && /filed with zeros/.test(m.text)); }).map(function (m) {
+      var t = m.text.replace(/filed with zeros/, 'shown with zeros').replace(/, because OSHA matches it letter by letter/, ''), w = m.where.match(/^Establishments, row (\d+)$/);
+      TOTALS.forEach(function (k, i) { t = t.replace(new RegExp('\\b' + k + '\\b', 'gi'), '(' + TOTAL_NAMES[i] + ')'); });
+      return { level: m.level, where: w ? 'Site ' + (used[+w[1] - 2].i + 1) : m.where, text: t };
+    });
+    // Nothing typed is not the same as nobody hurt.
+    var bare = mode === 'type' ? used.filter(function (u) { return TOTALS.every(function (k) { return String((u.s.totals || {})[k] === undefined ? '' : u.s.totals[k]).trim() === ''; }); }) : [];
+    msgs = msgs.filter(function (m) { return mode !== 'type' || !/^No log and no totals/.test(m.text); });
+    bare.forEach(function (u) { msgs.push({ level: 'error', where: u.s.establishment_name ? 'Establishment "' + String(u.s.establishment_name).trim() + '"' : 'Site ' + (u.i + 1), text: 'No totals are typed. Write 0 in each box where there were none.' }); });
+    var errors = msgs.filter(function (m) { return m.level === 'error'; }).length;
+    return { messages: msgs, errors: errors, establishments: r.establishments, logCases: r.logCases, posting: errors ? [] : r.posting };
+  }
+  function siteFile(sites, year) {
+    return toCsv(POST_HEAD, sites.filter(filled).map(function (s) { var o = {}; POST_KEYS.forEach(function (k, i) { o[POST_HEAD[i]] = String(s[k] || '').trim(); }); o.Year = year; return o; }));
+  }
+  // A list of sites as text -> {sites, cleared}. Employees, hours and totals of another year are not taken over.
+  function sitesFrom(text, year) {
+    var t = readSheet(text, EST_FIELDS); if (t.error) return { error: t.error };
+    if (t.map.establishment_name === undefined) return { error: 'no column with the name of the establishment was found.' };
+    var cleared = 0, list = t.rows.map(function (r) {
+      function get(k) { var i = t.map[k]; return i === undefined ? '' : r.cells[i] || ''; }
+      var f = {}; POST_KEYS.concat(TOTALS).forEach(function (k) { f[k] = get(k); });
+      var s = toSite(f, +get('year_filing_for') || 0, year, true); if (s.cleared) cleared++; return s.site;
+    }).filter(function (s) { return s.establishment_name; });
+    return list.length ? { sites: list, cleared: cleared } : { error: 'there is a heading row and no site under it.' };
+  }
+  // lenient: a list without a year is taken to be for the chosen year; a form without a year is not.
+  function toSite(f, has, year, lenient) {
+    var old = has ? has !== +year : !lenient, s = { totals: {} };
+    POST_KEYS.forEach(function (k) { s[k] = f[k] || ''; });
+    var cleared = old && !!(s.annual_average_employees || s.total_hours_worked);
+    if (old) s.annual_average_employees = s.total_hours_worked = '';
+    else TOTALS.forEach(function (k) { if (f[k] !== undefined && f[k] !== '') s.totals[k] = f[k]; });
+    return { site: s, cleared: cleared };
+  }
+  // OSHA's worksheet: all employees paid in all pay periods / number of pay periods, rounded up. A period with nobody on the payroll counts.
+  function averageEmployees(text) {
+    var parts = String(text || '').split(/[\s;]+|,(?!\d)|,(?=\d{1,2}(?!\d))/).filter(Boolean), sum = 0;
+    if (!parts.length) return { error: 'Type the number of employees paid in each pay period.' };
+    for (var i = 0; i < parts.length; i++) { if (/,/.test(parts[i])) return { error: '"' + parts[i] + '" can be one number or several. Write it without the comma, or put a space after each comma.' }; var n = toInt(parts[i]); if (n.err) return { error: n.err + '.' }; sum += n.v; }
+    return { periods: parts.length, sum: sum, exact: sum / parts.length, average: Math.ceil(sum / parts.length) };
+  }
+  function hoursWorked(fullTime, each, overtime, others) {
+    var v = [fullTime, each, overtime, others].map(function (x) { return String(x === undefined ? '' : x).trim() === '' ? 0 : +String(x).replace(/,/g, ''); });
+    if (v.some(function (x) { return !(x >= 0) || !isFinite(x); })) return { error: 'Use numbers only, 0 or more.' };
+    if (v[1] > 8760) return { error: 'A year has 8,760 hours. Look at the hours for one full-time employee again.' };
+    var sum = v[0] * v[1] + v[2] + v[3]; return sum ? { hours: Math.ceil(sum) } : { error: 'Type the hours first.' };
+  }
+
   function tsv(rows) { return rows.map(function (r) { return r.join('\t'); }).join('\n') + '\n'; }
   var SAMPLE = {
     year: 2026,
@@ -634,5 +698,5 @@
     ])
   };
 
-  return { SUMMARY: SUMMARY, CASES: CASES, TOTALS: TOTALS, POST_TEXT: POST_TEXT, EST_FIELDS: EST_FIELDS, LOG_FIELDS: LOG_FIELDS, parse: parse, readSheet: readSheet, guess: guess, toDate: toDate, toTime: toTime, toInt: toInt, toYes: toYes, toEin: toEin, toZip: toZip, toState: toState, toOutcome: toOutcome, toType: toType, clean: clean, personal: personal, build: build, check: check, toCsv: toCsv, countDays: countDays, rate: rate, ratesCsv: ratesCsv, SAMPLE: SAMPLE };
+  return { SUMMARY: SUMMARY, CASES: CASES, TOTALS: TOTALS, POST_TEXT: POST_TEXT, EST_FIELDS: EST_FIELDS, LOG_FIELDS: LOG_FIELDS, parse: parse, readSheet: readSheet, guess: guess, toDate: toDate, toTime: toTime, toInt: toInt, toYes: toYes, toEin: toEin, toZip: toZip, toState: toState, toOutcome: toOutcome, toType: toType, clean: clean, personal: personal, build: build, check: check, toCsv: toCsv, countDays: countDays, rate: rate, ratesCsv: ratesCsv, POST_KEYS: POST_KEYS, TOTAL_NAMES: TOTAL_NAMES, postOnly: postOnly, siteFile: siteFile, sitesFrom: sitesFrom, toSite: toSite, averageEmployees: averageEmployees, hoursWorked: hoursWorked, SAMPLE: SAMPLE };
 });
