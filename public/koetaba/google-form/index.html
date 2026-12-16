@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Googleフォームで360度評価をする方法｜匿名の設定と集計まで</title>
+<meta name="description" content="Googleフォームで360度評価（多面評価）をする手順。質問の作り方、回答者を守るための設定、無料のExcelテンプレートを使った集計と結果シートづくりまで説明します。">
+<link rel="canonical" href="https://yodakiya.com/koetaba/google-form/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Googleフォームで360度評価をする方法｜匿名の設定と集計まで">
+<meta property="og:description" content="Googleフォームで360度評価（多面評価）をする手順。質問の作り方、回答者を守るための設定、無料のExcelテンプレートを使った集計と結果シートづくりまで説明します。">
+<meta property="og:url" content="https://yodakiya.com/koetaba/google-form/">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Googleアカウントがない人も答えられますか？","acceptedAnswer":{"@type":"Answer","text":"「回答を1回に制限する」をオンにすると、回答にログインが必要になります。この手順ではオフにします。会社のGoogle Workspaceで作った場合は、社外の人が開けない設定になっていることがあるので、配る前に確かめてください。"}},{"@type":"Question","name":"同じ人が2回送ったら分かりますか？","acceptedAnswer":{"@type":"Answer","text":"名前を聞かないので、はっきりとは分かりません。頼んだ人数より多ければ気づけますが、ほかの人が送っていないぶんと数が合ってしまうと、気づけません。"}},{"@type":"Question","name":"1人ずつフォームを分けるほうがよいですか？","acceptedAnswer":{"@type":"Answer","text":"評価される人が数人なら1つにまとめるほうが、あとで貼り付けるのが1回で済みます。分ける場合は、評価される人の列をExcelに貼る前に足してください。"}},{"@type":"Question","name":"結果は、そのまま本人に見せてよいですか？","acceptedAnswer":{"@type":"Answer","text":"フォームの集計画面は見せないでください。一つひとつの回答やコメントが並ぶため、誰が書いたか分かりやすくなります。"}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">本文へ進む</a>
+<main id="main">
+<section class="g-hero">
+  <div class="wrap">
+    <div>
+      <a class="g-logo" href="../index.html">こえたば</a>
+      <h1><span class="nb">Googleフォームで</span><span class="nb">360度評価を</span><span class="nb">する方法</span></h1>
+      <p class="lead">フォームで回答を集め、無料のExcelに貼り付けて、一人ずつの結果シートを作るまでの手順です。</p>
+      <a class="btn green" href="../files/360-hyoka-template.xlsx" download>集計用のExcelをダウンロード</a>
+      <p class="small">登録は要りません。中身は<a href="../template/index.html">テンプレートのページ</a>で説明しています。</p>
+    </div>
+    <div class="g-card">
+      <b>先に知っておきたいこと</b>
+      <div><ul class="g-list">
+        <li>評価される人が数人なら、フォームとExcelで足ります。</li>
+        <li>1つのフォームを全員で使い、評価される人を選んで答えてもらいます。3人を評価する人は、3回送ります。</li>
+        <li>「誰がまだ答えていないか」は、フォームでは分かりません。全員に声をかけ直すことになります。</li>
+        <li>回答の中身は、フォームを管理する人に見えます。評価に関わらない人が担当してください。</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec">
+  <div class="wrap">
+    <h2>手順</h2>
+    <div class="g-two">
+      <ol class="g-steps">
+      <li><span class="n" aria-hidden="true">1</span><div class="in"><h3>フォームに質問を入れる</h3><p>この順番で作ると、あとでExcelにそのまま貼れます。</p><ul><li>評価される人：「プルダウン」。名前は、Excelの「名簿」とまったく同じ書き方にする</li><li>その人から見たあなた：「プルダウン」。上司、同僚、部下の3つ。「本人」は入れない</li><li>質問10問：「均等目盛」。1から5まで。1に「そう思わない」、5に「とてもそう思う」と付ける</li><li>助かった行動：「段落」</li><li>こうするともっと良い：「段落」</li></ul></div></li>
+      <li><span class="n" aria-hidden="true">2</span><div class="in"><h3>必須にする質問を決める</h3><p>最初の2つだけを必須にします。質問10問は必須にせず、「見たことがなければ、選ばずに進んでください」と説明に書きます。分からないのに付けた点が混ざるのを防ぐためです。</p></div></li>
+      <li><span class="n" aria-hidden="true">3</span><div class="in"><h3>自己評価は、紙で集める</h3><p>本人の自己評価は、Excelの「質問票」を印刷して書いてもらい、担当者が「本人」として入力します。フォームに「本人」を入れると、ほかの人が選び間違えたときに、その人の点が自己評価として本人に見えてしまうためです。</p></div></li>
+      <li><span class="n" aria-hidden="true">4</span><div class="in"><h3>設定を確かめる</h3><p>「設定」の中の、次の3つを見ます。</p><ul><li>「メールアドレスを収集する」：使わない。使うと、誰の回答か分かります</li><li>「回答を1回に制限する」：オフ。オンだと、2人目以降の評価を送れません</li><li>「結果の概要を表示する」：オフ。オンだと、ほかの人の回答が見えます</li></ul></div></li>
+      <li><span class="n" aria-hidden="true">5</span><div class="in"><h3>自分で1回送って試す</h3><p>配る前に、スマホから1回送ってみます。確かめたら、その回答は消しておきます。</p></div></li>
+      <li><span class="n" aria-hidden="true">6</span><div class="in"><h3>配って、締め切る</h3><p>頼む相手ごとに「誰について答えてほしいか」を添えて、リンクを送ります。1人につき3人以上に頼みます。締め切ったら「回答を受付中」をオフにします。</p></div></li>
+      <li><span class="n" aria-hidden="true">7</span><div class="in"><h3>回答の数を、頼んだ人数と比べる</h3><p>評価される人ごとに、回答が何件あるかを数えます。頼んだ人数より多いときは、二重に送った人がいないかを確かめ、分からなければ集め直します。</p></div></li>
+      <li><span class="n" aria-hidden="true">8</span><div class="in"><h3>Excelに貼り付ける</h3><p>「回答」タブの「回答の送信先を選択」で、スプレッドシートに出し、「ファイル」の「ダウンロード」からExcelの形で保存して開きます。いちばん左のタイムスタンプの列と、いちばん上の見出しの行を除いてコピーします。テンプレートの「回答の入力」で、5行目のA列を選び、「形式を選択して貼り付け」の「値」で貼ります。「確認」の欄に何か出たら、その行を直します。</p></div></li>
+      <li><span class="n" aria-hidden="true">9</span><div class="in"><h3>一人ずつ渡す</h3><p>結果シートで名前を選び、印刷して本人に渡します。フォームの回答とスプレッドシートは、終わったら消すか、見られる人をしぼります。</p></div></li>
+      </ol>
+      <div>
+        <div class="g-care"><h3><span class="nb">「匿名です」と</span><span class="nb">言い切らない</span></h3><p>名前を聞かなくても、次のことから誰の回答か見当がつくことがあります。</p><ul style="margin-top:10px"><li>送った時刻（スプレッドシートに残ります）</li><li>「上司」など、1人しかいない区分</li><li>コメントの言い回しや、出来事の日付</li></ul><p style="margin-top:12px">「本人には名前を見せません。集計する担当者には回答が見えます」と、先に伝えておくのが正直です。</p></div>
+        <div class="g-care"><h3>3人未満は見せない</h3><p>周囲の回答が3人に満たない人の点数は、本人に見せないでください。このページのExcelは、3人未満だと点数もコメントも出ないようにしてあります。</p><p style="margin-top:12px">ただし、ログインなしのフォームは、1人で何度でも送れます。本人がほかの人のふりをして送れば、人数の条件をすり抜けて、残りの人の点を推測できてしまいます。心配な職場では、フォームを使わず、紙の質問票を人数ぶんだけ配って集めてください。</p></div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:28px">設定の名前は、Googleの公式ヘルプ（<a href="https://support.google.com/docs/answer/2839588?hl=ja">公開と共有</a>、<a href="https://support.google.com/docs/answer/139706?hl=ja">回答の管理</a>、<a href="https://support.google.com/docs/answer/7322334?hl=ja">質問の形式</a>、<a href="https://support.google.com/docs/answer/2917686?hl=ja">回答の保存先</a>）で2026年12月16日に確かめました。画面は変わることがあります。</p>
+  </div>
+</section>
+
+<section class="g-sec">
+  <div class="wrap">
+    <h2>そのまま使える10問</h2>
+    <p>Excelの「質問票」と同じ順番です。書き換えるときは、フォームとExcelの両方を直してください。</p>
+    <ol class="g-q">
+      <li>用件や結論を、分かりやすく伝えている</li>
+      <li>自分の考えを、早めに周りへ伝えている</li>
+      <li>相手の話を、最後まで聞いている</li>
+      <li>意見が違うときも、まず相手の考えを確かめている</li>
+      <li>期限から逆算して、仕事を進めている</li>
+      <li>遅れそうなときは、早めに知らせている</li>
+      <li>新しいやり方を、自分から試している</li>
+      <li>うまくいかなかったことを、次に生かしている</li>
+      <li>困っている人に、自分から声をかけている</li>
+      <li>知っていることを、周りに共有している</li>
+    </ol>
+  </div>
+</section>
+<section class="g-sec">
+  <div class="wrap">
+    <h2>よくある質問</h2>
+    <dl class="faq">
+      <div><dt>Q. Googleアカウントがない人も答えられますか？</dt><dd>「回答を1回に制限する」をオンにすると、回答にログインが必要になります。この手順ではオフにします。会社のGoogle Workspaceで作った場合は、社外の人が開けない設定になっていることがあるので、配る前に確かめてください。</dd></div>
+      <div><dt>Q. 同じ人が2回送ったら分かりますか？</dt><dd>名前を聞かないので、はっきりとは分かりません。頼んだ人数より多ければ気づけますが、ほかの人が送っていないぶんと数が合ってしまうと、気づけません。</dd></div>
+      <div><dt>Q. 1人ずつフォームを分けるほうがよいですか？</dt><dd>評価される人が数人なら1つにまとめるほうが、あとで貼り付けるのが1回で済みます。分ける場合は、評価される人の列をExcelに貼る前に足してください。</dd></div>
+      <div><dt>Q. 結果は、そのまま本人に見せてよいですか？</dt><dd>フォームの集計画面は見せないでください。一つひとつの回答やコメントが並ぶため、誰が書いたか分かりやすくなります。</dd></div>
+    </dl>
+    <div class="g-cta">
+      <div><h3><span class="nb">人数が増えて</span><span class="nb">大変になったら</span></h3><p>未回答の確認、集計、一人ずつの結果シートまで引き受ける「こえたば」を作っています。いまは試作で、申し込みはまだ受け付けていません。</p></div>
+      <a class="btn green" href="../index.html">こえたばを見る</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <p><b>こえたば</b><br>周りの声を束ねて、本人へ。</p>
+    <p>作っている人：よだき屋<br>お問い合わせ：<a href="mailto:info@yodakiya.com">info@yodakiya.com</a></p>
+    <p>このページの人物・数値は<br>すべて架空のデータです。</p>
+  </div>
+</footer>
+</body>
+</html>

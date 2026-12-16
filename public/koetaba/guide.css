@@ -1,0 +1,63 @@
+/* 無料テンプレートとGoogleフォームのページ。見た目は Canva の案（design/template.png）から */
+.g-hero{border-top:8px solid var(--green);padding:48px 0 88px}
+.g-hero .wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center}
+.g-logo{display:inline-block;background:var(--green);color:var(--paper);font-weight:700;border-radius:999px;padding:4px 26px;text-decoration:none;margin-bottom:36px}
+.g-hero h1{font-size:clamp(32px,4vw,48px);line-height:1.35;margin-bottom:24px}
+.g-hero .lead{font-size:19px;margin-bottom:34px}
+.g-hero .small{margin-top:12px}
+.btn.green{background:var(--green);color:var(--paper)}.btn.green:hover{background:#2c6650}
+.g-card{background:var(--paper);border-radius:26px;overflow:hidden;box-shadow:0 2px 0 var(--sand)}
+.g-card>b{display:block;background:var(--green);color:var(--paper);padding:14px 30px;font-size:19px}
+.g-card>div{padding:24px 30px 30px}
+.g-card .bars{margin:16px 0 24px}.g-card .bars li{grid-template-columns:6.2em 1fr}.g-card .label{white-space:nowrap}
+.g-sec{padding:80px 0;border-top:8px solid var(--green)}
+.g-sec h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:40px}
+.g-sec h2+p{margin:-20px 0 36px;max-width:44em}
+.g-sheets{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.g-sheets li{background:var(--paper);border-radius:22px;padding:20px 20px 28px}
+.g-sheets svg{display:block;width:100%;height:132px;background:var(--mint);border-radius:14px;margin-bottom:20px}
+.g-sheets h3{font-size:22px;margin-bottom:8px}.g-sheets p{font-size:16px}
+.g-two{display:grid;grid-template-columns:1.55fr 1fr;gap:48px;align-items:start}
+.g-steps{position:relative;display:grid;gap:18px}
+.g-steps::before{content:"";position:absolute;left:24px;top:30px;bottom:60px;width:4px;background:var(--green-pale)}
+.g-steps>li{position:relative;display:grid;grid-template-columns:52px 1fr;gap:22px}
+.g-steps .n{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--green);color:var(--paper);font-weight:700;font-size:22px;margin-top:10px}
+.g-steps .in{background:var(--paper);border-radius:24px;padding:18px 28px 22px;min-width:0}
+.g-steps h3{font-size:22px;margin-bottom:6px}
+.g-steps .in ul,.g-care ul,.g-list{display:grid;gap:8px}
+.g-steps .in ul{margin-top:10px}
+.g-steps .in li,.g-care li,.g-list li{padding-left:1em;text-indent:-1em}.g-steps .in li::before,.g-care li::before,.g-list li::before{content:"・"}
+.g-care{background:var(--peach);border-radius:26px;padding:30px 32px 34px}
+.g-care+.g-care{margin-top:24px}
+.g-care h3{color:var(--orange-text);font-size:23px;margin-bottom:12px}
+.g-care li,.g-care p{font-size:16px}
+.g-shot{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:center}
+.g-shot img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 2px 14px #204d3a26}
+.g-shot h2{margin-bottom:20px}.g-shot h2+p{margin:0 0 16px}.g-shot .btn{margin-top:28px}
+.g-scroll{overflow-x:auto}
+.g-table{width:100%;border-collapse:separate;border-spacing:8px;margin:0 -8px}
+.g-table th,.g-table td{border-radius:14px;padding:14px 20px;text-align:left;vertical-align:top;font-size:17px}
+.g-table thead th{background:var(--green);color:var(--paper);text-align:center}.g-table thead th+th{background:var(--orange);color:var(--green-deep)}
+.g-table tbody th{background:var(--mint);color:var(--green);white-space:nowrap}.g-table td{background:var(--paper)}
+.g-table thead td{background:none}
+.g-cta{background:var(--mint);border-radius:26px;padding:32px 40px;margin-top:48px;display:flex;justify-content:space-between;align-items:center;gap:24px 40px;flex-wrap:wrap}
+.g-cta div{flex:1 1 420px}.g-cta h3{font-size:25px;margin-bottom:6px}
+.g-q{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;counter-reset:q}
+.g-q li{background:var(--paper);border-radius:16px;padding:12px 20px}.g-q li::before{counter-increment:q;content:counter(q) ". ";font-weight:700;color:var(--green)}
+.g-sec .faq{grid-template-columns:1fr 1fr}
+@media(max-width:860px){
+  .g-hero{padding:32px 0 60px}.g-sec{padding:60px 0}
+  .g-hero .wrap,.g-two,.g-shot,.g-sec .faq,.g-q{grid-template-columns:1fr;gap:36px}.g-sec .faq,.g-q{gap:14px}
+  .g-sheets{grid-template-columns:1fr 1fr}
+  .g-shot>img{order:2}
+}
+@media(max-width:560px){
+  .g-logo{margin-bottom:24px}.g-hero .lead{font-size:17px}
+  .g-sheets{gap:12px}.g-sheets li{padding:12px 12px 18px}.g-sheets svg{height:92px;margin-bottom:12px}.g-sheets h3{font-size:18px}.g-sheets p{font-size:15px;line-height:1.65}
+  .g-steps>li{grid-template-columns:40px 1fr;gap:12px}.g-steps .n{width:40px;height:40px;font-size:18px}.g-steps::before{left:18px}
+  .g-steps .in{padding:16px 18px 18px}.g-steps h3{font-size:19px}
+  .g-care{padding:24px 22px}.g-card>div{padding:20px 22px 24px}.g-cta{padding:26px 22px}
+  .g-table,.g-table tbody,.g-table tr,.g-table td,.g-table tbody th{display:block;margin:0}.g-table thead{display:none}
+  .g-table tr{margin-bottom:22px}.g-table tbody th,.g-table td{margin-bottom:6px}
+  .g-table td::before{content:attr(data-h);display:block;font-size:14px;font-weight:700;color:var(--green)}.g-table td+td::before{color:var(--orange-text)}
+}
