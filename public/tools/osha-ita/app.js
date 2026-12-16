@@ -220,7 +220,7 @@
     var t = norm(s);
     if (t === '') return { v: '' };
     if (/^[1-4]$/.test(t)) return { v: +t };
-    var v = /^g$|^death|^fatal|^died/.test(t) ? 1 : /^h$|^daysaway|^dafw|^losttime|^awayfromwork/.test(t) ? 2 : /^i$|restrict|transfer|^djtr/.test(t) ? 3 : /^j$|^other/.test(t) ? 4 : 0;
+    var v = /^g$|^death|^fatal|^died/.test(t) ? 1 : /^h$|^daysaway|^dafw|^losttime|^awayfromwork/.test(t) ? 2 : /^i$|restrict|transfer|^djtr/.test(t) ? 3 : /^j$|^other|^medicaltreatment/.test(t) ? 4 : 0;
     return v ? { v: v, note: 'outcome written as OSHA\'s code' } : { err: 'outcome "' + s + '" is not one of death, days away, transfer or restriction, other recordable' };
   }
   function toType(s) {
@@ -267,7 +267,7 @@
     function cellOf(row, map, key) { var i = map[key]; return i === undefined || i === '' || i < 0 ? '' : (row.cells[i] || ''); }
     function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
-    var hasLog = !!String(o.log || '').trim(), E = null, L = null;
+    var lost = {}, hasLog = !!String(o.log || '').trim(), E = null, L = null;
     if (!o.casesOnly) {
       if (!String(o.est || '').trim()) return { error: 'Paste the list of establishments first: one row for each place of work, with the column names in the first row.' };
       E = readSheet(o.est, EST_FIELDS);
@@ -348,6 +348,16 @@
 
     if (L) {
       var seen = Object.create(null), has = function (k) { return lm[k] !== undefined && lm[k] !== '' && lm[k] >= 0; }, oneCol = has('incident_outcome'), typeCol = has('type_of_incident');
+      // A column nobody can find is one problem, not one for every row.
+      var ASK = ' Choose it under "Which of your columns is which".';
+      if (!o.casesOnly && L.rows.length) [
+        ['case', ['case_number'], 'the case number'], ['date', ['date_of_incident'], 'the date of the injury or illness'],
+        ['out', ['incident_outcome', 'col_G', 'col_H', 'col_I', 'col_J'], 'the outcome: death, days away, transfer or restriction, or other (G to J, or one column)'],
+        ['type', ['type_of_incident', 'col_M1', 'col_M2', 'col_M3', 'col_M4', 'col_M5', 'col_M6'], 'the kind of injury or illness (M1 to M6, or one column)']
+      ].concat(est.length > 1 ? [['site', ['establishment_name'], 'the site of each case, and there are ' + est.length + ' sites in the list']] : []).forEach(function (x) {
+        if (x[1].some(has)) return;
+        lost[x[0]] = true; say('error', 'both', 'Log', 'No column was found for ' + x[2] + '.' + ASK);
+      });
       L.rows.forEach(function (row) {
         function get(k) { return cellOf(row, lm, k); }
         var num = get('case_number'), src = get('source_row'), where = (src ? 'Log, ' + src : 'Log, row ' + row.line) + (num ? ' (case ' + num + ')' : '');
@@ -363,7 +373,7 @@
           if (!name) say('error', 'cases', where, 'The establishment name is empty.');
           e = byName[name];
           if (!e) { e = byName[name] = { name: name, size: 22, cases: [], given: {}, send: 1 }; est.push(e); }
-        } else if (!name) { if (est.length === 1) e = est[0]; else say('error', 'both', where, 'The log does not say which establishment this case belongs to.'); }
+        } else if (!name) { if (est.length === 1) e = est[0]; else if (!lost.site) say('error', 'both', where, 'The log does not say which establishment this case belongs to.'); }
         else {
           e = byName[norm(name)] || null;
           if (!e) say('error', 'both', where, '"' + name + '" is not in the list of establishments.');
@@ -380,7 +390,7 @@
           var g = [1, 2, 3, 4].filter(function (i) { return marked(get('col_' + 'GHIJ'[i - 1])); });
           c.outcome = g.length === 1 ? g[0] : '';
           if (g.length > 1) say('error', 'both', where, 'More than one of columns G to J is marked. Mark only the most serious outcome.');
-          else if (!g.length) say('error', 'both', where, 'No outcome is marked (columns G to J).');
+          else if (!g.length && !lost.out) say('error', 'both', where, 'No outcome is marked (columns G to J).');
         }
         if (typeCol) {
           c.type = conv(toType(get('type_of_incident')));
@@ -389,13 +399,16 @@
           var ms = [1, 2, 3, 4, 5, 6].filter(function (i) { return marked(get('col_M' + i)); });
           c.type = ms.length === 1 ? ms[0] : '';
           if (ms.length > 1) say('error', 'both', where, 'More than one of columns M1 to M6 is marked. Mark one.');
-          else if (!ms.length) say('error', 'both', where, 'No injury or illness type is marked (columns M1 to M6).');
+          else if (!ms.length && !lost.type) say('error', 'both', where, 'No injury or illness type is marked (columns M1 to M6).');
         }
 
         c.away = conv(toInt(get('dafw_num_away').replace(/\s*days?$/i, ''))) || 0;
         c.restr = conv(toInt(get('djtr_num_tr').replace(/\s*days?$/i, ''))) || 0;
-        if (c.outcome === 2 && !c.away) say('error', 'both', where, 'It is marked as a days-away case and the number of days away is 0 or empty.');
-        if (c.outcome === 3 && !c.restr) say('error', 'both', where, 'It is marked as a transfer or restriction case and the number of those days is 0 or empty.');
+        if (!o.casesOnly) [[2, 'dafw_num_away', 'the number of days away from work (K)'], [3, 'djtr_num_tr', 'the number of days of transfer or restriction (L)']].forEach(function (x) {
+          if (c.outcome === x[0] && !has(x[1]) && !lost[x[1]]) { lost[x[1]] = true; say('error', 'both', 'Log', 'No column was found for ' + x[2] + '.' + ASK); }
+        });
+        if (c.outcome === 2 && !c.away && !lost.dafw_num_away) say('error', 'both', where, 'It is marked as a days-away case and the number of days away is 0 or empty.');
+        if (c.outcome === 3 && !c.restr && !lost.djtr_num_tr) say('error', 'both', where, 'It is marked as a transfer or restriction case and the number of those days is 0 or empty.');
         if (c.outcome === 3 && c.away) say('error', 'both', where, 'It has ' + c.away + ' days away but is marked as transfer or restriction. A case with days away belongs in column H.');
         if (c.outcome === 4 && (c.away || c.restr)) say('error', 'both', where, 'It is marked as other recordable but has days away or restricted. Such a case belongs in column H or I.');
         if (c.outcome === 1 && (c.away || c.restr)) say('warn', 'cases', where, 'A death case carries day counts. The case file takes 0 for both; the 300A totals keep the days in your log.');
@@ -404,15 +417,20 @@
 
         var dt = toDate(date, false, o.casesOnly ? 0 : year);
         c.date = conv(dt); c.n = dt.n;
-        if (!date) say('error', 'both', where, 'The date of the injury or illness is empty.');
+        if (!date) { if (!lost.date) say('error', 'both', where, 'The date of the injury or illness is empty.'); }
         else if (dt.y && dt.y !== year) say('error', 'both', where, 'The date ' + dt.v + ' is not in ' + year + '. A case stays on the log of the year it happened in.');
         if (o.casesOnly && get('year_of_filing') !== String(year)) say('error', 'cases', where, 'year_of_filing is "' + get('year_of_filing') + '" and the year chosen here is ' + year + '.');
-        if (!num) say('error', 'both', where, 'The case number is empty.');
+        if (!num) { if (!lost['case']) say('error', 'both', where, 'The case number is empty.'); }
         else if (e) { var key = e.name + '\n' + num; if (seen[key]) say('error', 'both', where, 'Case number ' + num + ' is used twice at this establishment (also in row ' + seen[key] + ').'); else seen[key] = row.line; }
         cases.push(c);
         if (e) e.cases.push(c);
       });
     }
+
+    // Days nobody can find would end up as 0 without a word.
+    if (L && !o.casesOnly && cases.length) [['dafw_num_away', 'days away from work (K)'], ['djtr_num_tr', 'days of transfer or restriction (L)']].forEach(function (x) {
+      if (!has(x[0]) && !lost[x[0]]) say('warn', 'both', 'Log', 'No column was found for the number of ' + x[1] + ', so they are counted as 0. If your log has one, choose it under "Which of your columns is which".');
+    });
 
     // 300A totals
     est.forEach(function (e) {
@@ -622,13 +640,14 @@
   var TOTAL_NAMES = ['G, deaths', 'H, cases with days away', 'I, cases with transfer or restriction', 'J, other recordable cases', 'K, days away', 'L, days of transfer or restriction', 'M1, injuries', 'M2, skin disorders', 'M3, respiratory conditions', 'M4, poisonings', 'M5, hearing loss', 'M6, all other illnesses'];
   function filled(s) { return POST_KEYS.some(function (k) { return String(s[k] || '').trim() !== ''; }); }
   // sites: [{establishment_name, ..., totals}], mode: 'log', 'type' (totals typed for each site) or 'none' (nobody was hurt anywhere).
+  // logMap: which column is which, when the visitor has chosen. s.form: {year, totals} of a Form 300A that was read for this site.
   // Built by the same code as the upload files; what only the upload needs is left out of the messages.
-  function postOnly(sites, mode, log, year) {
+  function postOnly(sites, mode, log, year, logMap) {
     var used = [], keys = mode === 'type' ? POST_KEYS.concat(TOTALS) : POST_KEYS;
     sites.forEach(function (s, i) { if (filled(s)) used.push({ s: s, i: i }); });
     if (!used.length) return { error: 'Fill in at least one site, or choose a file with your sites.' };
     if (mode === 'log' && !String(log || '').trim()) return { error: 'There is no log yet. Choose or paste it, type the totals instead, or say that no site had a case.' };
-    var r = build({ year: year, caseFor: 'none', log: mode === 'log' ? log : '', est: toCsv(keys, used.map(function (u) { var o = {}; keys.forEach(function (k) { var v = TOTALS.indexOf(k) >= 0 ? (u.s.totals || {})[k] : u.s[k]; o[k] = String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(); }); return o; })) });
+    var r = build({ year: year, caseFor: 'none', logMap: logMap, log: mode === 'log' ? log : '', est: toCsv(keys, used.map(function (u) { var o = {}; keys.forEach(function (k) { var v = TOTALS.indexOf(k) >= 0 ? (u.s.totals || {})[k] : u.s[k]; o[k] = String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(); }); return o; })) });
     if (r.error) return r;
     if (mode === 'log' && !r.logCases && !r.messages.some(function (m) { return m.level === 'error' && /^Log/.test(m.where); })) return { error: 'No case was found in the log. If nobody was hurt at any site, choose "No site had a recordable case".' };
     var msgs = r.messages.filter(function (m) { return (m.file === '300A' || m.file === 'both' || (m.level === 'fixed' && /spelled as in the list/.test(m.text))) && !/^establishment type|^number written/.test(m.text) && !(mode === 'none' && /filed with zeros/.test(m.text)); }).map(function (m) {
@@ -640,9 +659,20 @@
     var bare = mode === 'type' ? used.filter(function (u) { return TOTALS.every(function (k) { return String((u.s.totals || {})[k] === undefined ? '' : u.s.totals[k]).trim() === ''; }); }) : [];
     msgs = msgs.filter(function (m) { return mode !== 'type' || !/^No log and no totals/.test(m.text); });
     bare.forEach(function (u) { msgs.push({ level: 'error', where: u.s.establishment_name ? 'Establishment "' + String(u.s.establishment_name).trim() + '"' : 'Site ' + (u.i + 1), text: 'No totals are typed. Write 0 in each box where there were none.' }); });
+    // A form already filled in for this year against the log. The sheet is made from the log, so this is something to look into, not a stop.
+    var agree = 0, differ = [];
+    if (mode === 'log' && !msgs.some(function (m) { return m.level === 'error' && /^Log/.test(m.where); })) used.forEach(function (u, i) {
+      var f = u.s.form, n = 0, d = []; if (!f || +f.year !== +year) return;
+      TOTALS.forEach(function (k, j) { var v = toInt(f.totals[k]); if (v.err || v.v === '') return; n++; if (v.v !== r.establishments[i].t[k]) d.push('(' + TOTAL_NAMES[j] + ') ' + v.v + ' on the form, ' + r.establishments[i].t[k] + ' in the log'); });
+      if (d.length) differ.push({ level: 'warn', where: 'Establishment "' + r.establishments[i].name + '"', text: 'The Form 300A you chose and the log do not agree: ' + d.join('; ') + '. The sheet made here has the figures of the log. Find out which is right before anyone signs.' });
+      else if (n === TOTALS.length) agree++;
+    });
+    msgs = differ.concat(msgs);
     var errors = msgs.filter(function (m) { return m.level === 'error'; }).length;
-    return { messages: msgs, errors: errors, establishments: r.establishments, logCases: r.logCases, posting: errors ? [] : r.posting };
+    return { messages: msgs, errors: errors, agree: agree, differ: differ.length, establishments: r.establishments, logCases: r.logCases, posting: errors ? [] : r.posting };
   }
+  // The columns that the totals are counted from.
+  var COUNTED = LOG_FIELDS.filter(function (f) { return /^(establishment_name|case_number|date_of_incident|incident_description|incident_outcome|col_[GHIJM]\d?|dafw_num_away|djtr_num_tr|type_of_incident)$/.test(f[0]); });
   function siteFile(sites, year) {
     return toCsv(POST_HEAD, sites.filter(filled).map(function (s) { var o = {}; POST_KEYS.forEach(function (k, i) { o[POST_HEAD[i]] = String(s[k] || '').trim(); }); o.Year = year; return o; }));
   }
@@ -663,7 +693,11 @@
     POST_KEYS.forEach(function (k) { s[k] = f[k] || ''; });
     var cleared = old && !!(s.annual_average_employees || s.total_hours_worked);
     if (old) s.annual_average_employees = s.total_hours_worked = '';
-    else TOTALS.forEach(function (k) { if (f[k] !== undefined && f[k] !== '') s.totals[k] = f[k]; });
+    else {
+      TOTALS.forEach(function (k) { if (f[k] !== undefined && f[k] !== '') s.totals[k] = f[k]; });
+      // Kept apart, because the totals can be typed over.
+      if (Object.keys(s.totals).length) { s.form = { year: +year, totals: {} }; for (var t in s.totals) s.form.totals[t] = s.totals[t]; }
+    }
     return { site: s, cleared: cleared };
   }
   // OSHA's worksheet: all employees paid in all pay periods / number of pay periods, rounded up. A period with nobody on the payroll counts.
@@ -698,5 +732,5 @@
     ])
   };
 
-  return { SUMMARY: SUMMARY, CASES: CASES, TOTALS: TOTALS, POST_TEXT: POST_TEXT, EST_FIELDS: EST_FIELDS, LOG_FIELDS: LOG_FIELDS, parse: parse, readSheet: readSheet, guess: guess, toDate: toDate, toTime: toTime, toInt: toInt, toYes: toYes, toEin: toEin, toZip: toZip, toState: toState, toOutcome: toOutcome, toType: toType, clean: clean, personal: personal, build: build, check: check, toCsv: toCsv, countDays: countDays, rate: rate, ratesCsv: ratesCsv, POST_KEYS: POST_KEYS, TOTAL_NAMES: TOTAL_NAMES, postOnly: postOnly, siteFile: siteFile, sitesFrom: sitesFrom, toSite: toSite, averageEmployees: averageEmployees, hoursWorked: hoursWorked, SAMPLE: SAMPLE };
+  return { SUMMARY: SUMMARY, CASES: CASES, TOTALS: TOTALS, POST_TEXT: POST_TEXT, EST_FIELDS: EST_FIELDS, LOG_FIELDS: LOG_FIELDS, COUNTED: COUNTED, parse: parse, readSheet: readSheet, guess: guess, toDate: toDate, toTime: toTime, toInt: toInt, toYes: toYes, toEin: toEin, toZip: toZip, toState: toState, toOutcome: toOutcome, toType: toType, clean: clean, personal: personal, build: build, check: check, toCsv: toCsv, countDays: countDays, rate: rate, ratesCsv: ratesCsv, POST_KEYS: POST_KEYS, TOTAL_NAMES: TOTAL_NAMES, postOnly: postOnly, siteFile: siteFile, sitesFrom: sitesFrom, toSite: toSite, averageEmployees: averageEmployees, hoursWorked: hoursWorked, SAMPLE: SAMPLE };
 });

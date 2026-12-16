@@ -163,13 +163,18 @@
   }
   var GENERIC = /^((sheet|page|tab|table|log|form|osha|s|300a?|301|20\d\d|data|cases|injur(y|ies)|illness(es)?|and|of|\(?\d{1,2}\)?)[\s_\-.']*)+$/i;
   // books: [{file, sheets}] -> [{file, name, rows, site, year, cases, hiddenRows}], only sheets that hold a log
-  function logs(books) {
+  // loose: also sheets in which only some of the columns are known by their names; the visitor is asked for the rest.
+  function some(s) {
+    var t = s.rows.length && !look(s, A.EST_FIELDS) && !formOf(s.rows) ? A.readSheet(tsv(s.rows), A.LOG_FIELDS) : null, has = t && !t.error ? t.map : {};
+    return Object.keys(has).length >= 3 && (has.date_of_incident !== undefined || has.case_number !== undefined || has.incident_description !== undefined) && t.rows.length ? t : null;
+  }
+  function logs(books, loose) {
     var out = [];
     books.forEach(function (b) {
       b.sheets.forEach(function (s) {
         if (s.hidden) return;
-        var t = look(s, A.LOG_FIELDS); if (!t) return;
-        out.push({ file: b.file, name: s.name, rows: s.rows, table: t, hiddenRows: s.hiddenRows, year: yearOf(s), ownSite: t.map.establishment_name !== undefined, site: siteOn(s.rows.slice(0, t.first)) || (GENERIC.test(s.name) ? '' : s.name), cases: t.rows.filter(function (r) { return r.cells[t.map.case_number] && (r.cells[t.map.date_of_incident] || r.cells[t.map.incident_description]); }).length });
+        var t = look(s, A.LOG_FIELDS), strict = !!t; if (!t && loose) t = some(s); if (!t) return;
+        out.push({ file: b.file, name: s.name, rows: s.rows, table: t, hiddenRows: s.hiddenRows, year: yearOf(s), ownSite: t.map.establishment_name !== undefined, site: siteOn(s.rows.slice(0, t.first)) || (GENERIC.test(s.name) ? '' : s.name), cases: !strict ? t.rows.length : t.rows.filter(function (r) { return r.cells[t.map.case_number] && (r.cells[t.map.date_of_incident] || r.cells[t.map.incident_description]); }).length });
       });
     });
     out.forEach(function (l) { if (!l.site) l.site = books.length > 1 ? l.file.replace(/\.[^.]+$/, '') : ''; });

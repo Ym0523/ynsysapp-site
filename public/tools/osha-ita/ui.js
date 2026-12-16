@@ -52,6 +52,31 @@
       add(box, add(d, el('summary', fixedTitle + ' (' + order.length + ' kinds)'), ul));
     }
   }
+  // Which column is which. kept remembers the visitor's choices for as long as the headings stay the same.
+  function columnMap(kept, text, fields) {
+    var s = String(text || '').trim() ? window.OshaIta.readSheet(text, fields) : null; if (!s || s.error) { kept.sig = null; return undefined; }
+    var sig = s.head.join('\t'); if (kept.sig !== sig) { kept.sig = sig; kept.head = s.head; kept.map = s.map; }
+    return kept.map;
+  }
+  function drawColumns(box, title, prefix, kept, fields, names, fn) {
+    if (title) box.appendChild(el('h3', title));
+    var g = el('div', undefined, 'row'), sels = {};
+    fields.forEach(function (f) {
+      var id = prefix + f[0], l = el('label', f[1]), sel = el('select'), none = el('option', '(not in the sheet)'); l.htmlFor = id; sel.id = id; none.value = ''; sel.appendChild(none); sels[f[0]] = sel;
+      kept.head.forEach(function (h, i) { if (!h) return; var own = names.filter(function (n) { return n[0] === h; })[0], t = own ? own[1] : h, op = el('option', t.length > 60 ? t.slice(0, 57) + '...' : t); op.value = i; sel.appendChild(op); });
+      sel.value = kept.map[f[0]] === undefined ? '' : String(kept.map[f[0]]);
+      sel.addEventListener('change', function () {
+        if (sel.value === '') delete kept.map[f[0]]; else {
+          kept.map[f[0]] = +sel.value;
+          // One column, one meaning: it is taken from the line that had it. Only the site may also be something else, such as the place.
+          if (f[0] !== 'establishment_name') Object.keys(kept.map).forEach(function (k) { if (k !== f[0] && k !== 'establishment_name' && kept.map[k] === +sel.value) { delete kept.map[k]; if (sels[k]) sels[k].value = ''; } });
+        }
+        fn();
+      });
+      l.appendChild(sel); g.appendChild(l);
+    });
+    box.appendChild(g);
+  }
   function fail(out, text) { out.className = 'result error'; out.replaceChildren(el('p', text)); }
   // The year whose records are due: last year, except in December, when people get this year's ready.
   function dueYear() { var d = new Date(); return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1; }
@@ -84,5 +109,5 @@
     window.addEventListener('afterprint', done);
     document.title = 'OSHA 300A summary ' + sheets[0].year; box.hidden = false; document.body.classList.add('posting'); window.print();
   }
-  window.ItaUI = { el: el, add: add, button: button, list: list, table: table, download: download, files: files, messages: messages, fail: fail, dueYear: dueYear, printPosting: printPosting };
+  window.ItaUI = { el: el, add: add, button: button, list: list, table: table, download: download, files: files, messages: messages, columnMap: columnMap, drawColumns: drawColumns, fail: fail, dueYear: dueYear, printPosting: printPosting };
 })();

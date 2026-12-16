@@ -156,15 +156,16 @@
 <script src="/tools/osha-ita/ui.js"></script>
 <script>
 (function () {
-  var A = window.OshaIta, U = window.ItaUI, $ = function (i) { return document.getElementById(i); }, el = U.el, out = $('out'), maps = null;
+  var A = window.OshaIta, U = window.ItaUI, $ = function (i) { return document.getElementById(i); }, el = U.el, out = $('out'), kept = { est: { sig: null }, log: { sig: null } };
   $('year').value = U.dueYear();
   function build(keep) {
     var o = { est: $('est').value, log: $('log').value, year: $('year').value, caseFor: $('casefor').value, clean: $('clean').checked };
-    if (keep && maps) { o.estMap = maps.est; o.logMap = maps.log; }
+    // Choices made under "Which of your columns is which" stay until the headings change.
+    var was = kept.est.sig + '\n' + kept.log.sig; o.estMap = U.columnMap(kept.est, o.est, A.EST_FIELDS); o.logMap = U.columnMap(kept.log, o.log, A.LOG_FIELDS);
     var r = A.build(o);
-    if (!keep) { maps = null; $('mapbox').hidden = true; }
+    if (!keep || was !== kept.est.sig + '\n' + kept.log.sig) drawMaps();
     if (r.error) { U.fail(out, r.error); return; }
-    if (!keep) drawMaps(o);
+    if (r.messages.some(function (m) { return m.level === 'error' && m.where === 'Log'; })) $('mapbox').open = true;
     out.className = 'result'; out.replaceChildren();
     var n = r.establishments.length, file = [];
     if (r.summaryCsv) file.push(U.button('Download the 300A file', function () { U.download('osha-300a-' + o.year + '.csv', r.summaryCsv); }));
@@ -189,33 +190,20 @@
     out.appendChild(el('p', 'Made with the free tools at yodakiya.com/tools/osha-ita/', 'printonly credit'));
   }
   function forget() { found = []; drawSheets(); sums = []; drawForms(); note('estnote', ''); note('lognote', ''); }
-  function drawMaps(o) {
-    var box = $('maps'); box.replaceChildren(); maps = {};
-    [['est', 'Establishments', A.EST_FIELDS], ['log', 'Log', A.LOG_FIELDS]].forEach(function (p) {
-      var s = o[p[0]].trim() ? A.readSheet(o[p[0]], p[2]) : null; if (!s || s.error) return;
-      maps[p[0]] = s.map; box.appendChild(el('h3', p[1]));
-      var g = el('div', undefined, 'row');
-      p[2].forEach(function (f) {
-        if (/^total_(?!hours)/.test(f[0]) && s.map[f[0]] === undefined) return;
-        var id = 'm-' + p[0] + '-' + f[0], l = el('label', f[1]), sel = el('select'); l.htmlFor = id; sel.id = id;
-        var none = el('option', '(not in the sheet)'); none.value = ''; sel.appendChild(none);
-        s.head.forEach(function (h, i) { if (!h) return; var op = el('option', h.length > 60 ? h.slice(0, 57) + '...' : h); op.value = i; sel.appendChild(op); });
-        sel.value = s.map[f[0]] === undefined ? '' : String(s.map[f[0]]);
-        sel.addEventListener('change', function () { if (sel.value === '') delete maps[p[0]][f[0]]; else maps[p[0]][f[0]] = +sel.value; build(true); });
-        l.appendChild(sel); g.appendChild(l);
-      });
-      box.appendChild(g);
-    });
-    $('mapbox').hidden = false;
+  function drawMaps() {
+    var box = $('maps'); box.replaceChildren();
+    if (kept.est.sig !== null) U.drawColumns(box, 'Establishments', 'm-est-', kept.est, A.EST_FIELDS.filter(function (f) { return !/^total_(?!hours)/.test(f[0]) || kept.est.map[f[0]] !== undefined; }), A.EST_FIELDS, function () { build(true); });
+    if (kept.log.sig !== null) U.drawColumns(box, 'Log', 'm-log-', kept.log, A.LOG_FIELDS, A.LOG_FIELDS, function () { build(true); });
+    $('mapbox').hidden = kept.est.sig === null && kept.log.sig === null;
   }
   $('go').addEventListener('click', function () { build(); });
-  ['year', 'casefor', 'clean'].forEach(function (i) { $(i).addEventListener('change', function () { if ($('est').value.trim()) build(!!maps); }); });
+  ['year', 'casefor', 'clean'].forEach(function (i) { $(i).addEventListener('change', function () { if ($('est').value.trim()) build(true); }); });
   $('sample').addEventListener('click', function () { if (($('est').value + $('log').value).trim() && !window.confirm('Replace what you pasted with the made-up data?')) return; forget(); $('est').value = A.SAMPLE.est; $('log').value = A.SAMPLE.log; $('year').value = A.SAMPLE.year; build(); });
   $('blank').addEventListener('click', function () {
     var head = function (t) { return A.toCsv(A.parse(t).rows[0].map(function (h) { return '"' + h.replace(/"/g, '""') + '"'; }), []); };
     U.download('establishments-blank.csv', head(A.SAMPLE.est)); setTimeout(function () { U.download('300-log-blank.csv', head(A.SAMPLE.log)); }, 400);
   });
-  $('clear').addEventListener('click', function () { $('est').value = ''; $('log').value = ''; forget(); maps = null; $('mapbox').hidden = true; out.className = 'result'; out.replaceChildren(el('p', 'Cleared.')); });
+  $('clear').addEventListener('click', function () { $('est').value = ''; $('log').value = ''; forget(); kept.est = { sig: null }; kept.log = { sig: null }; $('mapbox').hidden = true; out.className = 'result'; out.replaceChildren(el('p', 'Cleared.')); });
 
   // ---------- files ----------
   var X = window.ItaXlsx, found = [], sums = [];
@@ -283,11 +271,12 @@
   U.files($('logfile'), function (err, books) {
     if (err) { note('lognote', err, true); return; }
     if (books.length === 1 && !books[0].book) { found = []; drawSheets(); $('log').value = books[0].text; note('lognote', 'Read ' + books[0].file + '.'); return; }
-    var l = X.logs(books), y = +$('year').value;
+    var l = X.logs(books), y = +$('year').value, strange = '';
     if (!l.length && !$('est').value.trim() && fromForms(books)) { note('lognote', 'There is no 300 log in this file. Its Form 300A was taken for the list of sites above.', true); return; }
+    if (!l.length && (l = X.logs(books, true)).length) strange = ' Not all of its column names are known. Press "Build the files", then say which column is which under the result.';
     if (!l.length) { note('lognote', 'No sheet in ' + books.map(function (b) { return b.file; }).join(', ') + ' looks like a 300 log. It needs column names such as Case number, Date of injury and Description.', true); return; }
     found = l; l.forEach(function (x) { x.use = !x.year || x.year === y; if (l.length === 1) x.site = ''; });
-    drawSheets(); compose();
+    drawSheets(); compose(); if (strange) note('lognote', $('lognote').textContent.replace(' Now press "Build the files".', '') + strange, true);
     if (!$('est').value.trim()) { if (!fromList(books)) fromForms(books); }
   });
 })();
