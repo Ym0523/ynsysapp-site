@@ -73,7 +73,8 @@ function draw(move){
       h('ol',{},h('li',{},h('b',{},'強みから読む'),'周りが助かっている行動を、先に話します。'),
         h('li',{},h('b',{},'差を話す'),'点の高い低いより、見え方の違いを話題にします。'),
         h('li',{},h('b',{},'次を1つ決める'),'本人が、自分の言葉で書きます。')),
-      h('button',{type:'button',class:'btn',onclick:()=>print()},'印刷・PDFに保存')));
+      h('button',{type:'button',class:'btn',onclick:()=>print()},'印刷・PDFに保存'),
+      h('p',{class:'r-want'},'自分の会社でも使ってみたい方へ。',h('a',{href:'../index.html#news'},'正式に始まったら知らせてもらう'))));
   if(move){const t=app.querySelector('.sheet h1');t.focus({preventScroll:true});scrollTo(0,0)}
 }
 addEventListener('hashchange',()=>draw(true));

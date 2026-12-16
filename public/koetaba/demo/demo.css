@@ -278,3 +278,4 @@ body.r-page :focus-visible{outline-color:var(--orange)}
   .two,.says li,.next,.plot,.groups{break-inside:avoid}
   .next textarea::placeholder{color:transparent}
 }
+.r-want{margin-top:22px;font-size:15px}.r-want a{display:inline-block;padding:8px 0;font-weight:700}
