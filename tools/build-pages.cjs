@@ -306,7 +306,8 @@ pages.push(page({
       <div class="feature reveal"><h3>お客様向けの表示</h3><p>店内のモニターに料金表や会計の内容、利用時間を表示できます。英語の併記にも対応しています。</p></div>
       <div class="feature reveal"><h3>レシート・ドロワ</h3><p>レシートプリンタやキャッシュドロワとつないで使えます。</p></div>
     </div>
-    <div class="more-links reveal"><a href="/demo/pos/index.html" target="_blank" rel="noopener">▶ レジのデモを開く（時間制のお店の例）</a></div>
+    <div class="more-links reveal"><a href="/demo/register/index.html" target="_blank" rel="noopener">▶ レジのデモを開く（商品を売るお店の例）</a><a href="/demo/pos/index.html" target="_blank" rel="noopener">▶ レジのデモを開く（時間制のお店の例）</a></div>
+    <p class="note reveal">どちらも架空のお店です。会計や在庫の動きを、実際に触って試せます。入れた内容は、ほかの人には見えません。</p>
     ${LP.pos.screens}
   </div>
 </section>
