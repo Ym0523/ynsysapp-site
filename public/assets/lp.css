@@ -163,3 +163,9 @@ main h1, main h2 { text-wrap: balance; }
 .lp-tags a { color: var(--brand); text-underline-offset: 4px; text-decoration-color: var(--accent); }
 main .more-links a[href^="/demo/"] { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 24px; border-radius: 999px; border: 2px solid var(--brand); background: var(--paper); font-size: 15px; text-decoration: none; }
 main .more-links a[href^="/demo/"]:hover { background: var(--brand); color: #fff; }
+
+/* 業務システム */
+.worries.gyomu .worry img { aspect-ratio: 1; object-fit: contain; }
+.steps3.gyomu .shot { height: auto; aspect-ratio: 4 / 3; }
+.screens.one { grid-template-columns: 1fr; margin-top: 0; }
+.demo-links { display: flex; flex-wrap: wrap; gap: 12px; }

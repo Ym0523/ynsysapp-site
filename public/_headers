@@ -39,6 +39,8 @@
   Cache-Control: no-cache
 /mujin/*
   Cache-Control: no-cache
+/gyomu-system/*
+  Cache-Control: no-cache
 /faq/*
   Cache-Control: no-cache
 /assets/*

@@ -1,4 +1,4 @@
-// サービスページ（/homepage/ /line-yoyaku/ /pos/ /faq/）を生成する。
+// サービスページ（/homepage/ /line-yoyaku/ /pos/ /gyomu-system/ /faq/）を生成する。
 // ヘッダーとフッターは public/index.html から切り出して使うので、トップを直したらこれを実行し直す。
 //   node tools/build-pages.cjs
 const fs = require('fs');
@@ -345,6 +345,22 @@ ${LP.pos.after}
 ${CTA_BAND('今のレジ、お店のやり方に合っていますか？', '会計の流れを伺って、合う形をご提案します。')}`,
 }));
 
+// ===== 業務システム =====
+pages.push(page({
+  slug: 'gyomu-system',
+  title: '業務システム開発｜案件・見積・予定・請求をひとつに 初期5万円〜｜よだき屋',
+  description: '工事・設備・清掃など、現場のある会社の業務システムを宮崎で開発。問い合わせ、見積、人と車の予定、現場のスマホ報告、請求、入金までをひとつにまとめます。初期5万円〜・月額3,000円〜。実際に動くデモもご覧いただけます。',
+  crumb: '業務システム開発',
+  h1: '<span class="nb">業務システム開発</span>',
+  lead: '見積はExcel、予定はホワイトボード、請求は別のソフト。分かれている仕事をひとつにまとめて、事務所でも現場でも同じ内容を見られるようにします。',
+  ld: [service('業務システム開発', 'https://yodakiya.com/gyomu-system/', '工事・設備・清掃など現場のある会社向けの、案件・見積・予定・請求・入金を管理する業務システムの開発。', {
+    offers: { '@type': 'Offer', name: '業務システム開発', price: '50000', priceCurrency: 'JPY', description: '初期5万円〜・月額3,000円〜。内容によりお見積り。' } }), LP.faqLd(LP.gyomu.faqs)],
+  visual: LP.gyomu.hero, tags: LP.gyomu.tags,
+  body: `${LP.gyomu.body}
+
+${CTA_BAND('「このExcelを何とかしたい」からで大丈夫です', '今の仕事の流れを伺って、合う形をご提案します。')}`,
+}));
+
 // ===== FAQ =====
 const faqs = [
   ['宮崎県内ならどこでも対応していますか？', 'はい。宮崎市・延岡市・都城市・日向市など、宮崎県全域でお受けしています。打ち合わせは対面・オンライン（ビデオ通話）のどちらでも大丈夫です。'],
@@ -378,7 +394,7 @@ ${faqs.map(([q, a]) => `      <details class="reveal"><summary>${q}</summary><p>
 ${CTA_BAND('ほかにも気になることがあれば', 'LINEなら、写真や画面のスクリーンショットを送りながら相談できます。')}`,
 }));
 
-const slugs = ['homepage', 'line-yoyaku', 'pos', 'faq'];
+const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'faq'];
 pages.forEach((html, i) => {
   const dir = path.join(PUB, slugs[i]);
   fs.mkdirSync(dir, { recursive: true });

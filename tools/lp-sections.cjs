@@ -237,4 +237,5 @@ ${faq(posFaqs)}`,
 };
 
 const faqLd = (items) => ({ '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
-module.exports = { line, pos, faqLd };
+const gyomu = require('./gyomu-sections.cjs')({ img, head, faq, flow }); // 業務システム
+module.exports = { line, pos, gyomu, faqLd };
