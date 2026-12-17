@@ -354,7 +354,7 @@ pages.push(page({
   crumb: '業務システム開発',
   h1: '<span class="nb">業務システム開発</span>',
   lead: '見積はExcel、予定はホワイトボード、請求は別のソフト。分かれている仕事をひとつにまとめて、事務所でも現場でも同じ内容を見られるようにします。',
-  ld: [service('業務システム開発', 'https://yodakiya.com/gyomu-system/', '工事・設備・清掃など現場のある会社向けの、案件・見積・予定・請求・入金を管理する業務システムの開発。', {
+  ld: [service('業務システム開発', 'https://yodakiya.com/gyomu-system/', '業種を問わない、会社やお店向けの業務システムの開発。案件・見積・予定・請求・入金の管理など。', {
     offers: { '@type': 'Offer', name: '業務システム開発', price: '50000', priceCurrency: 'JPY', description: '初期5万円〜・月額3,000円〜。内容によりお見積り。' } }), LP.faqLd(LP.gyomu.faqs)],
   visual: LP.gyomu.hero, tags: LP.gyomu.tags,
   body: `${LP.gyomu.body}
