@@ -35,10 +35,6 @@
   Cache-Control: no-cache
 /faq/*
   Cache-Control: no-cache
-/tools/*
-  Cache-Control: no-cache
-/knitting/*
-  Cache-Control: no-cache
 /assets/*
   Cache-Control: public, max-age=300
 /shukketsu/
