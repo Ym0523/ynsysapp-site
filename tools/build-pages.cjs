@@ -3,10 +3,11 @@
 //   node tools/build-pages.cjs
 const fs = require('fs');
 const path = require('path');
+const LP = require('./lp-sections.cjs'); // LINE予約・レジのページに足す部分
 const PUB = path.join(__dirname, '..', 'public');
 const index = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
 const cut = (a, b) => { const i = index.indexOf(a); const j = index.indexOf(b, i); if (i < 0 || j < 0) throw new Error('not found: ' + a); return index.slice(i, j + b.length); };
-const HEADER = cut('<header>', '</header>');
+const HEADER = cut('<header>', '</header>').replace('href="#contact"', 'href="/#contact"'); // フォームはトップにしかない
 const FOOTER = cut('<footer>', '</footer>');
 const LINE = 'https://lin.ee/w3bAPYd';
 const BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.8-3.4 7.9-5.8C21.4 14.4 22 12.8 22 11c0-4.4-4.5-8-10-8z"/></svg>';
@@ -23,7 +24,7 @@ const CTA_BAND = (title, sub) => `<section>
   </div>
 </section>`;
 
-function page({ slug, title, description, crumb, h1, lead, body, ld = [] }) {
+function page({ slug, title, description, crumb, h1, lead, body, ld = [], visual = '', tags = '' }) {
   const url = `https://yodakiya.com/${slug}/`;
   const graph = [
     { '@type': 'BreadcrumbList', itemListElement: [
@@ -56,19 +57,19 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css">${visual ? '\n<link rel="stylesheet" href="/assets/lp.css">' : ''}
 </head>
 <body>
 
 ${HEADER}
 
 <main>
-<section class="page-hero">
-  <div class="wrap">
+<section class="page-hero${visual ? ' lp-hero' : ''}">
+  <div class="wrap">${visual ? '\n    <div class="lp-hero-grid">\n    <div>' : ''}
     <p class="breadcrumb"><a href="/">よだき屋</a> ／ ${crumb}</p>
     <h1>${h1}</h1>
     <p class="lead">${lead}</p>
-    ${CTA}
+    ${tags ? tags + '\n    ' : ''}${CTA}${visual ? '\n    </div>\n    ' + visual + '\n    </div>' : ''}
   </div>
 </section>
 
@@ -220,13 +221,16 @@ ${CTA_BAND('ホームページのこと、まずは気軽にご相談くださ�
 pages.push(page({
   slug: 'line-yoyaku',
   title: 'LINE予約システム｜宮崎のサロン・飲食店向け 月3,000円〜｜よだき屋',
-  description: 'お客様はLINEから予約、お店はスマホで確認。宮崎のサロン・飲食店向けのLINE予約システムです。初期0円・月額3,000円〜。電話に出られない時間の予約を逃しません。実際に動くデモもご覧いただけます。',
+  description: 'お客様はLINEから予約、お店はスマホで確認。宮崎のサロン・飲食店向けのLINE予約システムです。初期0円・月額3,000円〜。電話に出られない時間の予約を逃しません。LINE公式アカウントの構築・設定・運用相談も。実際に動くデモもご覧いただけます。',
   crumb: 'LINE予約システム',
   h1: 'LINE予約システム<br>（サロン・飲食店向け）',
   lead: 'お客様はいつものLINEから空き状況を見て予約、お店はスマホで予約を確認・承認。施術中や調理中で電話に出られない時間の予約も逃しません。',
   ld: [service('LINE予約システム', 'https://yodakiya.com/line-yoyaku/', 'LINE公式アカウントから予約できる、サロン・飲食店向けの予約システム。', {
-    offers: { '@type': 'Offer', name: 'LINE予約システム', price: '3000', priceCurrency: 'JPY', description: '初期0円・月額3,000円〜。内容によりお見積り。' } })],
-  body: `<section>
+    offers: { '@type': 'Offer', name: 'LINE予約システム', price: '3000', priceCurrency: 'JPY', description: '初期0円・月額3,000円〜。内容によりお見積り。' } }), LP.faqLd(LP.line.faqs)],
+  visual: LP.line.hero, tags: LP.line.tags,
+  body: `${LP.line.before}
+
+<section>
   <div class="wrap">
     <div class="eyebrow reveal">できること</div>
     <h2 class="reveal">できること</h2>
@@ -242,6 +246,8 @@ pages.push(page({
   </div>
 </section>
 
+${LP.line.kinds}
+
 <section style="background:var(--bg-soft)">
   <div class="wrap">
     <div class="eyebrow reveal">デモ</div>
@@ -250,8 +256,11 @@ pages.push(page({
       <p>架空のサロン「ひだまり」で、お客様のスマホ画面とお店の管理画面を並べて表示します。左で予約すると、右の予約一覧に届きます。</p>
       <div class="more-links"><a href="/demo/salon/both.html" target="_blank" rel="noopener">▶ LINE予約のデモを開く</a></div>
     </div>
+    ${LP.line.demoFood}
   </div>
 </section>
+
+${LP.line.oa}
 
 <section>
   <div class="wrap">
@@ -261,10 +270,12 @@ pages.push(page({
       <tr><th>初期費用</th><td><b>0円〜</b></td></tr>
       <tr><th>月額</th><td><b>3,000円〜</b><br>予約システム・サーバー・保守を含みます。</td></tr>
       <tr><th>追加機能</th><td>会計・売上、カルテ、口コミ受付、飲食店の席管理などは、内容に合わせてお見積りします。</td></tr>
-    </table>
+${LP.line.priceRow}    </table>
     <p class="note">※ LINE公式アカウントはお店のものをそのまま使います（お持ちでなければ作成からお手伝いします）。</p>
   </div>
 </section>
+
+${LP.line.after}
 
 ${CTA_BAND('予約の電話、取りこぼしていませんか？', '今の予約の受け方を伺って、合う形をご提案します。')}`,
 }));
@@ -275,11 +286,14 @@ pages.push(page({
   title: 'レジ（POS）・QRオーダー｜宮崎のお店向け 初期10万円〜｜よだき屋',
   description: '宮崎のお店向けのレジ（POS）とQRオーダー。時間で料金が決まるお店のタブレットレジや、席のQRコードからスマホで注文できるQRオーダー＋ハンディ＋レジをつくります。初期10万円〜。デモあり。',
   crumb: 'レジ（POS）・QRオーダー',
-  h1: 'レジ（POS）・QRオーダー',
+  h1: '<span class="nb">レジ（POS）・</span><span class="nb">QRオーダー</span>',
   lead: 'お店のやり方に合わせたレジをつくります。時間で料金が決まるお店のタブレットレジや、飲食店のQRオーダーなど、既製品では合わなかった部分を形にします。',
   ld: [service('レジ（POS）・QRオーダー', 'https://yodakiya.com/pos/', '店舗向けのタブレットレジ（POS）とQRオーダーの開発・運用。', {
-    offers: { '@type': 'Offer', name: 'レジ（POS）', price: '100000', priceCurrency: 'JPY', description: '初期10万円〜・月額5,000円〜。内容によりお見積り。' } })],
-  body: `<section>
+    offers: { '@type': 'Offer', name: 'レジ（POS）', price: '100000', priceCurrency: 'JPY', description: '初期10万円〜・月額5,000円〜。内容によりお見積り。' } }), LP.faqLd(LP.pos.faqs)],
+  visual: LP.pos.hero, tags: LP.pos.tags,
+  body: `${LP.pos.before}
+
+<section style="background:var(--bg-soft)">
   <div class="wrap">
     <div class="eyebrow reveal">レジ（POS）</div>
     <h2 class="reveal">時間で料金が決まるお店のレジ</h2>
@@ -293,10 +307,13 @@ pages.push(page({
       <div class="feature reveal"><h3>レシート・ドロワ</h3><p>レシートプリンタやキャッシュドロワとつないで使えます。</p></div>
     </div>
     <div class="more-links reveal"><a href="/demo/pos/index.html" target="_blank" rel="noopener">▶ レジのデモを開く</a></div>
+    ${LP.pos.screens}
   </div>
 </section>
 
-<section style="background:var(--bg-soft)">
+${LP.pos.stock}
+
+<section>
   <div class="wrap">
     <div class="eyebrow reveal">QRオーダー</div>
     <h2 class="reveal">飲食店のQRオーダー＋ハンディ＋レジ</h2>
@@ -306,11 +323,12 @@ pages.push(page({
       <div class="feature reveal"><h3>ハンディも併用</h3><p>スタッフのスマホを注文端末として使えます。QRとハンディの注文が同じ伝票にまとまります。</p></div>
       <div class="feature reveal"><h3>厨房とレジに直送</h3><p>注文は厨房の伝票とレジの会計にそのまま届き、会計の呼び出しも一目で分かります。</p></div>
     </div>
+    ${LP.pos.qrSteps}
     <div class="more-links reveal"><a href="/demo/qr/index.html" target="_blank" rel="noopener">▶ QRオーダーのデモを開く</a></div>
   </div>
 </section>
 
-<section>
+<section style="background:var(--bg-soft)">
   <div class="wrap">
     <div class="eyebrow reveal">料金</div>
     <h2 class="reveal">料金の目安</h2>
@@ -321,6 +339,8 @@ pages.push(page({
     <p class="note">※ 料金のルールや台数・席数、必要な機器によって変わります。今の会計の流れを伺ってお見積りします。</p>
   </div>
 </section>
+
+${LP.pos.after}
 
 ${CTA_BAND('今のレジ、お店のやり方に合っていますか？', '会計の流れを伺って、合う形をご提案します。')}`,
 }));

@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>飲食店のLINE予約（デモ）｜よだき屋</title>
+<style>
+  :root{
+    --ink:#241d18; --sub:#7a6f66; --line:#e8ddd2; --bg:#f4efe8; --card:#fff;
+    --accent:#b5322a; --accent-d:#8f231d; --gold:#c08a3e; --charcoal:#1c1613;
+    --ok:#2f7d57; --okbg:#e7f3ec; --busy:#c0392b; --busybg:#fbe7e4;
+    --gray:#b8b0aa; --graybg:#efeae6; --pend:#b07d18; --pendbg:#fbf1d6;
+    --buf:#f2d0af; --shadow:0 1px 3px rgba(40,25,15,.08),0 6px 18px rgba(40,25,15,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+  .mincho{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+  .wrap{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:56px}
+  .store .wrap{max-width:980px}
+  header.app{background:linear-gradient(180deg,#241b16,#1a1310);color:#f6efe7;padding:15px 18px 16px;
+    display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;border-bottom:2px solid var(--gold)}
+  header.app .logo{font-size:20px;font-weight:700;letter-spacing:.08em;line-height:1.15}
+  header.app .logo .k{color:var(--gold);font-size:12px;letter-spacing:.14em;display:block;font-weight:600;font-family:-apple-system,sans-serif}
+  header.app .tag{font-size:10px;color:#cabaac;margin-left:auto;border:1px solid #4a3d34;padding:3px 9px;border-radius:20px;white-space:nowrap;align-self:flex-start}
+  main{padding:16px}
+  h2.step{font-size:18px;margin:2px 0 14px;font-weight:700}
+  .sub{color:var(--sub);font-size:13px;line-height:1.5}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .btn{display:block;width:100%;border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:700;
+    background:linear-gradient(180deg,var(--accent),var(--accent-d));color:#fff;cursor:pointer;
+    box-shadow:0 2px 6px rgba(143,35,29,.28);transition:transform .05s,box-shadow .15s}
+  .btn:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(143,35,29,.3)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+  .btn.sm{padding:9px 13px;font-size:14px;width:auto;display:inline-block;box-shadow:none}
+  .btn:disabled{background:#d8d0c9;color:#fff;cursor:not-allowed;box-shadow:none}
+  .row{display:flex;gap:8px}
+  /* steps progress */
+  .steps{display:flex;gap:5px;margin-bottom:14px}
+  .steps .s{flex:1;height:4px;border-radius:3px;background:var(--line)}
+  .steps .s.on{background:var(--accent)}
+  .steps .s.fin{background:var(--gold)}
+  /* home */
+  .hero{text-align:center;padding:22px 10px 6px}
+  .hero .em{font-size:40px}
+  .hero h1{font-size:26px;margin:6px 0 2px;letter-spacing:.06em}
+  .hero .k{color:var(--gold);font-size:12px;letter-spacing:.2em;font-weight:600}
+  .home-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);
+    background:#fff;border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer;box-shadow:var(--shadow)}
+  .home-btn .ic{font-size:26px;width:46px;height:46px;border-radius:12px;background:#fbeeeb;display:flex;align-items:center;justify-content:center}
+  .home-btn b{font-size:16px;display:block}
+  .home-btn .d{font-size:12px;color:var(--sub)}
+  .home-btn .ar{margin-left:auto;color:var(--gray);font-size:20px}
+  .stepper{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0}
+  .stepper button{width:56px;height:56px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:26px;cursor:pointer;box-shadow:var(--shadow);color:var(--accent)}
+  .stepper .num{font-size:36px;font-weight:800;min-width:100px;text-align:center}
+  .stepper .num small{font-size:15px;font-weight:600;color:var(--sub)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:22px;padding:9px 17px;cursor:pointer;font-size:15px}
+  .chip.on{border-color:var(--accent);background:#fbeeeb;color:var(--accent);font-weight:700}
+  .note{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5}
+  .warn{background:#fff6ef;border:1px solid #f0d5bd;color:#8a4b16;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.5}
+  /* matrix */
+  .mathead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+  .mathead b{font-size:14px}
+  table.mat{width:100%;border-collapse:separate;border-spacing:3px;font-size:13px}
+  table.mat th,table.mat td{text-align:center;padding:0}
+  table.mat th{color:var(--sub);font-weight:600;padding:2px 0 5px;font-size:11px;line-height:1.25}
+  table.mat td .cell{height:40px;display:flex;align-items:center;justify-content:center;font-size:17px;border-radius:9px}
+  table.mat td.t{color:var(--sub);font-weight:700;font-size:11px}
+  .c-ok{color:var(--ok);cursor:pointer;font-weight:800;background:var(--okbg);border:1px solid #cfe8da}
+  .c-ok:active{background:#d3ecdd}
+  .c-ok.sel{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 6px rgba(47,125,87,.35)}
+  .c-few{color:#b07d18;background:#fbf1d6;border:1px solid #e7d9a8;cursor:pointer;font-weight:800}
+  .c-few:active{background:#f6e7bd}
+  .c-few.sel{background:#b07d18;color:#fff;border-color:#b07d18;box-shadow:0 2px 6px rgba(176,125,24,.35)}
+  .c-busy{color:var(--busy);background:var(--busybg);font-weight:600}
+  .c-off{color:#cbc3bb;background:#f1ece7}
+  .legend{font-size:11px;color:var(--sub);margin-top:10px;display:flex;gap:14px;flex-wrap:wrap}
+  .opt{border:1.5px solid var(--line);border-radius:13px;padding:13px 15px;margin-bottom:9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#fff}
+  .opt.on{border-color:var(--accent);background:#fbeeeb;box-shadow:0 2px 8px rgba(181,50,42,.12)}
+  .opt .min{color:var(--gold);font-size:14px;font-weight:700;white-space:nowrap;margin-left:10px}
+  label.fld{display:block;margin-bottom:12px;font-size:13px;color:var(--sub);font-weight:600}
+  label.fld input,label.fld textarea{width:100%;margin-top:5px;padding:12px;border:1.5px solid var(--line);border-radius:11px;font-size:16px;font-family:inherit;color:var(--ink)}
+  label.fld input:focus,label.fld textarea:focus,select.sel:focus{outline:none;border-color:var(--accent)}
+  .agree{display:flex;gap:9px;align-items:flex-start;font-size:13px;margin:6px 0 12px}
+  .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px;gap:10px}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:700;text-align:right}
+  .done{text-align:center;padding:26px 10px}
+  .done .big{font-size:52px;color:var(--ok)}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+  .b-pend{background:var(--pendbg);color:var(--pend)}
+  .b-conf{background:var(--okbg);color:var(--ok)}
+  .b-done{background:var(--graybg);color:var(--sub)}
+  .b-cancel{background:#f3f3f3;color:#aaa}
+  .myres{border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:10px;background:#fff;box-shadow:var(--shadow)}
+  .demobar{position:fixed;bottom:0;left:0;right:0;background:rgba(20,15,12,.94);color:#c9bbae;font-size:11px;
+    display:flex;justify-content:center;align-items:center;gap:8px;padding:7px;z-index:40;backdrop-filter:blur(4px)}
+  .demobar button{background:#3a302a;color:#f0e6dc;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;font-size:12px;font-weight:600}
+  .demobar button.on{background:var(--accent);color:#fff}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;background:#241b16;color:#fff;
+    padding:12px 18px;border-radius:11px;font-size:14px;z-index:120;opacity:0;transition:.25s;pointer-events:none;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  .toast.show{opacity:1}
+  /* store */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;cursor:pointer;font-size:14px;font-weight:600}
+  .tab.on{background:var(--charcoal);color:#fff;border-color:var(--charcoal)}
+  .tab.dim{color:#c7bfb7;cursor:not-allowed;background:#f1ece7;border-style:dashed}
+  .sec-title{font-weight:700;margin:8px 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .cnt{background:var(--accent);color:#fff;border-radius:20px;font-size:12px;padding:1px 8px}
+  .led{border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:9px;background:#fff;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow)}
+  .led.pend{border-left:4px solid var(--pend)}
+  .led.conf{border-left:4px solid var(--ok)}
+  .led .time{font-weight:800;font-size:16px;min-width:52px}
+  .led .who{flex:1}
+  .led .who .m{font-size:12px;color:var(--sub);margin-top:2px}
+  .led .tbl{font-size:12px;color:#2f5568;background:#eaf1f5;border-radius:6px;padding:3px 8px;font-weight:700;white-space:nowrap}
+  .src{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  /* timeline */
+  .tlwrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--shadow)}
+  table.tl{border-collapse:collapse;font-size:12px;min-width:780px}
+  table.tl th,table.tl td{border:1px solid #efe6dc;padding:0}
+  table.tl th{background:#faf6f2;color:var(--sub);font-weight:700;padding:6px 0;font-size:11px;width:52px}
+  table.tl th.rowh,table.tl td.rowh{width:64px;background:#f7f1ea;color:var(--ink);font-weight:700;text-align:center;font-size:12px;position:sticky;left:0;z-index:2}
+  table.tl td{height:36px}
+  table.tl td .blk{height:36px}
+  .occ{background:linear-gradient(180deg,#c0392b,#a82f22)}
+  .occ.combine{background:linear-gradient(180deg,#8e44ad,#763a90)}
+  .bufc{background:repeating-linear-gradient(45deg,var(--buf),var(--buf) 6px,#f6dcc0 6px,#f6dcc0 12px)}
+  .offc{background:#f1ece7}
+  .freec{cursor:pointer}
+  .freec:hover{background:#fff5ec}
+  .tlcell{position:relative}
+  .tllabel{position:absolute;left:4px;top:9px;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+  .modal{position:fixed;inset:0;background:rgba(20,14,10,.48);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal .box{background:#fff;border-radius:16px;padding:20px;max-width:460px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  .hide{display:none!important}
+  select.sel{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:11px;font-size:16px;margin-top:5px;background:#fff;color:var(--ink)}
+  .pill{display:inline-block;font-size:12px;background:#eaf1f5;color:#2f5568;border-radius:6px;padding:3px 9px;margin:2px 4px 2px 0}
+  .gray-panel{background:#f4f0ec;border:1px dashed var(--line);border-radius:13px;padding:20px;text-align:center;color:var(--sub);font-size:13px}
+  /* calendar */
+  table.cal{border-collapse:collapse;width:100%;min-width:640px}
+  table.cal th{padding:6px 0;color:var(--sub);font-weight:700;font-size:12px;border-bottom:1px solid var(--line)}
+  table.cal td{border:1px solid var(--line);vertical-align:top;height:64px;width:12%;padding:4px 4px 3px;cursor:pointer;background:#fff}
+  table.cal td.out{background:#f7f3ee}
+  table.cal td.calcell:hover{background:#fff6ec}
+  .cal .cd{font-weight:800;font-size:14px}
+  .cal .ch{font-size:10px;color:var(--sub);margin-top:3px;line-height:1.2}
+  .cal .cl{color:var(--busy);font-weight:800}
+  .cal .hol{font-size:9px;margin-top:1px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal .ovdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-left:4px;vertical-align:middle}
+  .cal td.pubcell{width:104px;text-align:center;background:#faf6f2;cursor:default;vertical-align:middle}
+  table.cal.ledcal td{width:14%;height:60px}
+  .daycount{font-size:16px;font-weight:800;color:var(--ok);margin-top:4px}
+  .pendtag{font-size:9px;color:#fff;background:var(--pend);border-radius:6px;padding:1px 5px;margin-top:3px;display:inline-block}
+  .occ.pend{background:linear-gradient(180deg,#e0a52a,#c88f1e)}
+  .apick{background:#d7f0e1;cursor:pointer}
+  .apick:hover{background:#bfe6cf}
+  .apick.sel2{background:#bce4cd}
+  .tlcell.addok{background:var(--okbg);cursor:pointer}
+  .tlcell.addok:hover{background:#d3ecdd}
+  .tlcell.addok .blk,.tlcell.apick .blk{display:flex;align-items:center;justify-content:center;height:36px}
+  .tlcell .ok{color:var(--ok);font-weight:800;font-size:15px}
+  .tlcell.occ .blk.occblk{display:flex;align-items:center;height:36px;overflow:hidden}
+  .tlname{color:#fff;font-weight:700;font-size:11px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  table.cal.ledcal td.unpub{background:#eceae7}
+  table.cal.ledcal td.unpub .cd{opacity:.5}
+  table.cal.ledcal td.unpub .daycount,table.cal.ledcal td.unpub .ch{opacity:.55}
+  .unpubtag{font-size:8px;color:#fff;background:#b3aaa2;border-radius:5px;padding:1px 5px;margin-top:3px;display:inline-block}
+  .lg{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px}
+  body.framed .demobar{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<div class="demobar">
+  <span style="align-self:center">デモ切替:</span>
+  <button id="dm-c" onclick="go('')">お客様（LINE）</button>
+  <button id="dm-s" onclick="go('store')">店舗管理</button>
+</div>
+
+<script>
+if(window.self!==window.top)document.body.classList.add("framed");
+/* =========================================================
+   1) キャパ計算エンジン（capacity.js のブラウザ移植・純ロジック）
+   ========================================================= */
+const DEFAULT_CONFIG = {
+  tables:[
+    {id:"A1",type:"table4",capacity:4},{id:"A2",type:"table4",capacity:4},
+    {id:"A3",type:"table4",capacity:4},{id:"A4",type:"table4",capacity:4},
+    {id:"B1",type:"table6",capacity:6},{id:"B2",type:"table6",capacity:6},
+    {id:"B3",type:"table6",capacity:6},{id:"C1",type:"table8",capacity:8},
+  ],
+  businessHours:[{open:"17:00",close:"24:00"}], // 17:00〜翌0:00（深夜0時は24:00で表現＝同日扱い）
+  closedWeekdays:[0], closedDates:[], // 日曜定休
+  turnMinutes:120, cleanupBufferMinutes:30,
+  allowCombine:true, slotMinutes:30,
+  dayOverrides:{},   // "YYYY-MM-DD"→{closed:true} または {closed:false,open,close}（祝日等の個別上書き）
+  publishedWeeks:[], // 客に公開済みの週（月曜始まりの週開始日の配列）
+};
+// 日本の祝日（2026年・デモ用にハードコード。実運用は内閣府の祝日CSV等で毎年更新する）
+const HOLIDAYS={
+  "2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日",
+  "2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日",
+  "2026-05-05":"こどもの日","2026-05-06":"振替休日","2026-07-20":"海の日","2026-08-11":"山の日",
+  "2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日",
+  "2026-11-03":"文化の日","2026-11-23":"勤労感謝の日",
+};
+function isHoliday(d){return !!HOLIDAYS[d];}
+// 平日=黒 / 土=青 / 日・祝=赤
+function dayColor(d){const wd=weekdayOf(d);if(wd===0||isHoliday(d))return"#c0392b";if(wd===6)return"#2f6fb0";return"#241d18";}
+// その日の営業時間を返す（個別上書き → 曜日定休 → 基本営業時間 の順）
+function hoursForDate(cfg,d){
+  const ov=cfg.dayOverrides&&cfg.dayOverrides[d];
+  if(ov)return ov.closed?{closed:true}:{closed:false,open:ov.open,close:ov.close};
+  if(cfg.closedWeekdays&&cfg.closedWeekdays.includes(weekdayOf(d)))return{closed:true};
+  if(cfg.closedDates&&cfg.closedDates.includes(d))return{closed:true};
+  const bh=(cfg.businessHours&&cfg.businessHours[0])||{open:"17:00",close:"24:00"};
+  return{closed:false,open:bh.open,close:bh.close};
+}
+const pad=n=>String(n).padStart(2,"0");
+const hhmm=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const toMin=s=>{const[h,mm]=String(s).split(":").map(Number);return h*60+mm;};
+function dayNumber(d){const[y,m,dd]=String(d).split("-").map(Number);return Math.floor(Date.UTC(y,m-1,dd)/86400000);}
+function weekdayOf(d){const[y,m,dd]=String(d).split("-").map(Number);return new Date(Date.UTC(y,m-1,dd)).getUTCDay();}
+function absMinuteOf(d,mo){return dayNumber(d)*1440+mo;}
+function overlaps(aS,aE,bS,bE){return aS<bE&&bS<aE;}
+function isClosedDay(cfg,d){return hoursForDate(cfg,d).closed;}
+function withinBusinessHours(cfg,d,startMin,turn){
+  const h=hoursForDate(cfg,d);if(h.closed)return false;
+  return startMin>=toMin(h.open)&&(startMin+turn)<=toMin(h.close);
+}
+function isFree(state,tableId,absStart,absEnd){
+  return !state.bookings.some(b=>b.status!=="cancelled"&&b.tableIds.includes(tableId)&&overlaps(absStart,absEnd,b.absStart,b.absOccEnd));
+}
+function findAssignment(state,req){
+  const{date,start,partySize}=req; const cfg=state.config;
+  const turn=req.turnMinutes!=null?req.turnMinutes:cfg.turnMinutes;
+  if(!(partySize>0))return null;
+  const startMin=toMin(start);
+  if(!withinBusinessHours(cfg,date,startMin,turn))return null;
+  const absStart=absMinuteOf(date,startMin);
+  const absOccEnd=absStart+turn+cfg.cleanupBufferMinutes;
+  const free=cfg.tables.filter(t=>isFree(state,t.id,absStart,absOccEnd));
+  const singles=free.filter(t=>t.capacity>=partySize).sort((a,b)=>a.capacity-b.capacity);
+  if(singles.length>0){const t=singles[0];return{tableIds:[t.id],combined:false,capacity:t.capacity};}
+  if(cfg.allowCombine){
+    const desc=free.slice().sort((a,b)=>b.capacity-a.capacity);
+    const picked=[];let sum=0;
+    for(const t of desc){picked.push(t);sum+=t.capacity;if(sum>=partySize)return{tableIds:picked.map(x=>x.id),combined:true,capacity:sum};}
+  }
+  return null;
+}
+function bookInto(state,req){
+  const assign=findAssignment(state,req);
+  if(!assign)return{ok:false,code:409,reason:"unavailable"};
+  const cfg=state.config;
+  const turn=req.turnMinutes!=null?req.turnMinutes:cfg.turnMinutes;
+  const startMin=toMin(req.start);
+  const absStart=absMinuteOf(req.date,startMin);
+  const absOccEnd=absStart+turn+cfg.cleanupBufferMinutes;
+  const bk={id:"b"+state.seq++,date:req.date,start:req.start,turnMinutes:turn,
+    cleanupBufferMinutes:cfg.cleanupBufferMinutes,tableIds:assign.tableIds,combined:assign.combined,
+    partySize:req.partySize,absStart,absOccEnd,
+    status:req.status||"confirmed",name:req.name||"",tel:req.tel||"",request:req.request||"",
+    courseKey:req.courseKey||"",source:req.source||"line",mine:!!req.mine};
+  state.bookings.push(bk);
+  return{ok:true,code:200,booking:bk};
+}
+function availabilityGrid(state,req){
+  const cfg=state.config;const{date,partySize}=req;
+  const turn=req.turnMinutes!=null?req.turnMinutes:cfg.turnMinutes;
+  const step=cfg.slotMinutes;
+  const h=hoursForDate(cfg,date);
+  const cells=[];
+  if(h.closed)return{date,slotMinutes:step,cells};
+  const gs=toMin(h.open),ge=toMin(h.close);
+  for(let m=gs;m<ge;m+=step){
+    let status;
+    if(!withinBusinessHours(cfg,date,m,turn))status="—";
+    else status=findAssignment(state,{date,start:hhmm(m),partySize,turnMinutes:turn})?"○":"×";
+    cells.push({time:hhmm(m),status});
+  }
+  return{date,slotMinutes:step,cells};
+}
+// 週マトリクス用：指定日時1コマの状況
+//  ○＝空き3卓以上 / △＝残り1〜2卓（残りわずか） / ×＝満席 / —＝営業時間外
+function slotStatus(state,date,time,party,turn){
+  const cfg=state.config,m=toMin(time);
+  if(!withinBusinessHours(cfg,date,m,turn))return"—";
+  const aS=absMinuteOf(date,m),aE=aS+turn+cfg.cleanupBufferMinutes;
+  const n=cfg.tables.filter(t=>t.capacity>=party&&isFree(state,t.id,aS,aE)).length;
+  if(n===0)return"×";
+  if(n<=2)return"△";
+  return"○";
+}
+
+/* =========================================================
+   2) 状態管理（localStorage・客/店で共有）
+   ========================================================= */
+const LS_KEY="yodakiya_demo_inshoku_v1";
+const SHOP_NAME="炭火焼肉 ひなた";
+const COURSES=[
+  {key:"nami",   cat:"course", label:"ひなたコース",     price:3500, min:120},
+  {key:"joshi",  cat:"course", label:"女子会コース",     price:3800, min:120},
+  {key:"jo",     cat:"course", label:"炭火おまかせコース", price:4500, min:120},
+  {key:"toku",   cat:"course", label:"特選コース",       price:6000, min:120},
+  {key:"budget", cat:"course", label:"ご予算に合わせたコース", price:null, min:120},
+  {key:"seat",   cat:"other",  label:"お席だけのご予約", price:null, min:120},
+];
+const CAT_LABEL={course:"コース", other:"お席のみ"};
+const courseMin=k=>{const c=COURSES.find(x=>x.key===k);return c?c.min:120;};
+const courseLabel=k=>{const c=COURSES.find(x=>x.key===k);return c?c.label:"—";};
+const coursePrice=k=>{const c=COURSES.find(x=>x.key===k);return c?c.price:null;};
+const yen=n=>n==null?"要相談":"¥"+Number(n).toLocaleString();
+
+function fmtDate(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function today(){return fmtDate(new Date());}
+function addDays(ds,n){const[y,m,d]=ds.split("-").map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+n);return fmtDate(dt);}
+function mondayOf(ds){const wd=weekdayOf(ds);const diff=(wd===0?-6:1-wd);return addDays(ds,diff);}
+const WD=["日","月","火","水","木","金","土"];
+function labelDate(ds){const[y,m,d]=ds.split("-").map(Number);return `${m}/${d}(${WD[weekdayOf(ds)]})`;}
+
+function seed(){
+  const st=createState(JSON.parse(JSON.stringify(DEFAULT_CONFIG)));
+  const t=today();
+  const wk=mondayOf(t);
+  // 今週＋3週を公開済みに（デモ用）。個別上書きの例＝土曜は16:00開店。
+  st.config.publishedWeeks=[wk,addDays(wk,7),addDays(wk,14),addDays(wk,21)];
+  st.config.dayOverrides={};
+  st.config.dayOverrides[addDays(wk,5)]={closed:false,open:"16:00",close:"24:00"};
+  // 確定予約（本日）
+  bookInto(st,{date:t,start:"17:00",partySize:2,name:"鈴木",tel:"09000000000",courseKey:"nami",source:"staff",status:"confirmed"});
+  bookInto(st,{date:t,start:"18:00",partySize:8,name:"田中",tel:"09000000000",courseKey:"toku",source:"line",status:"confirmed"});
+  bookInto(st,{date:t,start:"18:30",partySize:4,name:"高橋",tel:"09000000000",courseKey:"nami",source:"line",status:"confirmed"});
+  bookInto(st,{date:t,start:"19:00",partySize:6,name:"渡辺",tel:"09000000000",courseKey:"seat",source:"group",status:"confirmed"});
+  // 承認待ち（本日）
+  bookInto(st,{date:t,start:"19:30",partySize:4,name:"山田",tel:"09000000000",courseKey:"joshi",source:"line",status:"pending"});
+  bookInto(st,{date:t,start:"20:00",partySize:6,name:"佐藤",tel:"09000000000",courseKey:"jo",source:"line",status:"pending"});
+  // これから先の予約（デモ用の架空データ）
+  const names=["伊藤","中村","小林","加藤","吉田","山本","松本","井上","木村","清水"];
+  const plan=[[1,"18:00",4],[1,"19:00",2],[1,"19:30",6],[2,"17:30",4],[2,"18:00",6],[2,"18:30",2],[2,"19:30",4],[2,"20:00",3],[4,"18:00",2],[4,"19:00",4],[5,"18:30",5],[6,"19:00",4],[6,"19:30",2],[7,"18:00",4],[8,"18:00",6],[8,"18:30",4],[8,"19:00",8],[8,"20:00",2],[9,"17:30",4],[9,"18:00",5],[9,"19:00",2],[11,"18:30",4],[12,"19:00",3],[13,"18:00",4]];
+  plan.forEach(([n,tm,p],i)=>bookInto(st,{date:addDays(t,n),start:tm,partySize:p,name:names[i%names.length],tel:"09000000000",courseKey:["nami","jo","seat","joshi"][i%4],source:i%3?"line":"staff",status:"confirmed"}));
+  // 大人数相談
+  st.consults.push({id:"c"+st.seq++,date:addDays(t,2),partySize:12,name:"林",tel:"09000000000",courseKey:"toku",request:"会社の宴会",status:"open"});
+  return st;
+}
+function createState(cfg){return{config:Object.assign({},DEFAULT_CONFIG,cfg||{}),bookings:[],consults:[],seq:1};}
+function load(){
+  try{const raw=localStorage.getItem(LS_KEY);if(raw){const s=JSON.parse(raw);if(!s.consults)s.consults=[];return s;}}catch(e){}
+  const s=seed();save(s);return s;
+}
+function save(s){localStorage.setItem(LS_KEY,JSON.stringify(s));}
+let STATE=load();
+function reloadState(){STATE=load();}
+
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* =========================================================
+   3) ルーティング
+   ========================================================= */
+function go(hash){location.hash=hash;render();}
+window.addEventListener("hashchange",render);
+window.addEventListener("storage",()=>{reloadState();render();});
+
+function render(){
+  reloadState();
+  const h=location.hash.replace("#","");
+  document.body.classList.toggle("store",h==="store");
+  document.getElementById("dm-c").classList.toggle("on",h!=="store");
+  document.getElementById("dm-s").classList.toggle("on",h==="store");
+  if(h==="store")renderStore();
+  else renderCustomer();
+}
+
+/* =========================================================
+   4) お客様側（LIFF想定）
+   ========================================================= */
+const cust={step:"home",party:2,weekStart:mondayOf(today()),date:null,start:null,courseKey:"nami",
+  name:"",tel:"",request:"",agree:false};
+
+function stepBar(active){
+  return `<div class="steps">${[1,2,3,4,5].map(i=>`<div class="s ${i<active?'fin':''} ${i===active?'on':''}"></div>`).join("")}</div>`;
+}
+function viewHome(){
+  return `<div class="hero">
+    <div class="em">🔥</div>
+    <div class="k">デモ用の架空のお店です</div>
+    <h1 class="mincho">${SHOP_NAME}</h1>
+    <div class="sub">ご予約をLINEで承ります</div>
+  </div>
+  <div style="margin-top:18px">
+    <button class="home-btn" onclick="startBooking()">
+      <div class="ic">📅</div>
+      <div><b>予約する</b><span class="d">人数と日時を選んでかんたん予約</span></div>
+      <div class="ar">›</div>
+    </button>
+    <button class="home-btn" onclick="cust.step='my';render()">
+      <div class="ic">🔖</div>
+      <div><b>予約を確認・キャンセル</b><span class="d">現在のご予約を確認できます</span></div>
+      <div class="ar">›</div>
+    </button>
+  </div>
+  <div class="note" style="text-align:center;margin-top:16px">営業 17:00〜24:00 ／ 日曜定休<br>当日のご予約は承っておりません（前日まで）</div>`;
+}
+function startBooking(){
+  cust.step="party";cust.date=null;cust.start=null;
+  const pubs=(STATE.config.publishedWeeks||[]).filter(w=>w>=mondayOf(today())).sort();
+  cust.weekStart=pubs.length?pubs[0]:mondayOf(today());
+  render();
+}
+function renderCustomer(){
+  const app=document.getElementById("app");
+  let body="";
+  if(cust.step==="home")body=viewHome();
+  else if(cust.step==="party")body=viewParty();
+  else if(cust.step==="consult")body=viewConsult();
+  else if(cust.step==="time")body=viewTime();
+  else if(cust.step==="course")body=viewCourse();
+  else if(cust.step==="info")body=viewInfo();
+  else if(cust.step==="confirm")body=viewConfirm();
+  else if(cust.step==="done")body=viewDone();
+  else if(cust.step==="my")body=viewMy();
+  app.innerHTML=`<div class="wrap">
+    <header class="app"><div class="logo">🔥 <span class="mincho">${SHOP_NAME}</span></div><div class="tag">LINE予約 デモ</div></header>
+    <main>${body}</main></div>`;
+}
+
+function viewParty(){
+  const big=cust.party>=9;
+  return `${stepBar(1)}<h2 class="step">ご予約人数を選んでください</h2>
+  <div class="card">
+    <div class="stepper">
+      <button onclick="setParty(-1)">−</button>
+      <div class="num">${cust.party}<small> 名</small></div>
+      <button onclick="setParty(1)">＋</button>
+    </div>
+    ${big?`<div class="warn" style="margin-top:14px">9名以上のご宴会は、お席の連結が必要なため<b>お店で確認</b>のうえご用意します。次の画面でご希望をお送りください。</div>`:``}
+  </div>
+  <button class="btn" onclick="fromParty()">${big?"大人数の相談へ →":"日時を選ぶ →"}</button>
+  <div style="text-align:center;margin-top:14px"><a href="#" onclick="cust.step='home';render();return false" style="color:var(--sub);font-size:13px">‹ トップに戻る</a></div>`;
+}
+function setParty(d){cust.party=Math.max(1,Math.min(20,cust.party+d));render();}
+function setPartyTo(n){cust.party=n;render();}
+function fromParty(){ if(cust.party>=9){cust.step="consult";}else{cust.step="time";} render(); }
+
+function viewTime(){
+  const ws=cust.weekStart;
+  const days=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
+  const published=(STATE.config.publishedWeeks||[]).includes(ws);
+  const pubs=(STATE.config.publishedWeeks||[]);
+  const hasPrev=pubs.some(w=>w<ws), hasNext=pubs.some(w=>w>ws);
+  const turn=120; // 既定120分で判定（確定時にコース所要分で再判定）
+  // 週内の営業日の 最小open〜最大close で時間軸を作る（祝日で時間が違っても揃う）
+  const hs=days.map(d=>hoursForDate(STATE.config,d)).filter(h=>!h.closed);
+  const gs=hs.length?Math.min(...hs.map(h=>toMin(h.open))):toMin("17:00");
+  const ge=hs.length?Math.max(...hs.map(h=>toMin(h.close))):toMin("24:00");
+  let rows="";
+  for(let m=gs;m<ge;m+=STATE.config.slotMinutes){
+    const tm=hhmm(m);
+    let tds=`<td class="t">${tm}</td>`;
+    days.forEach(d=>{
+      const st=published?slotStatus(STATE,d,tm,cust.party,turn):"—";
+      const blocked=(d<=today())||!published; // 当日・過去・未公開は締切
+      if((st==="○"||st==="△")&&!blocked){
+        const sel=(cust.date===d&&cust.start===tm)?"sel":"";
+        const cls=st==="△"?"c-few":"c-ok";
+        tds+=`<td><div class="cell ${cls} ${sel}" onclick="pickSlot('${d}','${tm}')">${st}</div></td>`;
+      }else if(st==="×"){tds+=`<td><div class="cell c-busy">×</div></td>`;}
+      else{tds+=`<td><div class="cell c-off">—</div></td>`;}
+    });
+    rows+=`<tr>${tds}</tr>`;
+  }
+  const head=days.map(d=>`<th style="color:${dayColor(d)}">${WD[weekdayOf(d)]}<br>${d.split("-")[2]*1}</th>`).join("");
+  return `${stepBar(2)}<div class="mathead">
+      <div><b>${cust.party}名</b>で空いている時間<a href="#" onclick="cust.step='party';render();return false" style="font-size:12px;color:var(--accent);margin-left:6px">人数変更</a></div>
+    </div>
+    <div class="mathead">
+      <button class="btn ghost sm" ${hasPrev?'':'disabled'} onclick="${hasPrev?'shiftWeek(-7)':''}">‹ 前週</button>
+      <b style="font-size:13px">${labelDate(ws)}〜${labelDate(addDays(ws,6))}</b>
+      <button class="btn ghost sm" ${hasNext?'':'disabled'} onclick="${hasNext?'shiftWeek(7)':''}">次週 ›</button>
+    </div>
+    <div class="card" style="padding:8px">
+      <table class="mat"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>
+      <div class="legend"><span style="color:var(--ok)">○ 空きあり</span><span style="color:#b07d18">△ 残りわずか</span><span style="color:var(--busy)">× 満席</span><span style="color:var(--gray)">— 営業時間外/受付外</span></div>
+      <div class="note">※ 当日のご予約は承っておりません（前日まで）。日曜・祝日は<b style="color:#c0392b">赤</b>、土曜は<b style="color:#2f6fb0">青</b>で表示。</div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" onclick="cust.step='party';render()">‹ 戻る</button>
+      <button class="btn" ${cust.start&&cust.date?'':'disabled'} onclick="cust.step='course';render()">
+        ${cust.date?`${labelDate(cust.date)} ${cust.start}〜 で進む →`:'時間を選んでください'}</button>
+    </div>`;
+}
+function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes();}
+function shiftWeek(n){cust.weekStart=addDays(cust.weekStart,n);render();}
+function pickSlot(d,tm){cust.date=d;cust.start=tm;render();}
+
+function viewCourse(){
+  const sec=["course","other"].map(cat=>`
+    <div class="sec-title" style="margin:14px 0 8px">${CAT_LABEL[cat]}</div>
+    ${COURSES.filter(c=>c.cat===cat).map(c=>`<div class="opt ${cust.courseKey===c.key?'on':''}" onclick="cust.courseKey='${c.key}';render()">
+      <div>${c.label}</div><div class="min">${yen(c.price)}${c.price!=null?' / 名':''}</div></div>`).join("")}`).join("");
+  return `${stepBar(3)}<h2 class="step">コースをお選びください</h2>
+  <div class="sub" style="margin-bottom:12px">${labelDate(cust.date)} ${cust.start}〜 / ${cust.party}名</div>
+  <div class="card">
+    ${sec}
+    <div class="note">※ 価格は1名あたり。ご予算コースは当日ご相談。滞在目安は現在一律120分で計算し、確定時に空きを再確認します。</div>
+  </div>
+  <div class="row">
+    <button class="btn ghost" onclick="cust.step='time';render()">‹ 戻る</button>
+    <button class="btn" onclick="cust.step='info';render()">進む →</button>
+  </div>`;
+}
+
+function viewInfo(){
+  return `${stepBar(4)}<h2 class="step">お客様情報</h2>
+  <div class="card">
+    <label class="fld">お名前<input id="f-name" value="${cust.name}" placeholder="山田 太郎"></label>
+    <label class="fld">電話番号<input id="f-tel" value="${cust.tel}" inputmode="numeric" placeholder="09000000000（ハイフンなし可）"></label>
+    <label class="fld">ご要望（任意）<textarea id="f-req" rows="2" placeholder="座敷希望／お子様イス2脚 など">${cust.request}</textarea></label>
+    <label class="agree"><input type="checkbox" id="f-agree" ${cust.agree?'checked':''}><span>予約規約・キャンセルポリシー（当日キャンセル不可）に同意します</span></label>
+  </div>
+  <div class="row">
+    <button class="btn ghost" onclick="saveInfo();cust.step='course';render()">‹ 戻る</button>
+    <button class="btn" onclick="toConfirm()">確認画面へ →</button>
+  </div>`;
+}
+function saveInfo(){
+  const n=document.getElementById("f-name");if(n)cust.name=n.value.trim();
+  const t=document.getElementById("f-tel");if(t)cust.tel=t.value.trim();
+  const r=document.getElementById("f-req");if(r)cust.request=r.value.trim();
+  const a=document.getElementById("f-agree");if(a)cust.agree=a.checked;
+}
+function validTel(t){return /^0\d{9,10}$/.test(t);}
+function toConfirm(){
+  saveInfo();
+  if(!cust.name)return toast("お名前を入力してください");
+  if(!validTel(cust.tel))return toast("電話番号は0から始まる10〜11桁で入力してください");
+  if(!cust.agree)return toast("キャンセルポリシーへの同意が必要です");
+  cust.step="confirm";render();
+}
+
+function viewConfirm(){
+  return `${stepBar(5)}<h2 class="step">ご予約内容（確認）</h2>
+  <div class="card">
+    <div class="kv"><span>日時</span><b>${labelDate(cust.date)} ${cust.start}〜</b></div>
+    <div class="kv"><span>人数</span><b>${cust.party}名</b></div>
+    <div class="kv"><span>コース</span><b>${courseLabel(cust.courseKey)}</b></div>
+    <div class="kv"><span>料金</span><b>${yen(coursePrice(cust.courseKey))}${coursePrice(cust.courseKey)!=null?' / 名':''}</b></div>
+    <div class="kv"><span>お名前</span><b>${cust.name}様</b></div>
+    <div class="kv"><span>電話</span><b>${cust.tel}</b></div>
+    ${cust.request?`<div class="kv"><span>ご要望</span><b>${cust.request}</b></div>`:``}
+  </div>
+  <div class="warn">これは「<b>仮予約</b>」です。お店の確認後、LINEで確定のお知らせをお送りします。</div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn ghost" onclick="cust.step='info';render()">修正する</button>
+    <button class="btn" onclick="submitBooking()">この内容で予約する</button>
+  </div>`;
+}
+function submitBooking(){
+  if(cust.date<=today()){toast("当日のご予約は承っておりません（前日まで）");cust.step="time";render();return;}
+  if(!(STATE.config.publishedWeeks||[]).includes(mondayOf(cust.date))){toast("この週はまだ公開されていません");cust.step="time";render();return;}
+  // 確定時にコース所要分で空きを再判定（120で○でも150で×になり得る）
+  const res=bookInto(STATE,{date:cust.date,start:cust.start,partySize:cust.party,
+    turnMinutes:courseMin(cust.courseKey),courseKey:cust.courseKey,
+    name:cust.name,tel:cust.tel,request:cust.request,source:"line",status:"pending",mine:true});
+  if(!res.ok){
+    toast("満席になりました。別の時間をお選びください");
+    cust.step="time";render();return;
+  }
+  save(STATE);
+  cust.lastId=res.booking.id;
+  cust.step="done";render();
+}
+
+function viewDone(){
+  return `<div class="done card">
+    <div class="big">✓</div>
+    <h2 class="step" style="justify-content:center">仮予約を受け付けました</h2>
+    <div class="sub">お店の確認後、LINEで「確定のお知らせ」をお送りします。<br>（混雑時はお時間をいただく場合があります）</div>
+    <div style="margin:18px 0;padding:12px;background:#faf6f2;border-radius:10px;text-align:left">
+      <div class="kv" style="border:0"><span>${labelDate(cust.date)} ${cust.start}〜</span><b>${cust.party}名</b></div>
+    </div>
+    <button class="btn ghost" onclick="cust.step='my';render()">予約内容を見る</button>
+  </div>
+  <div class="note" style="text-align:center">※ ご予約の変更・当日のご連絡は公式LINEのトークへ。</div>`;
+}
+
+function viewMy(){
+  const mine=STATE.bookings.filter(b=>b.mine&&b.status!=="cancelled").sort((a,b)=>a.absStart-b.absStart);
+  const cons=STATE.consults.filter(c=>c.mine&&c.status==="open");
+  let list=mine.map(b=>{
+    const isToday=b.date===today();
+    const badge=b.status==="pending"?`<span class="badge b-pend">承認待ち</span>`:
+      (b.date<today()?`<span class="badge b-done">来店済み</span>`:`<span class="badge b-conf">確定</span>`);
+    const canCancel=b.date>today();
+    return `<div class="myres">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>${labelDate(b.date)} ${b.start}〜</b>${badge}</div>
+      <div class="sub" style="margin:4px 0">${b.partySize}名 ・ ${courseLabel(b.courseKey)}</div>
+      ${b.status!=="pending"&&b.date<today()?"":
+        canCancel?`<button class="btn ghost sm" onclick="askCancelMine('${b.id}')">キャンセル</button>`
+        :`<div class="note">当日のキャンセルはできません。お店の公式LINEへご連絡ください。</div>`}
+    </div>`;
+  }).join("");
+  cons.forEach(c=>{const canCancel=!c.date||c.date>today();list+=`<div class="myres"><div style="display:flex;justify-content:space-between">
+     <b>大人数リクエスト ${c.partySize}名</b><span class="badge b-pend">お店確認中</span></div>
+     <div class="sub" style="margin:4px 0">${c.date?labelDate(c.date):"日時相談"} ・ ${c.courseKey?courseLabel(c.courseKey)+" ・ ":""}${c.request||""}</div>
+     ${canCancel?`<button class="btn ghost sm" onclick="askCancelConsult('${c.id}')">キャンセル</button>`:`<div class="note">当日のキャンセルはできません。お店の公式LINEへご連絡ください。</div>`}</div>`;});
+  return `<h2 class="step">あなたのご予約</h2>
+    ${list||`<div class="gray-panel">まだご予約はありません</div>`}
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost" onclick="cust.step='home';render()">‹ トップに戻る</button>
+      <button class="btn ghost" onclick="startBooking()">新しく予約する</button>
+    </div>`;
+}
+function askCancelMine(id){
+  const b=STATE.bookings.find(x=>x.id===id);if(!b)return;
+  showModal(`<h3 style="margin-top:0">予約をキャンセルしますか？</h3>
+    <div class="kv"><span>日時</span><b>${labelDate(b.date)} ${b.start}〜</b></div>
+    <div class="kv"><span>人数/コース</span><b>${b.partySize}名 ・ ${courseLabel(b.courseKey)}</b></div>
+    <div class="note" style="margin-top:8px">この操作は取り消せません。</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" onclick="closeModal()">戻る</button>
+      <button class="btn" onclick="cancelMine('${id}')">キャンセルする</button>
+    </div>`);
+}
+function askCancelConsult(id){
+  const c=STATE.consults.find(x=>x.id===id);if(!c)return;
+  showModal(`<h3 style="margin-top:0">大人数リクエストをキャンセルしますか？</h3>
+    <div class="kv"><span>内容</span><b>${c.partySize}名 ・ ${c.courseKey?courseLabel(c.courseKey):"コース相談"}</b></div>
+    <div class="kv"><span>希望日</span><b>${c.date?labelDate(c.date):"日時相談"}</b></div>
+    <div class="note" style="margin-top:8px">この操作は取り消せません。</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" onclick="closeModal()">戻る</button>
+      <button class="btn" onclick="cancelConsult('${id}')">キャンセルする</button>
+    </div>`);
+}
+function cancelConsult(id){
+  const c=STATE.consults.find(x=>x.id===id);if(!c)return;
+  if(c.date&&c.date<=today()){closeModal();return toast("当日以降のキャンセルは店舗へご連絡ください");}
+  c.status="cancelled";save(STATE);closeModal();toast("大人数リクエストをキャンセルしました");render();
+}
+function cancelMine(id){
+  const b=STATE.bookings.find(x=>x.id===id);if(!b)return;
+  if(b.date<=today()){closeModal();return toast("当日以降のキャンセルは店舗へご連絡ください");}
+  b.status="cancelled";save(STATE);closeModal();toast("キャンセルしました");render();
+}
+
+function viewConsult(){
+  return `<h2 class="step">9名以上のご予約</h2>
+  <div class="card">
+    <div class="sub" style="margin-bottom:12px">お席の連結が必要なため、お店で確認のうえお席をご用意します。ご希望をお送りください。</div>
+    <label class="fld">ご希望日<input id="cs-date" type="date" value="${addDays(today(),3)}"></label>
+    <label class="fld">人数<input id="cs-party" inputmode="numeric" value="${cust.party}"></label>
+    <label class="fld">ご希望コース<select class="sel" id="cs-course">${COURSES.map(c=>`<option value="${c.key}" ${cust.courseKey===c.key?'selected':''}>${c.label}${c.price!=null?`（¥${Number(c.price).toLocaleString()}/名）`:''}</option>`).join("")}</select></label>
+    <label class="fld">お名前<input id="cs-name" placeholder="山田 太郎"></label>
+    <label class="fld">電話番号<input id="cs-tel" inputmode="numeric" placeholder="09000000000"></label>
+    <label class="fld">ご要望<textarea id="cs-req" rows="2" placeholder="会社の宴会／席のご希望 など"></textarea></label>
+  </div>
+  <div class="row">
+    <button class="btn ghost" onclick="cust.step='party';render()">‹ 戻る</button>
+    <button class="btn" onclick="submitConsult()">相談内容を送る</button>
+  </div>`;
+}
+function submitConsult(){
+  const g=id=>{const e=document.getElementById(id);return e?e.value.trim():"";};
+  const name=g("cs-name"),tel=g("cs-tel");
+  if(!name)return toast("お名前を入力してください");
+  if(!validTel(tel))return toast("電話番号を正しく入力してください");
+  const courseKey=(document.getElementById("cs-course")||{}).value||cust.courseKey;
+  STATE.consults.push({id:"c"+STATE.seq++,date:g("cs-date"),partySize:Number(g("cs-party"))||cust.party,
+    courseKey,name,tel,request:g("cs-req"),status:"open",mine:true});
+  save(STATE);toast("相談内容をお送りしました");cust.step="my";render();
+}
+
+/* =========================================================
+   5) 店舗管理側（#store）
+   ========================================================= */
+let addForm={};
+const store={tab:"cal",ledMonth:today().slice(0,7),calMonth:today().slice(0,7),calDay:null,approveId:null,approveDate:null,combineId:null,combineDate:null,combineStart:null,combineSel:[]};
+function storeTab(t){store.tab=t;store.calDay=null;store.approveId=null;store.approveDate=null;store.combineId=null;store.combineDate=null;store.combineStart=null;store.combineSel=[];render();}
+function renderStore(){
+  const app=document.getElementById("app");
+  const pend=STATE.bookings.filter(b=>b.status==="pending").length+STATE.consults.filter(c=>c.status==="open").length;
+  let body="";
+  if(store.tab==="cal") body = store.calDay ? viewDayTimeline(store.calDay,{mode:'view'}) : viewLedgerCalendar();
+  else if(store.tab==="pending") body = store.approveId ? viewDayTimeline(store.approveDate,{mode:'approve',approveId:store.approveId})
+    : store.combineId ? viewDayTimeline(store.combineDate,{mode:'combine',combineId:store.combineId})
+    : viewPending();
+  else if(store.tab==="set") body=viewSettings();
+  app.innerHTML=`<div class="wrap">
+    <header class="app"><div class="logo">🔥 店舗管理<span class="k">${SHOP_NAME}</span></div><div class="tag">管理画面</div></header>
+    <main>
+      <div class="tabs">
+        <div class="tab ${store.tab==='cal'?'on':''}" onclick="storeTab('cal')">予約カレンダー</div>
+        <div class="tab ${store.tab==='pending'?'on':''}" onclick="storeTab('pending')">承認待ち ${pend?`<span class="cnt">${pend}</span>`:''}</div>
+        <div class="tab ${store.tab==='set'?'on':''}" onclick="storeTab('set')">設定</div>
+      </div>
+      ${body}
+    </main></div>`;
+}
+
+function dayBookings(d){return STATE.bookings.filter(b=>b.date===d&&b.status!=="cancelled");}
+function tblLabel(ids){return ids.length>1?ids.join("+")+" 連結":ids[0];}
+
+const SRC_JA={line:"LINE",group:"団体",staff:"店主",consult:"相談",phone:"電話",portal:"ポータル",dm:"DM"};
+function confirmedCount(d){return STATE.bookings.filter(b=>b.date===d&&b.status!=="cancelled"&&b.status!=="pending").length;}
+function pendingCount(d){return STATE.bookings.filter(b=>b.date===d&&b.status==="pending").length;}
+
+// 共通：月カレンダー（曜日ヘッダ＋6週。dayCell(d,inMonth)→<td>を返す）
+function monthCalendar(monthKey,dayCell,shiftFn,title){
+  const [y,mo]=monthKey.split("-").map(Number);
+  const startMon=mondayOf(`${y}-${pad(mo)}-01`);
+  let weeks="";
+  for(let w=0;w<6;w++){
+    const wStart=addDays(startMon,w*7);
+    const wdays=[0,1,2,3,4,5,6].map(i=>addDays(wStart,i));
+    if(wdays.every(d=>d.slice(0,7)!==monthKey))continue;
+    weeks+=`<tr>${wdays.map(d=>dayCell(d,d.slice(0,7)===monthKey)).join("")}</tr>`;
+  }
+  const hd=["月","火","水","木","金","土","日"].map((w,i)=>`<th style="color:${i===5?'#2f6fb0':i===6?'#c0392b':'var(--sub)'}">${w}</th>`).join("");
+  return `<div class="mathead"><button class="btn ghost sm" onclick="${shiftFn}(-1)">‹</button><b>${title}</b><button class="btn ghost sm" onclick="${shiftFn}(1)">›</button></div>
+    <div class="card"><div style="overflow-x:auto"><table class="cal ledcal"><thead><tr>${hd}</tr></thead><tbody>${weeks}</tbody></table></div></div>`;
+}
+function shiftMonth(key,n){let[y,m]=key.split("-").map(Number);m+=n;if(m<1){m=12;y--;}if(m>12){m=1;y++;}return `${y}-${pad(m)}`;}
+function ledShift(n){store.ledMonth=shiftMonth(store.ledMonth||today().slice(0,7),n);render();}
+
+// 予約カレンダー（確定件数を表示・タップで当日タイムライン）
+function viewLedgerCalendar(){
+  const [y,mo]=(store.ledMonth||today().slice(0,7)).split("-").map(Number);
+  const cell=(d,inMonth)=>{
+    const h=hoursForDate(STATE.config,d);const cc=confirmedCount(d),pc=pendingCount(d);
+    const pub=(STATE.config.publishedWeeks||[]).includes(mondayOf(d));
+    const inner=h.closed?`<div class="ch"><span class="cl">休</span></div>`
+      :(cc||pc)?`<div class="daycount">${cc}件</div>${pc?`<div class="pendtag">承認待ち${pc}</div>`:''}`
+      :`<div class="ch" style="color:#c9c1b9">—</div>`;
+    return `<td class="calcell ${inMonth?'':'out'} ${pub||h.closed?'':'unpub'}" onclick="openDay('${d}')"><div class="cd" style="color:${dayColor(d)}">${d.split("-")[2]*1}</div>${inner}${(!pub&&!h.closed&&inMonth)?'<div class="unpubtag">未公開</div>':''}</td>`;
+  };
+  return `<h2 class="step">予約カレンダー</h2>`+monthCalendar(store.ledMonth||today().slice(0,7),cell,'ledShift',`${y}年${mo}月`)
+    +`<div class="note" style="margin-top:-6px">日付をタップ → その日の卓タイムライン。数字＝確定予約件数。<b style="color:#a99">グレー＝未公開</b>の週（設定タブで公開すると客側に表示）。</div>`;
+}
+function openDay(d){store.calDay=d;render();}
+
+// 承認待ち一覧（日別グループ・タップでその日のタイムラインへ）
+function viewPending(){
+  const pend=STATE.bookings.filter(b=>b.status==="pending").sort((a,b)=>a.absStart-b.absStart);
+  const cons=STATE.consults.filter(c=>c.status==="open");
+  const byDate={};pend.forEach(b=>{(byDate[b.date]=byDate[b.date]||[]).push(b);});
+  const groups=Object.keys(byDate).sort().map(d=>`
+    <div class="sec-title" style="color:var(--pend)"><span style="color:${dayColor(d)}">${labelDate(d)}</span> <span class="cnt">${byDate[d].length}</span></div>
+    ${byDate[d].map(b=>`<div class="led pend" style="cursor:pointer" onclick="startApprove('${b.id}')">
+      <div class="time">${b.start}</div>
+      <div class="who"><b>${b.name||'（名前なし）'}様</b> ${b.partySize}名
+        <div class="m">${courseLabel(b.courseKey)} ・ <span class="src">${SRC_JA[b.source]||b.source}</span> ・ 仮割当 ${tblLabel(b.tableIds)}</div></div>
+      <div class="tbl" style="background:var(--pendbg);color:var(--pend)">承認 ›</div>
+    </div>`).join("")}`).join("");
+  return `<h2 class="step">承認待ちの予約</h2>
+    ${pend.length?groups:`<div class="gray-panel">承認待ちの予約はありません</div>`}
+    ${cons.length?`<div class="sec-title" style="margin-top:16px">大人数リクエスト <span class="cnt">${cons.length}</span></div>
+      ${cons.map(c=>`<div class="led"><div class="time">${c.partySize}名</div>
+        <div class="who"><b>${c.name}様</b><div class="m">${c.date?labelDate(c.date):'日時相談'} ・ ${c.courseKey?courseLabel(c.courseKey)+' ・ ':''}${c.request||''} ・ ${c.tel}</div></div>
+        <button class="btn ghost sm" onclick="startCombine('${c.id}')">卓を連結して確定</button></div>`).join("")}`:''}
+    <div class="note" style="margin-top:12px">通常の予約はタップ→タイムラインで卓を選んで確定。大人数リクエストは「卓を連結して確定」でタイムラインから複数卓を選びます。</div>`;
+}
+function startApprove(id){const b=STATE.bookings.find(x=>x.id===id);if(!b)return;store.approveId=id;store.approveDate=b.date;render();}
+function cancelApprove(){store.approveId=null;store.approveDate=null;render();}
+function confirmApprove(id,tid){
+  const b=STATE.bookings.find(x=>x.id===id);if(!b)return;
+  const t=STATE.config.tables.find(x=>x.id===tid);
+  showModal(`<h3 style="margin-top:0">この内容で確定しますか？</h3>
+    <div class="kv"><span>お客様</span><b>${b.name}様 ${b.partySize}名</b></div>
+    <div class="kv"><span>日時</span><b>${labelDate(b.date)} ${b.start}〜</b></div>
+    <div class="kv"><span>コース</span><b>${courseLabel(b.courseKey)}</b></div>
+    <div class="kv"><span>お席</span><b>卓${tid}（${t.capacity}名）</b></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" onclick="closeModal()">やめる</button>
+      <button class="btn" onclick="approveWithTable('${id}','${tid}')">確定する</button>
+    </div>`);
+}
+function approveWithTable(id,tid){
+  const b=STATE.bookings.find(x=>x.id===id);if(!b){closeModal();return;}
+  if(!b.tableIds.includes(tid)&&!isFree(STATE,tid,b.absStart,b.absOccEnd)){closeModal();toast("その卓は埋まりました");render();return;}
+  b.tableIds=[tid];b.combined=false;b.status="confirmed";save(STATE);
+  const d=b.date;
+  store.approveId=null;store.approveDate=null;
+  // 画面遷移せず、その日のタイムラインを表示して確定ブロックが埋まったのを見せる
+  store.tab="cal";store.calDay=d;
+  closeModal();toast("卓"+tid+"で確定しました（お客様へLINE通知）");render();
+}
+// 大人数リクエスト：タイムラインから複数卓を連結して確定
+function startCombine(cid){const c=STATE.consults.find(x=>x.id===cid);if(!c)return;store.combineId=cid;store.combineDate=c.date||today();store.combineStart=null;store.combineSel=[];render();}
+function cancelCombine(){store.combineId=null;store.combineDate=null;store.combineStart=null;store.combineSel=[];render();}
+function combineTap(tid,tm){
+  if(store.combineStart!==tm){store.combineStart=tm;store.combineSel=[tid];}
+  else{const i=store.combineSel.indexOf(tid);if(i>=0)store.combineSel.splice(i,1);else store.combineSel.push(tid);if(store.combineSel.length===0)store.combineStart=null;}
+  render();
+}
+function combineConfirm(cid){
+  const co=STATE.consults.find(c=>c.id===cid);if(!co)return;
+  const cfg=STATE.config;const sum=store.combineSel.reduce((s,id)=>s+((cfg.tables.find(t=>t.id===id)||{capacity:0}).capacity),0);
+  if(sum<co.partySize)return toast("収容人数が足りません");
+  showModal(`<h3 style="margin-top:0">この内容で確定しますか？</h3>
+    <div class="kv"><span>お客様</span><b>${co.name}様 ${co.partySize}名</b></div>
+    <div class="kv"><span>日時</span><b>${labelDate(co.date)} ${store.combineStart}〜</b></div>
+    <div class="kv"><span>コース</span><b>${courseLabel(co.courseKey)}</b></div>
+    <div class="kv"><span>お席</span><b>${store.combineSel.join(" + ")}（合計${sum}名）連結</b></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" onclick="closeModal()">やめる</button>
+      <button class="btn" onclick="doCombine('${cid}')">確定する</button>
+    </div>`);
+}
+function doCombine(cid){
+  const co=STATE.consults.find(c=>c.id===cid);if(!co){closeModal();return;}
+  const cfg=STATE.config;const turn=courseMin(co.courseKey);const startMin=toMin(store.combineStart);
+  const absStart=absMinuteOf(co.date,startMin),absOccEnd=absStart+turn+cfg.cleanupBufferMinutes;
+  for(const id of store.combineSel){if(!isFree(STATE,id,absStart,absOccEnd)){closeModal();toast("卓"+id+"が埋まりました");render();return;}}
+  const sum=store.combineSel.reduce((s,id)=>s+((cfg.tables.find(t=>t.id===id)||{capacity:0}).capacity),0);
+  if(sum<co.partySize){closeModal();toast("収容人数が足りません");return;}
+  STATE.bookings.push({id:"b"+STATE.seq++,date:co.date,start:store.combineStart,turnMinutes:turn,cleanupBufferMinutes:cfg.cleanupBufferMinutes,
+    tableIds:store.combineSel.slice(),combined:true,partySize:co.partySize,absStart,absOccEnd,status:"confirmed",
+    name:co.name,tel:co.tel||"",request:co.request||"",courseKey:co.courseKey,source:"consult",mine:!!co.mine});
+  co.status="handled";
+  const d=co.date;
+  store.combineId=null;store.combineDate=null;store.combineStart=null;store.combineSel=[];
+  save(STATE);closeModal();
+  store.tab="cal";store.calDay=d; // 画面遷移せずその日のタイムラインで連結予約が埋まったのを見せる
+  toast("連結で確定しました（計"+sum+"名）");render();
+}
+function rejectConsult(cid){const c=STATE.consults.find(x=>x.id===cid);if(c)c.status="cancelled";cancelCombine();save(STATE);toast("却下しました（お客様へお詫び通知）");render();}
+// 空きセルに新規予約を始められるか（最短コース90分＋片付けが入るか）
+function canStart(date,tid,m){
+  const cfg=STATE.config,minTurn=120;
+  if(!withinBusinessHours(cfg,date,m,minTurn))return false;
+  const aS=absMinuteOf(date,m),aE=aS+minTurn+cfg.cleanupBufferMinutes;
+  return isFree(STATE,tid,aS,aE);
+}
+function rejectBk(id){const b=STATE.bookings.find(x=>x.id===id);if(b){b.status="cancelled";save(STATE);}closeModal();store.approveId=null;store.approveDate=null;toast("却下しました（お客様へお詫び通知）");render();}
+
+// 予約カレンダー→タイムラインの空き○セルをタップ → 予約情報入力モーダル
+function openAddSlot(tid,tm,date){
+  const t=STATE.config.tables.find(x=>x.id===tid);
+  addForm={tid,tm,date,party:Math.min(2,t.capacity),courseKey:"nami",name:"",tel:"",source:"group"};
+  showModal(renderAddSlot());
+}
+function renderAddSlot(){
+  const t=STATE.config.tables.find(x=>x.id===addForm.tid);
+  const over=addForm.party>t.capacity;
+  return `<h3 style="margin-top:0">手入力 <span style="font-weight:500;font-size:13px;color:var(--sub)">${labelDate(addForm.date)} ${addForm.tm}〜 / 卓${addForm.tid}（${t.capacity}名）</span></h3>
+    <div class="sub" style="margin-bottom:2px">人数</div>
+    <div class="stepper" style="gap:16px;margin:2px 0 10px">
+      <button onclick="captureAddFields();addForm.party=Math.max(1,addForm.party-1);showModal(renderAddSlot())">−</button>
+      <div class="num" style="font-size:28px;min-width:78px">${addForm.party}<small> 名</small></div>
+      <button onclick="captureAddFields();addForm.party=addForm.party+1;showModal(renderAddSlot())">＋</button>
+    </div>
+    ${over?`<div class="warn">卓${addForm.tid}の定員（${t.capacity}名）を超えています。別の卓を選ぶか手動で調整してください。</div>`:''}
+    <label class="fld">コース<select class="sel" id="as-course">${COURSES.map(c=>`<option value="${c.key}" ${addForm.courseKey===c.key?'selected':''}>${c.label}（${c.min}分）</option>`).join("")}</select></label>
+    <label class="fld">区分<select class="sel" id="as-src">${[["group","団体予約"],["staff","店主入力"],["consult","大人数相談"]].map(s=>`<option value="${s[0]}" ${addForm.source===s[0]?'selected':''}>${s[1]}</option>`).join("")}</select></label>
+    <label class="fld">お名前 <span style="color:var(--accent)">必須</span><input id="as-name" value="${addForm.name}" placeholder="お客様のお名前"></label>
+    <label class="fld">電話<input id="as-tel" value="${addForm.tel}" inputmode="numeric" placeholder="（任意）"></label>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost" onclick="closeModal()">やめる</button>
+      <button class="btn" ${over?'disabled':''} onclick="openAddConfirm()">確認へ →</button>
+    </div>`;
+}
+function captureAddFields(){
+  const g=id=>{const e=document.getElementById(id);return e?e.value:null;};
+  const c=g("as-course");if(c!=null)addForm.courseKey=c;
+  const s=g("as-src");if(s!=null)addForm.source=s;
+  const n=g("as-name");if(n!=null)addForm.name=n.trim();
+  const tl=g("as-tel");if(tl!=null)addForm.tel=tl.trim();
+}
+function openAddConfirm(){
+  captureAddFields();
+  const {tid,tm,date,party,courseKey,tel}=addForm;
+  const t=STATE.config.tables.find(x=>x.id===tid);
+  if(!addForm.name)return toast("お名前を入力してください（必須）");
+  if(party>t.capacity)return toast("卓の定員を超えています");
+  if(tel&&!validTel(tel))return toast("電話番号の形式が正しくありません");
+  const turn=courseMin(courseKey);
+  if(!withinBusinessHours(STATE.config,date,toMin(tm),turn))return toast("コースが営業時間内に収まりません");
+  const absStart=absMinuteOf(date,toMin(tm)),absOccEnd=absStart+turn+STATE.config.cleanupBufferMinutes;
+  if(!isFree(STATE,tid,absStart,absOccEnd))return toast("その卓・時間は埋まっています");
+  showModal(`<h3 style="margin-top:0">この内容で確定しますか？</h3>
+    <div class="kv"><span>お客様</span><b>${addForm.name||'（団体・店主入力）'}様 ${party}名</b></div>
+    <div class="kv"><span>日時</span><b>${labelDate(date)} ${tm}〜</b></div>
+    <div class="kv"><span>コース</span><b>${courseLabel(courseKey)}</b></div>
+    <div class="kv"><span>お席</span><b>卓${tid}（${t.capacity}名）</b></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" onclick="showModal(renderAddSlot())">‹ 戻る</button>
+      <button class="btn" onclick="doAddSlot()">確定する</button>
+    </div>`);
+}
+function doAddSlot(){
+  const {tid,tm,date,party,courseKey,name,tel,source}=addForm;
+  const turn=courseMin(courseKey);
+  const absStart=absMinuteOf(date,toMin(tm)),absOccEnd=absStart+turn+STATE.config.cleanupBufferMinutes;
+  if(!isFree(STATE,tid,absStart,absOccEnd)){closeModal();toast("その卓・時間は埋まっています");render();return;}
+  STATE.bookings.push({id:"b"+STATE.seq++,date,start:tm,turnMinutes:turn,cleanupBufferMinutes:STATE.config.cleanupBufferMinutes,
+    tableIds:[tid],combined:false,partySize:party,absStart,absOccEnd,status:"confirmed",name:name||"（団体・店主入力）",tel,request:"",courseKey,source});
+  save(STATE);closeModal();
+  if(!store.calDay)store.calDay=date; // 画面遷移せず、その日のタイムラインに予約が埋まるのを見せる
+  toast("確定しました（卓"+tid+"）");render();
+}
+function openBk(id){
+  const b=STATE.bookings.find(x=>x.id===id);if(!b)return;
+  showModal(`<h3 style="margin-top:0">${labelDate(b.date)} ${b.start}〜</h3>
+    <div class="kv"><span>お客様</span><b>${b.name}様 / ${b.tel}</b></div>
+    <div class="kv"><span>人数/内容</span><b>${b.partySize}名 ・ ${courseLabel(b.courseKey)}</b></div>
+    <div class="kv"><span>卓</span><b>${tblLabel(b.tableIds)}</b></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" onclick="openReassign('${b.id}')">別の卓へ</button>
+      <button class="btn ghost" onclick="askVoidBk('${b.id}')">取消</button>
+      <button class="btn" onclick="closeModal()">閉じる</button>
+    </div>`);
+}
+function askVoidBk(id){
+  const b=STATE.bookings.find(x=>x.id===id);if(!b)return;
+  showModal(`<h3 style="margin-top:0">この予約を取り消しますか？</h3>
+    <div class="kv"><span>お客様</span><b>${b.name}様 ${b.partySize}名</b></div>
+    <div class="kv"><span>日時</span><b>${labelDate(b.date)} ${b.start}〜</b></div>
+    <div class="kv"><span>卓</span><b>${tblLabel(b.tableIds)}</b></div>
+    <div class="note" style="margin-top:8px">この操作は取り消せません。</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" onclick="openBk('${id}')">戻る</button>
+      <button class="btn" onclick="voidBk('${id}')">取り消す</button>
+    </div>`);
+}
+function voidBk(id){const b=STATE.bookings.find(x=>x.id===id);if(b){b.status="cancelled";save(STATE);}closeModal();toast("予約を取り消しました");render();}
+
+function openReassign(id){
+  const b=STATE.bookings.find(x=>x.id===id);if(!b)return;
+  // その時間に空いている単卓（自分が今使っている卓も候補に含める）
+  const cand=STATE.config.tables.filter(t=>{
+    if(b.tableIds.includes(t.id))return t.capacity>=b.partySize;
+    return t.capacity>=b.partySize && isFree(STATE,t.id,b.absStart,b.absOccEnd);
+  });
+  showModal(`<h3 style="margin-top:0">卓の再割当</h3>
+    <div class="sub">${labelDate(b.date)} ${b.start}〜 ${b.partySize}名 ／ 現在：${tblLabel(b.tableIds)}</div>
+    <div style="margin:12px 0">${cand.length?cand.map(t=>`<button class="btn ghost sm" style="margin:4px" onclick="doReassign('${b.id}','${t.id}')">${t.id}（${t.capacity}名）</button>`).join(""):`<div class="note">空いている単卓がありません（連結は台帳から手入力で対応）</div>`}</div>
+    <button class="btn ghost" onclick="openBk('${b.id}')">‹ 戻る</button>`);
+}
+function doReassign(id,tid){
+  const b=STATE.bookings.find(x=>x.id===id);if(!b)return;
+  b.tableIds=[tid];b.combined=false;save(STATE);closeModal();toast("卓を変更しました");render();
+}
+/* --- 日別 卓タイムライン（view=確認/追加 / approve=承認 / combine=連結 共通） --- */
+function courseSummary(bks){
+  if(!bks.length)return "";
+  const tally={};let party=0;
+  bks.forEach(b=>{tally[b.courseKey]=(tally[b.courseKey]||0)+b.partySize;party+=b.partySize;});
+  return `<div class="card" style="padding:12px 14px;margin-bottom:12px">
+    <div class="sec-title" style="margin:0 0 6px">この日の予約：${bks.length}組 ・ ${party}名</div>
+    <div>${COURSES.filter(c=>tally[c.key]).map(c=>`<span class="pill" style="background:#fbeeeb;color:var(--accent)">${c.label} <b>${tally[c.key]}名</b></span>`).join("")}</div>
+  </div>`;
+}
+function viewDayTimeline(date,opts){
+  opts=opts||{};const mode=opts.mode||'view';
+  const cfg=STATE.config;const h=hoursForDate(cfg,date);
+  const ap=opts.approveId?STATE.bookings.find(b=>b.id===opts.approveId):null;
+  const co=opts.combineId?STATE.consults.find(c=>c.id===opts.combineId):null;
+  const coTurn=co?courseMin(co.courseKey):0;
+  const backFn=mode==='approve'?"cancelApprove()":mode==='combine'?"cancelCombine()":"store.calDay=null;render()";
+  const backLabel=(mode==='approve'||mode==='combine')?'‹ 承認待ち':'‹ カレンダー';
+  const nav=(mode==='approve'||mode==='combine')?`<span style="width:56px"></span>`
+    :`<div><button class="btn ghost sm" onclick="store.calDay=addDays(store.calDay,-1);render()">‹</button> <button class="btn ghost sm" onclick="store.calDay=addDays(store.calDay,1);render()">›</button></div>`;
+  const header=`<div class="mathead"><button class="btn ghost sm" onclick="${backFn}">${backLabel}</button><b style="color:${dayColor(date)}">${labelDate(date)}${date===today()?'（本日）':''}</b>${nav}</div>`;
+  if(h.closed) return header+`<div class="gray-panel">この日は休業日です。</div>`;
+  const bks=dayBookings(date);
+  let bar="";
+  if(ap){
+    bar=`<div class="card" style="border:1.5px solid var(--pend);background:#fffdf4">
+      <div class="sec-title" style="color:var(--pend)">承認：${ap.name}様 ${ap.partySize}名</div>
+      <div class="kv"><span>時間</span><b>${ap.start}〜（${courseLabel(ap.courseKey)}）</b></div>
+      <div class="note" style="margin:6px 0 4px">タイムラインで<b style="color:var(--ok)">緑の卓</b>または現在の仮割当（<b>${tblLabel(ap.tableIds)}</b>）をタップ → 確認画面で確定します。</div>
+      <button class="btn ghost sm" style="margin-top:6px" onclick="rejectBk('${ap.id}')">却下（お客様へお詫び）</button>
+    </div>`;
+  }else if(co){
+    const sum=store.combineSel.reduce((s,id)=>s+((cfg.tables.find(t=>t.id===id)||{capacity:0}).capacity),0);
+    const ok=sum>=co.partySize&&store.combineSel.length>0;
+    bar=`<div class="card" style="border:1.5px solid var(--pend);background:#fffdf4">
+      <div class="sec-title" style="color:var(--pend)">大人数リクエスト：${co.name}様 ${co.partySize}名</div>
+      <div class="kv"><span>コース</span><b>${courseLabel(co.courseKey)}（${coTurn}分）</b></div>
+      <div class="note" style="margin:6px 0 6px">タイムラインで<b style="color:var(--ok)">緑（○）のセル</b>を複数タップして卓を連結。同じ開始時刻で選びます。${store.combineStart?`　開始 <b>${store.combineStart}〜</b>`:''}</div>
+      <div style="margin-bottom:6px">選択中：${store.combineSel.length?store.combineSel.join(" + "):'（なし）'} ＝ <b style="color:${ok?'var(--ok)':'var(--busy)'}">合計${sum}名</b> / 必要${co.partySize}名 ${ok?'✓':`（あと${Math.max(0,co.partySize-sum)}名）`}</div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="store.combineSel=[];store.combineStart=null;render()">選択解除</button>
+        <button class="btn sm" ${ok?'':'disabled'} onclick="combineConfirm('${co.id}')">確定確認 →</button>
+        <button class="btn ghost sm" onclick="rejectConsult('${co.id}')">却下</button>
+      </div>
+    </div>`;
+  }
+  const startMin=toMin(h.open);
+  // 終端＝営業終了と「その日の最も遅い予約の片付け終わり」の遅い方を、次の正時に切り上げ
+  // （正時に揃える＝列数を偶数化＝ヘッダのcolspan=2と一致してセルずれを防ぐ／余分な空列も詰める）
+  let lastOcc=toMin(h.close);
+  bks.forEach(b=>{const e=b.absOccEnd-dayNumber(date)*1440;if(e>lastOcc)lastOcc=e;});
+  const endMin=Math.ceil(lastOcc/60)*60;
+  const cols=[];for(let m=Math.floor(startMin/60)*60;m<endMin;m+=30)cols.push(m);
+  const bhOpen=startMin,bhClose=toMin(h.close);
+  let head=`<th class="rowh">卓</th>`+cols.map(m=>m%60===0?`<th colspan="2">${hhmm(m)}</th>`:``).join("");
+  let rows="";
+  cfg.tables.forEach(t=>{
+    const apFree=ap&&t.capacity>=ap.partySize&&(ap.tableIds.includes(t.id)||isFree(STATE,t.id,ap.absStart,ap.absOccEnd));
+    let cells="",i=0;
+    while(i<cols.length){
+      const m=cols[i],cellStart=absMinuteOf(date,m),cellEnd=cellStart+30,tm=hhmm(m);
+      const inBiz=(m>=bhOpen&&m<bhClose);
+      // この卓で、このセルから始まる予約 → 本体＋片付けを colspan で連結（予約名を全体表示）
+      const bk=bks.find(b=>b.tableIds.includes(t.id)&&b.absStart>=cellStart&&b.absStart<cellEnd);
+      if(bk){
+        const bodyEndAbs=bk.absStart+bk.turnMinutes;
+        let bodyCells=0;while(i+bodyCells<cols.length&&absMinuteOf(date,cols[i+bodyCells])<bodyEndAbs)bodyCells++;
+        if(bodyCells<1)bodyCells=1;
+        let bufCells=0;while(i+bodyCells+bufCells<cols.length&&absMinuteOf(date,cols[i+bodyCells+bufCells])<bk.absOccEnd)bufCells++;
+        const occCls="occ"+(bk.combined?" combine":"")+(bk.status==='pending'?" pend":"");
+        let click="";
+        if(mode==='approve'){if(ap&&bk.id===ap.id)click=`onclick="confirmApprove('${ap.id}','${t.id}')"`;}
+        else if(mode==='view')click=`onclick="openBk('${bk.id}')"`;
+        cells+=`<td class="tlcell ${occCls}" colspan="${bodyCells}" ${click}><div class="blk occblk"><span class="tlname">${bk.name} ${bk.partySize}名</span></div></td>`;
+        if(bufCells>0)cells+=`<td class="tlcell bufc" colspan="${bufCells}"><div class="blk"></div></td>`;
+        i+=bodyCells+bufCells;continue;
+      }
+      // 空き/営業時間外セル（単一）
+      let cls="offc",label="",click="";
+      if(inBiz){
+        cls="freec";
+        if(mode==='view'){
+          if(canStart(date,t.id,m)){cls="freec addok";label='<span class="ok">○</span>';click=`onclick="openAddSlot('${t.id}','${tm}','${date}')"`;}
+          // 営業時間内で「120分が入らないだけ」のマスは普通の空白のまま（グレーにしない＝グレーは営業時間外だけ）
+        }else if(mode==='approve'){
+          if(apFree&&overlaps(cellStart,cellEnd,ap.absStart,ap.absOccEnd)){cls="apick";click=`onclick="confirmApprove('${ap.id}','${t.id}')"`;}
+        }else if(mode==='combine'&&co){
+          const freeForCo=withinBusinessHours(cfg,date,m,coTurn)&&isFree(STATE,t.id,cellStart,cellStart+coTurn+cfg.cleanupBufferMinutes);
+          const selected=store.combineStart===tm&&store.combineSel.includes(t.id);
+          if(selected){cls="apick sel2";label='<span class="ok" style="color:#1d6b46">✓</span>';click=`onclick="combineTap('${t.id}','${tm}')"`;}
+          else if(freeForCo&&(store.combineStart===null||store.combineStart===tm)){cls="freec addok";label='<span class="ok">○</span>';click=`onclick="combineTap('${t.id}','${tm}')"`;}
+        }
+      }
+      cells+=`<td class="tlcell ${cls}" ${click}><div class="blk">${label}</div></td>`;
+      i++;
+    }
+    rows+=`<tr><td class="rowh">${t.id}<br><small style="color:var(--sub)">${t.capacity}名</small></td>${cells}</tr>`;
+  });
+  const hint=mode==='view'?'○のセルをタップで予約追加（グレーは追加不可）':mode==='approve'?'緑の卓をタップで確定':mode==='combine'?'緑（○）を複数タップで連結':'';
+  return header+bar+courseSummary(bks)+`<div class="tlwrap"><table class="tl"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="legend" style="margin-top:10px">
+      <span><span class="lg" style="background:var(--busy)"></span> 滞在中</span>
+      <span><span class="lg" style="background:#e0a52a"></span> 承認待ち(仮)</span>
+      <span><span class="lg" style="background:var(--buf)"></span> 片付け</span>
+      <span><span class="lg" style="background:#8e44ad"></span> 連結</span>
+      <span><span class="lg" style="background:var(--okbg);border:1px solid #cfe8da"></span> 予約可(○)</span>
+      <span style="color:var(--sub)">${hint}</span>
+    </div>`;
+}
+
+/* 手入力は viewAddCalendar → viewDayTimeline(add) → openAddSlot に統合済み */
+
+/* --- 設定 --- */
+function viewSettings(){
+  const cfg=STATE.config;
+  return `<h2 class="step">営業カレンダー設定</h2>
+  <div class="note" style="margin:-6px 0 12px">日付をタップ → その日の営業時間／休業を設定。週ごとに「公開」すると、その週がお客様の予約画面に表示されます。<b style="color:#241d18">平日=黒</b>／<b style="color:#2f6fb0">土=青</b>／<b style="color:#c0392b">日祝=赤</b>。</div>
+  ${viewCalendar()}
+  <div class="card">
+    <div class="sec-title">基本の営業時間（初期値）</div>
+    <div class="row">
+      <input id="s-open" value="${cfg.businessHours[0].open}" style="text-align:center">
+      <span style="align-self:center">〜</span>
+      <input id="s-close" value="${cfg.businessHours[0].close}" style="text-align:center">
+    </div>
+    <button class="btn ghost sm" style="margin-top:8px" onclick="saveHours()">基本の営業時間を保存</button>
+    <div class="sec-title" style="margin-top:14px">定休（毎週）</div>
+    <div class="chips" style="justify-content:flex-start">
+      ${WD.map((w,i)=>`<button class="chip ${cfg.closedWeekdays.includes(i)?'on':''}" onclick="toggleWd(${i})">${w}</button>`).join("")}
+    </div>
+    <div class="note">祝日など個別の日はカレンダーで上書き。深夜0時は 24:00 と入力。</div>
+  </div>
+  <div class="card">
+    <div class="sec-title">卓構成</div>
+    <div>${cfg.tables.map(t=>`<span class="pill">${t.id}：${t.capacity}名</span>`).join("")}</div>
+    <div class="note">4名卓×4 / 6名卓×3 / 8名卓×1 ＝ 計8卓・42席。占有＝滞在＋片付け${cfg.cleanupBufferMinutes}分。</div>
+  </div>
+  <div class="card gray-panel">会計・売上は<b>次フェーズのPOS（別システム）</b>で対応予定。本アプリは予約・卓管理・営業カレンダーに専念します。</div>
+  <button class="btn ghost" onclick="resetDemo()">デモデータを初期化</button>`;
+}
+
+/* --- 営業カレンダー（月表示・日ごと設定・週ごと公開） --- */
+function viewCalendar(){
+  const cfg=STATE.config;
+  const ym=store.calMonth||today().slice(0,7);
+  const [y,mo]=ym.split("-").map(Number);
+  const startMon=mondayOf(`${y}-${pad(mo)}-01`);
+  let weeks="";
+  for(let w=0;w<6;w++){
+    const wStart=addDays(startMon,w*7);
+    const wdays=[0,1,2,3,4,5,6].map(i=>addDays(wStart,i));
+    if(wdays.every(d=>d.slice(0,7)!==ym))continue; // 全日が当月外の週は省略
+    const published=(cfg.publishedWeeks||[]).includes(wStart);
+    let cells="";
+    wdays.forEach(d=>{
+      const inMonth=(d.slice(0,7)===ym);
+      const h=hoursForDate(cfg,d);
+      const ov=cfg.dayOverrides&&cfg.dayOverrides[d];
+      cells+=`<td class="calcell ${inMonth?'':'out'}" onclick="openDaySetting('${d}')">
+        <div class="cd" style="color:${dayColor(d)}">${d.split("-")[2]*1}${ov?'<span class="ovdot"></span>':''}</div>
+        <div class="ch">${h.closed?'<span class="cl">休</span>':h.open+'-'+h.close}</div>
+        ${isHoliday(d)?`<div class="hol" style="color:${dayColor(d)}">${HOLIDAYS[d]}</div>`:''}
+      </td>`;
+    });
+    weeks+=`<tr>${cells}<td class="pubcell">${published?'<span class="badge b-conf">公開中</span>':'<span class="badge b-pend">未公開</span>'}<br>
+      <button class="btn sm ${published?'ghost':''}" style="margin-top:6px" onclick="toggleWeekPublish('${wStart}')">${published?'非公開に':'公開する'}</button></td></tr>`;
+  }
+  const hd=["月","火","水","木","金","土","日"].map((w,i)=>`<th style="color:${i===5?'#2f6fb0':i===6?'#c0392b':'var(--sub)'}">${w}</th>`).join("");
+  return `<div class="card">
+    <div class="mathead">
+      <button class="btn ghost sm" onclick="calShift(-1)">‹</button>
+      <b>${y}年${mo}月</b>
+      <button class="btn ghost sm" onclick="calShift(1)">›</button>
+    </div>
+    <div style="overflow-x:auto"><table class="cal"><thead><tr>${hd}<th style="color:var(--sub)">週の公開</th></tr></thead><tbody>${weeks}</tbody></table></div>
+  </div>`;
+}
+function calShift(n){const ym=store.calMonth||today().slice(0,7);let[y,m]=ym.split("-").map(Number);m+=n;if(m<1){m=12;y--;}if(m>12){m=1;y++;}store.calMonth=`${y}-${pad(m)}`;render();}
+const dsState={mode:"open"};
+function openDaySetting(d){
+  const h=hoursForDate(STATE.config,d);dsState.mode=h.closed?"closed":"open";
+  showModal(`<h3 style="margin-top:0"><span style="color:${dayColor(d)}">${labelDate(d)}</span>${isHoliday(d)?` <span class="badge b-pend">${HOLIDAYS[d]}</span>`:''}</h3>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn ${dsState.mode==='open'?'':'ghost'}" id="ds-open" onclick="dsMode('open')">営業</button>
+      <button class="btn ${dsState.mode==='closed'?'':'ghost'}" id="ds-closed" onclick="dsMode('closed')">休業</button>
+    </div>
+    <div id="ds-hours" class="${dsState.mode==='closed'?'hide':''}">
+      <label class="fld">営業時間（深夜0時は 24:00）
+        <div class="row"><input id="ds-o" value="${h.open||'17:00'}" style="text-align:center"><span style="align-self:center">〜</span><input id="ds-c" value="${h.close||'24:00'}" style="text-align:center"></div></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost" onclick="clearDaySetting('${d}')">既定に戻す</button>
+      <button class="btn" onclick="saveDaySetting('${d}')">保存</button>
+    </div>
+    <div class="note">「既定に戻す」で個別設定を消し、基本の営業時間／曜日定休に戻します。</div>`);
+}
+function dsMode(m){dsState.mode=m;
+  document.getElementById('ds-hours').classList.toggle('hide',m==='closed');
+  document.getElementById('ds-open').classList.toggle('ghost',m!=='open');
+  document.getElementById('ds-closed').classList.toggle('ghost',m!=='closed');}
+function saveDaySetting(d){
+  if(!STATE.config.dayOverrides)STATE.config.dayOverrides={};
+  if(dsState.mode==='closed'){STATE.config.dayOverrides[d]={closed:true};}
+  else{
+    const o=document.getElementById('ds-o').value;let c=document.getElementById('ds-c').value;
+    if(c==='0:00'||c==='00:00')c='24:00';
+    if(toMin(c)<=toMin(o))return toast("閉店は開店より後に（深夜0時は 24:00）");
+    STATE.config.dayOverrides[d]={closed:false,open:o,close:c};
+  }
+  save(STATE);closeModal();toast(labelDate(d)+" を保存");render();
+}
+function clearDaySetting(d){if(STATE.config.dayOverrides)delete STATE.config.dayOverrides[d];save(STATE);closeModal();toast("既定に戻しました");render();}
+function toggleWeekPublish(ws){
+  const arr=STATE.config.publishedWeeks||(STATE.config.publishedWeeks=[]);
+  const i=arr.indexOf(ws);if(i>=0)arr.splice(i,1);else arr.push(ws);
+  save(STATE);toast(i>=0?"非公開にしました":"この週を公開しました");render();
+}
+function saveHours(){
+  const o=document.getElementById("s-open").value;
+  let c=document.getElementById("s-close").value;
+  if(c==="0:00"||c==="00:00")c="24:00"; // 深夜0時=24:00として同日扱い
+  if(toMin(c)<=toMin(o))return toast("閉店は開店より後にしてください（深夜0時は 24:00 と入力）");
+  STATE.config.businessHours=[{open:o,close:c}];save(STATE);toast("営業時間を保存しました");render();
+}
+function toggleWd(i){const a=STATE.config.closedWeekdays;const p=a.indexOf(i);if(p>=0)a.splice(p,1);else a.push(i);save(STATE);render();}
+function addClosed(){const d=document.getElementById("s-cd").value;if(d&&!STATE.config.closedDates.includes(d)){STATE.config.closedDates.push(d);save(STATE);}render();}
+function rmClosed(d){const a=STATE.config.closedDates;const p=a.indexOf(d);if(p>=0)a.splice(p,1);save(STATE);render();}
+function resetDemo(){if(confirm("デモデータを初期状態に戻します。よろしいですか？")){localStorage.removeItem(LS_KEY);STATE=load();toast("初期化しました");render();}}
+
+/* --- モーダル共通 --- */
+function showModal(html){
+  let m=document.getElementById("modal");
+  if(!m){m=document.createElement("div");m.id="modal";m.className="modal";document.body.appendChild(m);}
+  m.innerHTML=`<div class="box">${html}</div>`;m.classList.remove("hide");
+  m.onclick=e=>{if(e.target===m)closeModal();};
+}
+function closeModal(){const m=document.getElementById("modal");if(m)m.classList.add("hide");}
+
+/* 初期描画 */
+render();
+</script>
+</body>
+</html>
