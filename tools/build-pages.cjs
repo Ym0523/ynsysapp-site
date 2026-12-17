@@ -220,12 +220,12 @@ ${CTA_BAND('ホームページのこと、まずは気軽にご相談くださ�
 // ===== LINE予約 =====
 pages.push(page({
   slug: 'line-yoyaku',
-  title: 'LINE予約システム｜宮崎のサロン・飲食店向け 月3,000円〜｜よだき屋',
-  description: 'お客様はLINEから予約、お店はスマホで確認。宮崎のサロン・飲食店向けのLINE予約システムです。初期0円・月額3,000円〜。電話に出られない時間の予約を逃しません。LINE公式アカウントの構築・設定・運用相談も。実際に動くデモもご覧いただけます。',
+  title: 'LINE予約システム｜宮崎のお店向け 月3,000円〜｜よだき屋',
+  description: 'お客様はLINEから予約、お店はスマホで確認。宮崎のお店向けのLINE予約システムです。業種は問いません。初期0円・月額3,000円〜。電話に出られない時間の予約を逃しません。LINE公式アカウントの構築・設定・運用相談も。実際に動くデモもご覧いただけます。',
   crumb: 'LINE予約システム',
-  h1: 'LINE予約システム<br>（サロン・飲食店向け）',
-  lead: 'お客様はいつものLINEから空き状況を見て予約、お店はスマホで予約を確認・承認。施術中や調理中で電話に出られない時間の予約も逃しません。',
-  ld: [service('LINE予約システム', 'https://yodakiya.com/line-yoyaku/', 'LINE公式アカウントから予約できる、サロン・飲食店向けの予約システム。', {
+  h1: 'LINE予約システム',
+  lead: 'お客様はいつものLINEから空き状況を見て予約、お店はスマホで予約を確認・承認。接客中や作業中で電話に出られない時間の予約も逃しません。業種は問いません。',
+  ld: [service('LINE予約システム', 'https://yodakiya.com/line-yoyaku/', 'LINE公式アカウントから予約できる、お店向けの予約システム。', {
     offers: { '@type': 'Offer', name: 'LINE予約システム', price: '3000', priceCurrency: 'JPY', description: '初期0円・月額3,000円〜。内容によりお見積り。' } }), LP.faqLd(LP.line.faqs)],
   visual: LP.line.hero, tags: LP.line.tags,
   body: `${LP.line.before}
@@ -236,13 +236,13 @@ pages.push(page({
     <h2 class="reveal">できること</h2>
     <div class="feature-grid">
       <div class="feature reveal"><h3>LINEからそのまま予約</h3><p>お店のLINE公式アカウントから、メニューと空いている日時を選んで予約できます。アプリのインストールや会員登録はいりません。</p></div>
-      <div class="feature reveal"><h3>二重予約を防ぐ</h3><p>施術時間や片付けの時間も含めて空き枠を計算するので、予約が重なりません。休みや臨時休業もすぐ反映できます。</p></div>
+      <div class="feature reveal"><h3>二重予約を防ぐ</h3><p>利用時間や片付けの時間も含めて空き枠を計算するので、予約が重なりません。休みや臨時休業もすぐ反映できます。</p></div>
       <div class="feature reveal"><h3>前日のお知らせ</h3><p>予約の前日に、お客様のLINEへ自動でお知らせを送ります。うっかり忘れによるキャンセルを減らせます。</p></div>
       <div class="feature reveal"><h3>電話予約もまとめて管理</h3><p>電話で受けた予約もお店の画面から登録でき、LINEの予約と一つの台帳で見られます。</p></div>
-      <div class="feature reveal"><h3>会計・売上・カルテ</h3><p>会計の記録、月ごと・メニューごとの売上、施術メモ（カルテ）まで、必要なものだけ追加できます。</p></div>
+      <div class="feature reveal"><h3>会計・売上・カルテ</h3><p>会計の記録、月ごと・メニューごとの売上、お客様ごとのメモ（カルテ）まで、必要なものだけ追加できます。</p></div>
       <div class="feature reveal"><h3>ホットペッパー併用にも対応</h3><p>ホットペッパービューティーの予約通知を取り込み、LINE予約とのダブルブッキングを防いだ実績があります。</p></div>
     </div>
-    <p class="note reveal">飲食店向けには、席数・人数に合わせた空き管理（複数の卓をまとめて予約するなど）にも対応しています。</p>
+    <p class="note reveal">席・卓・部屋ごとに、人数に合わせて空きを管理すること（複数の席をまとめて予約するなど）もできます。</p>
   </div>
 </section>
 
@@ -269,7 +269,7 @@ ${LP.line.oa}
     <table class="price-table reveal">
       <tr><th>初期費用</th><td><b>0円〜</b></td></tr>
       <tr><th>月額</th><td><b>3,000円〜</b><br>予約システム・サーバー・保守を含みます。</td></tr>
-      <tr><th>追加機能</th><td>会計・売上、カルテ、口コミ受付、飲食店の席管理などは、内容に合わせてお見積りします。</td></tr>
+      <tr><th>追加機能</th><td>会計・売上、カルテ、口コミ受付、席や部屋ごとの管理などは、内容に合わせてお見積りします。</td></tr>
 ${LP.line.priceRow}    </table>
     <p class="note">※ LINE公式アカウントはお店のものをそのまま使います（お持ちでなければ作成からお手伝いします）。</p>
   </div>
@@ -284,10 +284,10 @@ ${CTA_BAND('予約の電話、取りこぼしていませんか？', '今の予�
 pages.push(page({
   slug: 'pos',
   title: 'レジ（POS）・QRオーダー｜宮崎のお店向け 初期10万円〜｜よだき屋',
-  description: '宮崎のお店向けのレジ（POS）とQRオーダー。時間で料金が決まるお店のタブレットレジや、席のQRコードからスマホで注文できるQRオーダー＋ハンディ＋レジをつくります。初期10万円〜。デモあり。',
+  description: '宮崎のお店向けのレジ（POS）とQRオーダー。業種は問いません。お店の会計に合わせたタブレットレジや、席のQRコードからスマホで注文できるQRオーダー＋ハンディ＋レジをつくります。初期10万円〜。デモあり。',
   crumb: 'レジ（POS）・QRオーダー',
   h1: '<span class="nb">レジ（POS）・</span><span class="nb">QRオーダー</span>',
-  lead: 'お店のやり方に合わせたレジをつくります。時間で料金が決まるお店のタブレットレジや、飲食店のQRオーダーなど、既製品では合わなかった部分を形にします。',
+  lead: 'お店のやり方に合わせたレジをつくります。業種は問いません。会計・在庫・会員をまとめたタブレットレジや、席から注文できるQRオーダーなど、既製品では合わなかった部分を形にします。',
   ld: [service('レジ（POS）・QRオーダー', 'https://yodakiya.com/pos/', '店舗向けのタブレットレジ（POS）とQRオーダーの開発・運用。', {
     offers: { '@type': 'Offer', name: 'レジ（POS）', price: '100000', priceCurrency: 'JPY', description: '初期10万円〜・月額5,000円〜。内容によりお見積り。' } }), LP.faqLd(LP.pos.faqs)],
   visual: LP.pos.hero, tags: LP.pos.tags,
@@ -296,17 +296,17 @@ pages.push(page({
 <section style="background:var(--bg-soft)">
   <div class="wrap">
     <div class="eyebrow reveal">レジ（POS）</div>
-    <h2 class="reveal">時間で料金が決まるお店のレジ</h2>
-    <div class="prose reveal"><p>ビリヤード・ダーツなど、遊んだ時間で料金が決まるお店のために作ったタブレットレジです。実際のお店で毎日使われています。</p></div>
+    <h2 class="reveal">お店の会計に合わせたレジ</h2>
+    <div class="prose reveal"><p>物販、サロン、教室、体験、飲食、レジャー施設など、業種は問いません。必要な機能だけを選んで組み合わせます。時間で料金が決まるお店のために作ったレジは、実際のお店で毎日使われています。</p></div>
     <div class="feature-grid">
-      <div class="feature reveal"><h3>台ごとの時間計算</h3><p>入店から精算まで、台ごと・お客様ごとに時間と料金を自動で計算。台の移動や途中参加にも対応します。</p></div>
+      <div class="feature reveal"><h3>商品・メニューの会計</h3><p>画面で商品やメニューを選ぶと、合計が出ます。割引やおつりの計算も自動です。</p></div>
       <div class="feature reveal"><h3>会員・料金区分</h3><p>一般・会員・月額会員など、お店の料金ルールに合わせて計算します。月会費の支払い状況も管理できます。</p></div>
       <div class="feature reveal"><h3>日報・月レポート</h3><p>日ごとの売上や客数、曜日別の傾向をグラフで確認でき、CSVで書き出せます。</p></div>
-      <div class="feature reveal"><h3>ドリンク・物販の会計</h3><p>時間料金と一緒に、ドリンクや物販もまとめて会計できます。</p></div>
-      <div class="feature reveal"><h3>お客様向けの表示</h3><p>店内のモニターに料金表や利用時間を表示できます。英語の併記にも対応しています。</p></div>
+      <div class="feature reveal"><h3>時間制の料金</h3><p>台・席・部屋ごとに、時間と料金を自動で計算。延長や途中参加にも対応し、商品と一緒に会計できます。</p></div>
+      <div class="feature reveal"><h3>お客様向けの表示</h3><p>店内のモニターに料金表や会計の内容、利用時間を表示できます。英語の併記にも対応しています。</p></div>
       <div class="feature reveal"><h3>レシート・ドロワ</h3><p>レシートプリンタやキャッシュドロワとつないで使えます。</p></div>
     </div>
-    <div class="more-links reveal"><a href="/demo/pos/index.html" target="_blank" rel="noopener">▶ レジのデモを開く</a></div>
+    <div class="more-links reveal"><a href="/demo/pos/index.html" target="_blank" rel="noopener">▶ レジのデモを開く（時間制のお店の例）</a></div>
     ${LP.pos.screens}
   </div>
 </section>
@@ -333,7 +333,7 @@ ${LP.pos.stock}
     <div class="eyebrow reveal">料金</div>
     <h2 class="reveal">料金の目安</h2>
     <table class="price-table reveal">
-      <tr><th>時間料金のレジ（POS）</th><td><b>初期 10万円〜</b>／月額 5,000円〜</td></tr>
+      <tr><th>レジ（POS）</th><td><b>初期 10万円〜</b>／月額 5,000円〜</td></tr>
       <tr><th>QRオーダー＋ハンディ＋レジ</th><td><b>初期 10万円〜</b>（機器代込み）／月額 6,000円〜</td></tr>
     </table>
     <p class="note">※ 料金のルールや台数・席数、必要な機器によって変わります。今の会計の流れを伺ってお見積りします。</p>

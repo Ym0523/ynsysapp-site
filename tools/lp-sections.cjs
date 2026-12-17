@@ -26,6 +26,7 @@ ${steps.map(([t, p]) => `      <li class="reveal"><h3>${t}</h3><p>${p}</p></li>`
 
 // ---------- LINE予約 ----------
 const lineFaqs = [
+  ['サロンや飲食店以外でも使えますか？', 'はい、業種は問いません。教室やスタジオ、レンタルスペースなど、日時を決めて予約を受けるお店なら、受け方に合わせて設定します。'],
   ['今使っているLINE公式アカウントで予約を受けられますか？', 'はい。お店のLINE公式アカウントに予約の画面をつなげます。お持ちでなければ、作成からお手伝いします。'],
   ['LINE公式アカウントの設定や使い方だけでも相談できますか？', 'はい。アカウントの作成、あいさつメッセージやリッチメニューの設定、配信の使い方まで、予約システムと一緒でなくてもご相談いただけます。'],
   ['今の予約サイトは解約しないといけませんか？', 'いいえ、そのまま使い続けて大丈夫です。新しいお客様は予約サイト、二回目からのお客様はLINE、という使い分けができます。'],
@@ -47,7 +48,7 @@ const line = {
   <div class="wrap">
     ${head('こんなとき', 'こんなことはありませんか')}
     <div class="worries">
-      <div class="worry reveal">${img('il-phone', 480, 480)}<p>施術中や調理中で、電話に出られない</p></div>
+      <div class="worry reveal">${img('il-phone', 480, 480)}<p>接客中や作業中で、電話に出られない</p></div>
       <div class="worry reveal">${img('il-messages', 480, 480)}<p>DMやLINEで、日時のやりとりが何往復も続く</p></div>
       <div class="worry reveal">${img('il-notebook', 480, 480)}<p>電話とネットの予約を、別々に書き写している</p></div>
       <div class="worry reveal">${img('il-purse', 480, 480)}<p>いつものお客様の予約にも、手数料がかかっている</p></div>
@@ -68,6 +69,8 @@ const line = {
   kinds: `<section style="background:var(--bg-soft)">
   <div class="wrap">
     ${head('お店の種類', 'お店の種類に合わせて')}
+    <div class="prose reveal"><p>業種は問いません。予約を受けるお店や教室なら、それぞれの受け方に合わせて設定します。ここでは、サロンと飲食店を例にご紹介します。</p></div>
+    <ul class="chips reveal" style="margin:0 0 34px"><li>サロン・美容室</li><li>飲食店</li><li>教室・スクール</li><li>スタジオ</li><li>整体</li><li>写真館</li><li>体験・ワークショップ</li><li>レンタルスペース</li></ul>
     <div class="kinds">
       <div class="kind reveal">
         <div class="kind-head">${img('il-salon', 600, 301)}<h3>サロン</h3></div>
@@ -100,7 +103,7 @@ const line = {
       <div class="feature reveal"><h3>いつまで受け付けるか</h3><p>「前日まで」「開始の1時間前まで」など、準備の都合に合わせて受付の締切を決められます。</p></div>
       <div class="feature reveal"><h3>何分刻みで見せるか</h3><p>30分ごと、10分ごとなど、お客様に見せる開始時間の間隔を選べます。</p></div>
       <div class="feature reveal"><h3>片付けの時間</h3><p>予約と予約のあいだに、片付けや準備の時間を自動で空けておけます。</p></div>
-      <div class="feature reveal"><h3>同じ時間に何組まで</h3><p>ベッドや卓の数、スタッフの人数に合わせて、重ねて受けられる予約の数を決められます。</p></div>
+      <div class="feature reveal"><h3>同じ時間に何組まで</h3><p>席や部屋の数、スタッフの人数に合わせて、重ねて受けられる予約の数を決められます。</p></div>
       <div class="feature reveal"><h3>いつもと違う営業時間</h3><p>早朝の着付けのような特別な日だけ、開ける時間を変えられます。</p></div>
       <div class="feature reveal"><h3>自動で確定か、確認してからか</h3><p>届いた予約をそのまま確定にするか、お店が確認してから確定にするかを選べます。</p></div>
     </div>
@@ -108,7 +111,7 @@ const line = {
   </div>
 </section>`,
   demoFood: `<div class="prose reveal" style="margin-top:28px">
-      <p>飲食店向けは、架空の焼肉店「炭火焼肉 ひなた」で試せます。人数を選んで予約すると、お店の承認待ちに届き、卓ごとの表で確かめられます。</p>
+      <p>席や卓を管理する形は、架空の焼肉店「炭火焼肉 ひなた」で試せます。人数を選んで予約すると、お店の承認待ちに届き、卓ごとの表で確かめられます。</p>
       <div class="more-links"><a href="/demo/yoyaku-inshoku/both.html" target="_blank" rel="noopener">▶ 飲食店のLINE予約のデモを開く</a></div>
     </div>`,
   oa: `<section id="line-official">
@@ -152,7 +155,7 @@ ${faq(lineFaqs)}`,
 
 // ---------- レジ（POS）・QRオーダー ----------
 const posFaqs = [
-  ['ビリヤードやダーツ以外のお店でも使えますか？', '時間で料金が決まるお店であれば、料金の決まりに合わせて作れます。今の料金表と会計の流れを見せてください。'],
+  ['どんな業種のお店でも使えますか？', 'はい、業種は問いません。商品の会計も、時間で決まる料金も、お店の決まりに合わせて作れます。今の料金表と会計の流れを見せてください。'],
   ['今の料金ルールが複雑でも大丈夫ですか？', '会員区分、延長の刻み、パック料金、割引など、今のやり方を伺ったうえで、計算できる形にします。'],
   ['レジの機器も用意してもらえますか？', '必要なタブレットやレシートプリンタを、お店に合わせてご案内します。今お持ちの機器が使えるかどうかも確認します。'],
   ['パソコンやITに詳しくなくても大丈夫ですか？', '大丈夫です。専門用語はできるだけ使わずにご説明します。'],
@@ -161,7 +164,7 @@ const posFaqs = [
 ];
 const pos = {
   hero: `<div class="lp-visual pos" aria-label="タブレットレジとQRオーダーの画面">
-      <div class="tablet">${img('s-pos', 1920, 1200, 'タブレットレジの台一覧（デモ）', false)}</div>
+      <div class="tablet">${img('s-reg', 1920, 1200, 'タブレットレジの会計画面（見本）', false)}</div>
       ${`<div class="phone">${img('s-qr-phone', 760, 1380, 'スマホの注文画面（デモ）', false)}</div>`}
     </div>`,
   tags: `<ul class="lp-tags"><li>初期 <b>10万円〜</b></li><li>月額 <b>5,000円〜</b></li><li>契約期間の縛りなし</li></ul>`,
@@ -169,8 +172,8 @@ const pos = {
   <div class="wrap">
     ${head('導入の前と後', '手書きの伝票と電卓から、タブレット1台へ')}
     <div class="ba">
-      <div class="box before reveal"><div class="pic">${img('il-slips', 760, 540)}</div><span class="label">導入前</span><ul><li>入店の時間を伝票に手書きし、電卓で計算</li><li>延長やドリンクの請求し忘れに気づけない</li><li>閉店後に伝票を集めて、売上を集計</li><li>在庫の数は、オーナーしか分からない</li></ul></div>
-      <div class="box after reveal"><div class="pic"><div class="tablet" style="max-width:370px">${img('s-pos-pay', 1920, 1200, '精算の画面（デモ）')}</div></div><span class="label">導入後</span><ul class="tick"><li>入店を押せば、時間と料金は自動で計算</li><li>ドリンクもその人の会計に入り、まとめて精算</li><li>日報と月の集計は、開けばできている</li><li>在庫の数を、スタッフみんなで確かめられる</li></ul></div>
+      <div class="box before reveal"><div class="pic">${img('il-slips', 760, 540)}</div><span class="label">導入前</span><ul><li>伝票に手書きして、電卓で計算</li><li>請求し忘れに気づけない</li><li>閉店後に伝票を集めて、売上を集計</li><li>在庫の数は、オーナーしか分からない</li></ul></div>
+      <div class="box after reveal"><div class="pic"><div class="tablet" style="max-width:370px">${img('s-reg-pay', 1920, 1200, 'お会計の画面（見本）')}</div></div><span class="label">導入後</span><ul class="tick"><li>商品やメニューを選べば、料金は自動で計算</li><li>会員の割引や時間制の料金も、まとめて会計</li><li>日報と月の集計は、開けばできている</li><li>在庫の数を、スタッフみんなで確かめられる</li></ul></div>
     </div>
   </div>
 </section>
@@ -189,10 +192,11 @@ const pos = {
   </div>
 </section>`,
   screens: `<div class="screens">
-      <figure class="reveal"><div class="tablet">${img('s-pos', 1920, 1200, '台一覧の画面（デモ）')}</div><figcaption>台の一覧。誰がどの台で、今いくらかが分かります</figcaption></figure>
-      <figure class="reveal"><div class="tablet">${img('s-pos-pay', 1920, 1200, '精算の画面（デモ）')}</div><figcaption>精算。一人ずつでも、まとめてでも</figcaption></figure>
-      <figure class="reveal"><div class="tablet">${img('s-pos-report', 1920, 1200, '月レポートの画面（デモ）')}</div><figcaption>月レポート。日ごとの売上と内訳</figcaption></figure>
-    </div>`,
+      <figure class="reveal"><div class="tablet">${img('s-reg', 1920, 1200, '会計の画面（見本）')}</div><figcaption>会計。商品やメニューを選ぶだけで、合計が出ます</figcaption></figure>
+      <figure class="reveal"><div class="tablet">${img('s-reg-report', 1920, 1200, '売上の画面（見本）')}</div><figcaption>売上。日ごとと、分類ごとの内訳</figcaption></figure>
+      <figure class="reveal"><div class="tablet">${img('s-pos', 1920, 1200, '時間制のお店の台一覧の画面（デモ）')}</div><figcaption>時間制のお店の例。台ごとの時間と料金</figcaption></figure>
+    </div>
+    <p class="note reveal">画面は架空のお店の見本です。</p>`,
   stock: `<section>
   <div class="wrap">
     <div class="media">
@@ -200,7 +204,7 @@ const pos = {
       <div class="reveal">
         <div class="eyebrow">在庫と発注</div>
         <h2>在庫と発注も、レジと一緒に</h2>
-        <p>ドリンクや物販を会計すると、在庫の数も一緒に減っていきます。棚を数えて紙に書き写さなくても、今の数をレジの画面で確かめられます。</p>
+        <p>商品を会計すると、在庫の数も一緒に減っていきます。棚を数えて紙に書き写さなくても、今の数をレジの画面で確かめられます。</p>
         <p>仕入れた分を登録しておけば、何をどれだけ頼むかも、その場で決められます。在庫の管理が必要ないお店では、外した形でお作りします。</p>
       </div>
     </div>
@@ -210,12 +214,12 @@ const pos = {
 <section style="background:var(--bg-soft)">
   <div class="wrap">
     <div class="media">
-      <div class="reveal">${img('il-billiard', 600, 448)}</div>
+      <div class="reveal">${img('il-purse', 480, 480)}</div>
       <div class="reveal">
         <div class="eyebrow">お店の種類</div>
-        <h2>時間で料金が決まるお店なら</h2>
-        <p>ビリヤード・ダーツのお店で使われているレジを土台に、ほかの業種の料金の決まりにも合わせられます。</p>
-        <ul class="chips"><li>ネットカフェ</li><li>コワーキング</li><li>レンタルスタジオ</li><li>カラオケ</li><li>卓球・ゴルフ練習</li><li>ボードゲームカフェ</li></ul>
+        <h2>お店の種類は問いません</h2>
+        <p>商品の数で決まる会計も、時間で決まる料金も、お店の決まりに合わせて作ります。</p>
+        <ul class="chips"><li>物販・雑貨</li><li>サロン</li><li>教室・スクール</li><li>体験・ワークショップ</li><li>飲食店</li><li>レンタルスペース</li><li>コワーキング</li><li>ビリヤード・ダーツ</li></ul>
       </div>
     </div>
   </div>
@@ -227,10 +231,10 @@ const pos = {
     </ol>`,
   after: `${flow('使い始めるまでの流れ', [
     ['ご相談', 'LINEかフォームから、今の会計の流れをお聞かせください。ご相談とお見積りは無料です。'],
-    ['ご提案・お見積り', '料金の決まりや台数・席数を伺い、必要な機器と費用、導入までの目安をお伝えします。'],
+    ['ご提案・お見積り', '料金の決まりや使う機能を伺い、必要な機器と費用、導入までの目安をお伝えします。'],
     ['作りながら確認', '実際の画面を触っていただき、お店のやり方に合うまで直していきます。'],
     ['お店で使い始める', '機器をつないで、会計の練習をしてから始めます。そのあとの相談もお受けします。'],
-  ], '料金表、今お使いの伝票やレジの写真、台や席の数、メニュー表。写真はLINEで送っていただけます。')}
+  ], '料金表、今お使いの伝票やレジの写真、商品やメニューの一覧。写真はLINEで送っていただけます。')}
 
 ${faq(posFaqs)}`,
   faqs: posFaqs,
