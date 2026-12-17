@@ -169,3 +169,14 @@ main .more-links a[href^="/demo/"]:hover { background: var(--brand); color: #fff
 .steps3.gyomu .shot { height: auto; aspect-ratio: 4 / 3; }
 .screens.one { grid-template-columns: 1fr; margin-top: 0; }
 .demo-links { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* 業務システム：ほかの仕事の見本 */
+.kinds.three { grid-template-columns: repeat(3, 1fr); margin-top: 30px; }
+.kinds.three .kind { padding: 20px 20px 24px; }
+.kinds.three .view { margin: 0 0 18px; height: auto; aspect-ratio: 4 / 3; }
+.kinds.three .view img { object-position: left top; }
+.kinds.three h3 { font-size: 21px; margin: 0 0 6px; }
+.kinds.three p { margin: 0 0 14px; font-size: 15px; line-height: 1.8; color: var(--ink-soft); }
+.kinds.three .more-links { margin-top: auto; }
+.kinds.three .more-links a { justify-content: center; width: 100%; padding-inline: 10px; }
+@media (max-width: 900px) { .kinds.three { grid-template-columns: 1fr; } }

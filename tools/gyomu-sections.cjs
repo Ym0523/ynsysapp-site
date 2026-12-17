@@ -2,6 +2,14 @@
 // 画面は架空の会社「みほん設備」の見本。お客様の事例として書かない。実在の会社名は出さない。
 module.exports = ({ img, head, faq, flow }) => {
   const DEMO = '/demo/gyomu/index.html';
+  const MORE = [
+    { key: 'juchu', name: '受注・在庫', img: 's-gyoshu-juchu', w: 1920, h: 1440, alt: '今日の発送と、足りない在庫が並ぶ画面（見本）', lead: '品物を仕入れて、取引先やお客様に送る仕事の見本です。',
+      can: ['注文を入れると、足りない在庫が分かる', '発送と入荷で、在庫の数が変わる', '納品書と、月ごとの請求書を出せる'] },
+    { key: 'kyoshitsu', name: '教室', img: 's-gyoshu-kyoshitsu', w: 1920, h: 1440, alt: 'クラスごとの出欠を付ける画面（見本）', lead: '生徒さんが、決まった曜日に通う教室の見本です。',
+      can: ['出欠を付けると、クラスの空きが分かる', '休んだ分の振替先を、空いている日から選べる', '月謝をまだ受け取っていない人が分かる'] },
+    { key: 'kashidashi', name: '貸し出し', img: 's-gyoshu-kashidashi', w: 2400, h: 1800, alt: '品物ごとの貸し出しの予定表（見本）', lead: '道具や機材、備品を貸す仕事の見本です。',
+      can: ['品物ごとの予定が、ひと目で分かる', '日にちが重なる予約は、登録できない', '返却の遅れと、次の予約への影響が分かる'] },
+  ];
   const faqs = [
     ['今使っているExcelは、そのまま残せますか？', '残せます。全部を一度に移さず、請求だけ、予定だけ、と困っているところから始めることもできます。今のExcelのデータを取り込むこともできますので、項目が分かるものを見せてください。'],
     ['市販のソフトと、どちらがいいですか？', '市販のソフトが仕事の流れに合うなら、そのほうが早く安く始められます。お話を伺って、そちらが合うと思ったときはそのようにお伝えします。'],
@@ -66,6 +74,22 @@ module.exports = ({ img, head, faq, flow }) => {
       <div class="more-links demo-links"><a href="${DEMO}" target="_blank" rel="noopener">▶ 事務所の画面を開く</a><a href="${DEMO}#/field" target="_blank" rel="noopener">▶ 現場のスマホ画面を開く</a></div>
       <p class="note">この見本を土台に、仕事の流れに合わせて作り変えます。ログインや、事務所と現場でのデータの共有は、ご依頼をいただいてから会社ごとに用意します。</p>
     </div>
+  </div>
+</section>
+
+<section id="demo-more" style="padding-top:0">
+  <div class="wrap">
+    ${head('ほかの仕事の見本', '受注や教室、貸し出しの見本もあります')}
+    <div class="kinds three">
+      ${MORE.map((m) => `<div class="kind reveal">
+        <div class="view">${img(m.img, m.w, m.h, m.alt)}</div>
+        <h3>${m.name}</h3>
+        <p>${m.lead}</p>
+        <ul>${m.can.map((c) => `<li>${c}</li>`).join('')}</ul>
+        <div class="more-links"><a href="/demo/gyoshu/${m.key}/index.html" target="_blank" rel="noopener">▶ ${m.name}の見本を開く</a></div>
+      </div>`).join('\n      ')}
+    </div>
+    <p class="note">どれも架空の会社の見本です。パソコンでもスマホでも開けます。ここにない仕事の仕組みも、お話を伺って作ります。</p>
   </div>
 </section>
 
