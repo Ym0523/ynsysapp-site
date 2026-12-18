@@ -1,4 +1,4 @@
-// サービスページ（/homepage/ /line-yoyaku/ /pos/ /gyomu-system/ /faq/）を生成する。
+// サービスページ（/homepage/ /line-yoyaku/ /pos/ /gyomu-system/ /claude-code/ /faq/）を生成する。
 // ヘッダーとフッターは public/index.html から切り出して使うので、トップを直したらこれを実行し直す。
 //   node tools/build-pages.cjs
 const fs = require('fs');
@@ -362,6 +362,22 @@ pages.push(page({
 ${CTA_BAND('「このExcelを何とかしたい」からで大丈夫です', '今の仕事の流れを伺って、合う形をご提案します。')}`,
 }));
 
+// ===== Claude Codeの導入支援 =====
+pages.push(page({
+  slug: 'claude-code',
+  title: 'Claude Codeの導入支援｜入れ方から仕事に合わせた設定まで 4,500円〜｜よだき屋',
+  description: 'Claude Code（クロードコード）を、お使いのパソコンで仕事に使えるようにします。Windows・Mac対応の導入手順書、会社の決まりごとを覚えさせる設定、ひと言で動く手順、安全のための設定、7日間の質問対応で4,500円〜。プログラミングの経験は不要です。',
+  crumb: 'Claude Codeの導入支援',
+  h1: '<span class="nb">Claude Codeの</span><span class="nb">導入支援</span>',
+  lead: 'Claude Codeを、お使いのパソコンで仕事に使えるようにします。入れ方の手順書から、お仕事に合わせた設定、使い始めの質問まで、まとめてお手伝いします。',
+  ld: [service('Claude Codeの導入支援', 'https://yodakiya.com/claude-code/', 'Claude Codeの導入手順書の作成、仕事に合わせた設定、安全のための設定、使い始めの質問対応。', {
+    offers: { '@type': 'Offer', name: 'Claude Codeの導入支援', price: '4500', priceCurrency: 'JPY', description: 'パソコン1台。Claudeの利用料は別。' } }), LP.faqLd(LP.claude.faqs)],
+  visual: LP.claude.hero, tags: LP.claude.tags,
+  body: `${LP.claude.body}
+
+${CTA_BAND('「何ができるか知りたい」からで大丈夫です', '今の作業を伺って、任せられそうなことをお伝えします。')}`,
+}));
+
 // ===== FAQ =====
 const faqs = [
   ['宮崎県内ならどこでも対応していますか？', 'はい。宮崎市・延岡市・都城市・日向市など、宮崎県全域でお受けしています。打ち合わせは対面・オンライン（ビデオ通話）のどちらでも大丈夫です。'],
@@ -395,7 +411,7 @@ ${faqs.map(([q, a]) => `      <details class="reveal"><summary>${q}</summary><p>
 ${CTA_BAND('ほかにも気になることがあれば', 'LINEなら、写真や画面のスクリーンショットを送りながら相談できます。')}`,
 }));
 
-const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'faq'];
+const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'claude-code', 'faq'];
 pages.forEach((html, i) => {
   const dir = path.join(PUB, slugs[i]);
   fs.mkdirSync(dir, { recursive: true });

@@ -180,3 +180,15 @@ main .more-links a[href^="/demo/"]:hover { background: var(--brand); color: #fff
 .kinds.three .more-links { margin-top: auto; }
 .kinds.three .more-links a { justify-content: center; width: 100%; padding-inline: 10px; }
 @media (max-width: 900px) { .kinds.three { grid-template-columns: 1fr; } }
+
+/* Claude Codeの導入支援（/claude-code/） */
+.lp-visual.cc { background: #22302a; border: 0; padding: 0 0 6px; box-shadow: 0 16px 32px rgba(54,73,51,.2); }
+.cc-bar { display: flex; align-items: center; gap: 8px; padding: 12px 18px; color: #fff; font-weight: 900; font-size: 14px; }
+.cc-bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+.cc-bar i + i { background: #8fae9c; }
+.cc-bar span { margin-left: 6px; }
+.cc-term { background: #1b2721; color: #e8f0ea; font-weight: 700; font-size: clamp(14px, 1.6vw, 17px); line-height: 1.9; padding: 22px 24px 26px; }
+.cc-term .o { color: #f3a468; }
+.cc-term .k { color: #9fd0b0; }
+.cc-note { color: #b9c7bd; font-size: 12px; text-align: center; margin: 8px 0 4px; }
+.cc-about { max-width: 780px; }

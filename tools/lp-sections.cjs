@@ -242,4 +242,5 @@ ${faq(posFaqs)}`,
 
 const faqLd = (items) => ({ '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const gyomu = require('./gyomu-sections.cjs')({ img, head, faq, flow }); // 業務システム
-module.exports = { line, pos, gyomu, faqLd };
+const claude = require('./claude-sections.cjs')({ head, faq, flow }); // Claude Codeの導入支援
+module.exports = { line, pos, gyomu, claude, faqLd };
