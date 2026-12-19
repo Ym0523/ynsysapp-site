@@ -163,4 +163,5 @@ const articles = [
 },
 ];
 
+articles.push(...require('./column-sections-2.cjs'));
 module.exports = { articles };

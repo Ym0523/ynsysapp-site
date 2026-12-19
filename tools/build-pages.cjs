@@ -466,8 +466,8 @@ ${CTA_BAND('導入についてのご相談はお気軽に', 'LINEまたはフォ
   }));
 });
 pages.push(page({
-  slug: 'column', title: 'コラム｜LINE予約・AI活用・無人店舗の導入を解説｜よだき屋',
-  description: '宮崎のシステム屋「よだき屋」のコラム。LINE予約システムの費用と選び方、社員のAI活用の進め方、無人店舗の入退店管理など、お店や会社のIT導入に関する疑問にお答えします。',
+  slug: 'column', title: 'コラム｜ホームページ・LINE予約・レジ・AI活用の導入を解説｜よだき屋',
+  description: '宮崎のシステム屋「よだき屋」のコラム。ホームページ制作の費用、Googleビジネスプロフィール、LINE予約、レジ（POS）の選び方、業務システム、社員のAI活用など、お店や会社のIT導入に関する疑問にお答えします。',
   crumb: 'コラム', h1: 'コラム', lead: 'お店や会社のIT導入について、よくいただくご質問にお答えします。',
   ld: [{ '@type': 'CollectionPage', name: 'よだき屋のコラム', url: 'https://yodakiya.com/column/', isPartOf: { '@id': 'https://yodakiya.com/#website' },
     hasPart: articles.map(a => ({ '@type': 'BlogPosting', headline: a.h1, url: `https://yodakiya.com/column/${a.slug}/`, datePublished: a.date })) }],
