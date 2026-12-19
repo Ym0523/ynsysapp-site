@@ -192,3 +192,13 @@ main .more-links a[href^="/demo/"]:hover { background: var(--brand); color: #fff
 .cc-term .k { color: #9fd0b0; }
 .cc-note { color: #b9c7bd; font-size: 12px; text-align: center; margin: 8px 0 4px; }
 .cc-about { max-width: 780px; }
+
+/* 社員のAI活用支援（/ai-katsuyo/） */
+.lp-visual.ws { padding: 30px 28px 26px; }
+.ws-ttl { margin: 0 0 16px; font-weight: 900; color: var(--brand); font-size: 17px; }
+.ws-ttl b { color: var(--accent-deep); font-size: 20px; }
+.ws-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ws-list li { display: flex; align-items: center; gap: 12px; background: #fff; border: 1.5px solid #e2d9bf; border-radius: 14px; padding: 11px 14px; font-weight: 700; }
+.ws-list span { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 900; }
+.ws-goal { margin: 18px 0 0; text-align: center; font-weight: 900; color: var(--brand); }
+.ws-goal b { color: var(--accent-deep); }

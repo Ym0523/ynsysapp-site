@@ -1,4 +1,4 @@
-// サービスページ（/homepage/ /line-yoyaku/ /pos/ /gyomu-system/ /claude-code/ /faq/）を生成する。
+// サービスページ（/homepage/ /line-yoyaku/ /pos/ /gyomu-system/ /claude-code/ /ai-katsuyo/ /faq/）を生成する。
 // ヘッダーとフッターは public/index.html から切り出して使うので、トップを直したらこれを実行し直す。
 //   node tools/build-pages.cjs
 const fs = require('fs');
@@ -378,6 +378,25 @@ pages.push(page({
 ${CTA_BAND('「何ができるか知りたい」からで大丈夫です', '今の作業を伺って、任せられそうなことをお伝えします。')}`,
 }));
 
+// ===== 社員のAI活用支援 =====
+pages.push(page({
+  slug: 'ai-katsuyo',
+  title: '社員のAI活用支援｜AI活用ワークショップとAI顧問｜よだき屋',
+  description: '社員の方が、自分の仕事の困りごとをAIで片付けられるようにする支援です。週1回×5回のAI活用ワークショップ（5名まで・10万円〜）と、終わったあとも相談できるAI顧問（月5万円〜）。オンライン対応・宮崎県内は訪問も可。',
+  crumb: 'AI活用支援',
+  h1: '<span class="nb">社員の</span><span class="nb">AI活用支援</span>',
+  lead: '社員の方が、自分の仕事の困りごとをAIで片付けられるように。5回のワークショップと、そのあとのAI顧問で伴走します。',
+  ld: [service('AI活用支援（ワークショップ・AI顧問）', 'https://yodakiya.com/ai-katsuyo/', '社員向けのAI活用ワークショップ（週1回×5回・5名まで）と、月ごとのAI顧問。', {
+    offers: [
+      { '@type': 'Offer', name: 'AI活用ワークショップ', price: '100000', priceCurrency: 'JPY', description: '週1回・全5回、5名まで。' },
+      { '@type': 'Offer', name: 'AI顧問（月2回）', price: '50000', priceCurrency: 'JPY', description: '月額。定例月2回とチャット相談。' },
+      { '@type': 'Offer', name: 'AI顧問（月4回）', price: '80000', priceCurrency: 'JPY', description: '月額。定例月4回とチャット相談。' } ] }), LP.faqLd(LP.ai.faqs)],
+  visual: LP.ai.hero, tags: LP.ai.tags,
+  body: `${LP.ai.body}
+
+${CTA_BAND('「何から始めればいいか」からで大丈夫です', '今の仕事を伺って、AIに任せられそうなことをお伝えします。')}`,
+}));
+
 // ===== FAQ =====
 const faqs = [
   ['宮崎県内ならどこでも対応していますか？', 'はい。宮崎市・延岡市・都城市・日向市など、宮崎県全域でお受けしています。打ち合わせは対面・オンライン（ビデオ通話）のどちらでも大丈夫です。'],
@@ -411,7 +430,7 @@ ${faqs.map(([q, a]) => `      <details class="reveal"><summary>${q}</summary><p>
 ${CTA_BAND('ほかにも気になることがあれば', 'LINEなら、写真や画面のスクリーンショットを送りながら相談できます。')}`,
 }));
 
-const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'claude-code', 'faq'];
+const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'claude-code', 'ai-katsuyo', 'faq'];
 pages.forEach((html, i) => {
   const dir = path.join(PUB, slugs[i]);
   fs.mkdirSync(dir, { recursive: true });
