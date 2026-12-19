@@ -301,3 +301,29 @@ footer ul a:hover { text-decoration: underline; text-decoration-color: var(--acc
   .price-table th { border-bottom: 0; padding-bottom: 4px; }
   .cta-band { padding: 26px 20px; }
 }
+
+/* ===== コラム ===== */
+.col-section { padding-top: 24px; }
+.col-wrap { max-width: 820px; }
+.col-date { color: var(--ink-soft); font-size: 14px; margin: 0 0 18px; }
+.col-summary { background: var(--paper); border: 2px solid var(--brand); border-radius: 18px; padding: 22px 26px; margin-bottom: 44px; }
+.col-summary p, .col-summary li { font-size: 16px; line-height: 1.9; }
+.col-summary ul { margin: 8px 0; padding-left: 1.3em; }
+.col-summary-label { margin: 0 0 6px; color: var(--brand); font-weight: 900; font-size: 15px; }
+.col-body h2 { font-size: 25px; color: var(--brand); margin: 52px 0 16px; padding-bottom: 10px; border-bottom: 2px solid var(--line); line-height: 1.5; }
+.col-body h3 { font-size: 19px; margin: 30px 0 10px; line-height: 1.6; }
+.col-body h3::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin: 0 10px 3px 0; }
+.col-body p { font-size: 17px; line-height: 2; margin: 0 0 18px; }
+.col-body ul { margin: 0 0 22px; padding-left: 1.4em; }
+.col-body li { font-size: 17px; line-height: 1.9; margin-bottom: 8px; }
+.col-faq { margin-top: 56px; }
+.col-faq h2 { font-size: 25px; color: var(--brand); margin: 0 0 18px; }
+.col-more { margin-top: 32px; font-weight: 700; }
+.col-more a { color: var(--brand); }
+.col-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.col-list a { display: block; background: var(--paper); border: 1px solid #e5e2d3; border-radius: 18px; padding: 22px 26px; text-decoration: none; color: var(--ink); transition: transform .15s; }
+.col-list a:hover { transform: translateY(-2px); border-color: var(--brand); }
+.col-list b { display: block; color: var(--brand); font-size: 19px; line-height: 1.6; margin: 4px 0 8px; }
+.col-list span { display: block; font-size: 15px; line-height: 1.8; color: var(--ink-soft); }
+.col-list .col-list-date { font-size: 13px; }
+@media (max-width: 640px) { .col-body h2, .col-faq h2 { font-size: 21px; } .col-summary { padding: 18px; } }

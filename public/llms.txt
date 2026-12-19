@@ -40,6 +40,10 @@
 
 ## 詳しく知る
 
+- [コラム](https://yodakiya.com/column/)：お店や会社のIT導入に関する疑問に答える記事
+  - [LINE予約システムの費用と選び方](https://yodakiya.com/column/line-yoyaku-hiyou/)
+  - [社員のAI活用はどこから始める？研修の進め方と社内ルールの作り方](https://yodakiya.com/column/ai-katsuyo-hajimekata/)
+  - [無人店舗の入退店はどう管理する？スマートロックで無人営業するための仕組みと準備](https://yodakiya.com/column/mujin-nyutaiten/)
 - [よくある質問](https://yodakiya.com/faq/)：対応地域、県外からの依頼、契約の縛り、データの引き渡し、ホットペッパーとの併用、制作期間など
 - [note（開発の記録）](https://note.com/charm_puma6113)
   - [ビリヤード店の営業をスマートロックで無人化するまでにやったこと](https://note.com/charm_puma6113/n/n719257e5e2c8)

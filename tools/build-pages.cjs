@@ -24,12 +24,13 @@ const CTA_BAND = (title, sub) => `<section>
   </div>
 </section>`;
 
-function page({ slug, title, description, crumb, h1, lead, body, ld = [], visual = '', tags = '' }) {
+function page({ slug, title, description, crumb, h1, lead, body, ld = [], visual = '', tags = '', parent = null, ogType = 'website' }) {
   const url = `https://yodakiya.com/${slug}/`;
   const graph = [
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'よだき屋', item: 'https://yodakiya.com/' },
-      { '@type': 'ListItem', position: 2, name: crumb, item: url } ] },
+      ...(parent ? [{ '@type': 'ListItem', position: 2, name: parent.name, item: 'https://yodakiya.com' + parent.url }] : []),
+      { '@type': 'ListItem', position: parent ? 3 : 2, name: crumb, item: url } ] },
     ...ld,
   ];
   return `<!doctype html>
@@ -43,7 +44,7 @@ function page({ slug, title, description, crumb, h1, lead, body, ld = [], visual
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${ogType}">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
@@ -66,7 +67,7 @@ ${HEADER}
 <main>
 <section class="page-hero${visual ? ' lp-hero' : ''}">
   <div class="wrap">${visual ? '\n    <div class="lp-hero-grid">\n    <div>' : ''}
-    <p class="breadcrumb"><a href="/">よだき屋</a> ／ ${crumb}</p>
+    <p class="breadcrumb"><a href="/">よだき屋</a> ／ ${parent ? `<a href="${parent.url}">${parent.name}</a> ／ ` : ''}${crumb}</p>
     <h1>${h1}</h1>
     <p class="lead">${lead}</p>
     ${tags ? tags + '\n    ' : ''}${CTA}${visual ? '\n    </div>\n    ' + visual + '\n    </div>' : ''}
@@ -430,7 +431,57 @@ ${faqs.map(([q, a]) => `      <details class="reveal"><summary>${q}</summary><p>
 ${CTA_BAND('ほかにも気になることがあれば', 'LINEなら、写真や画面のスクリーンショットを送りながら相談できます。')}`,
 }));
 
-const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'claude-code', 'ai-katsuyo', 'faq'];
+// ===== コラム =====
+const { articles } = require('./column-sections.cjs');
+const COL = { name: 'コラム', url: '/column/' };
+const colSlugs = [];
+articles.forEach(a => {
+  const url = `https://yodakiya.com/column/${a.slug}/`;
+  colSlugs.push('column/' + a.slug);
+  pages.push(page({
+    slug: 'column/' + a.slug, title: a.title, description: a.description, crumb: a.h1, h1: a.h1, lead: a.lead, parent: COL, ogType: 'article',
+    ld: [
+      { '@type': 'BlogPosting', headline: a.h1, description: a.description, url, mainEntityOfPage: url, inLanguage: 'ja', datePublished: a.date, dateModified: a.date,
+        image: 'https://yodakiya.com/assets/og.png', author: { '@id': 'https://yodakiya.com/#org' }, publisher: { '@id': 'https://yodakiya.com/#org' } },
+      { '@type': 'FAQPage', mainEntity: a.faqs.map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: ans } })) },
+    ],
+    body: `<section class="col-section">
+  <div class="wrap col-wrap">
+    <p class="col-date">公開日：<time datetime="${a.date}">${a.date.replace(/-/g, '.')}</time></p>
+    <div class="col-summary"><p class="col-summary-label">この記事の要点</p>${a.summary}</div>
+    <article class="col-body">
+${a.body}
+    </article>
+    <div class="col-faq">
+      <h2>よくある質問</h2>
+      <div class="faq">
+${a.faqs.map(([q, ans]) => `        <details><summary>${q}</summary><p>${ans}</p></details>`).join('\n')}
+      </div>
+    </div>
+    <p class="col-more"><a href="${a.service.url}">${a.service.name}のページを見る →</a>　<a href="/column/">コラムの一覧へ →</a></p>
+  </div>
+</section>
+
+${CTA_BAND('導入についてのご相談はお気軽に', 'LINEまたはフォームから、現在の状況をお聞かせください。ご相談・お見積りは無料です。')}`,
+  }));
+});
+pages.push(page({
+  slug: 'column', title: 'コラム｜LINE予約・AI活用・無人店舗の導入を解説｜よだき屋',
+  description: '宮崎のシステム屋「よだき屋」のコラム。LINE予約システムの費用と選び方、社員のAI活用の進め方、無人店舗の入退店管理など、お店や会社のIT導入に関する疑問にお答えします。',
+  crumb: 'コラム', h1: 'コラム', lead: 'お店や会社のIT導入について、よくいただくご質問にお答えします。',
+  ld: [{ '@type': 'CollectionPage', name: 'よだき屋のコラム', url: 'https://yodakiya.com/column/', isPartOf: { '@id': 'https://yodakiya.com/#website' },
+    hasPart: articles.map(a => ({ '@type': 'BlogPosting', headline: a.h1, url: `https://yodakiya.com/column/${a.slug}/`, datePublished: a.date })) }],
+  body: `<section class="col-section">
+  <div class="wrap col-wrap">
+    <ul class="col-list">
+${articles.map(a => `      <li><a href="/column/${a.slug}/"><span class="col-list-date">${a.date.replace(/-/g, '.')}</span><b>${a.h1}</b><span>${a.description}</span></a></li>`).join('\n')}
+    </ul>
+  </div>
+</section>`,
+}));
+colSlugs.push('column');
+
+const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'claude-code', 'ai-katsuyo', 'faq', ...colSlugs];
 pages.forEach((html, i) => {
   const dir = path.join(PUB, slugs[i]);
   fs.mkdirSync(dir, { recursive: true });
