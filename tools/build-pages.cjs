@@ -485,6 +485,6 @@ const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'claude-code', 
 pages.forEach((html, i) => {
   const dir = path.join(PUB, slugs[i]);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), html);
+  fs.writeFileSync(path.join(dir, 'index.html'), require('./related-columns.cjs').inject(html, slugs[i]));
   console.log('wrote', slugs[i]);
 });
