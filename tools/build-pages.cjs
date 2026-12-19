@@ -85,7 +85,7 @@ ${FOOTER}
 }
 
 const service = (name, url, desc, extra = {}) => ({ '@type': 'Service', name, url, description: desc, serviceType: name,
-  provider: { '@type': 'Organization', name: 'よだき屋', url: 'https://yodakiya.com/' },
+  provider: { '@type': 'Organization', '@id': 'https://yodakiya.com/#org', name: 'よだき屋', url: 'https://yodakiya.com/' },
   areaServed: { '@type': 'AdministrativeArea', name: '宮崎県' }, ...extra });
 
 const pages = [];
