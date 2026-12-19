@@ -235,3 +235,7 @@ main .more-links a[href^="/demo/"]:hover { background: var(--brand); color: #fff
   .ai-price .row { flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 20px; }
   .ai-checks li { font-size: 16px; padding: 14px 16px; }
 }
+.ai-appeal { background: var(--paper); border: 1px solid #ebe2cb; border-radius: 20px; padding: 26px 30px; margin: 0 0 40px; }
+.ai-appeal h3 { margin: 0 0 14px; padding-left: 14px; border-left: 5px solid var(--accent); color: var(--brand); font-size: 20px; line-height: 1.5; }
+.ai-appeal p { margin: 0; line-height: 1.9; }
+@media (max-width: 900px) { .ai-appeal { padding: 20px; } .ai-appeal h3 { font-size: 18px; } }

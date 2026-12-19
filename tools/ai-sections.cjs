@@ -54,9 +54,13 @@ module.exports = ({ img, head, faq, flow }) => {
   </div>
 </section>
 
-<section id="flow" style="background:var(--bg-soft)">
+<section id="ws-flow" style="background:var(--bg-soft)">
   <div class="wrap">
     ${head('週1回 × 5回', 'ワークショップの進め方（例）')}
+    <div class="ai-appeal reveal">
+      <h3>聞くだけで終わらない。自分の業務で手を動かす、実践中心のワークショップです</h3>
+      <p>AIの研修は、ツールの機能や操作の説明だけで終わってしまうと、職場ではなかなか使われません。このワークショップは、受講した翌日から自分の業務で使えることを最優先に組み立てています。参加者は自分の担当業務をその場で書き出し、AIに任せる作業を選んで、実際の業務で試します。各回の間の1週間は職場で使ってみて、うまくいかなかった点を次の回で一緒に直します。講義を聞くだけでなく、手を動かしながら、自社の業務に合った使い方を身につけられます。</p>
+    </div>
     <ol class="ai-steps reveal">
 ${WS.map(([t, p], i) => `      <li><span class="no">${i + 1}</span><div class="card"><h3>${t}</h3><p>${p}</p></div></li>`).join('\n')}
     </ol>
