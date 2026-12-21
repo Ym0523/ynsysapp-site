@@ -1,7 +1,7 @@
 // アクセス解析（Google アナリティクス 4）
 // GA_ID が空のあいだは何もしない。発行された測定ID（G-から始まる）を入れると動き出す
 (function () {
-  var GA_ID = '';
+  var GA_ID = 'G-7N1ZYWWHNX';
   if (!GA_ID) return;
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
