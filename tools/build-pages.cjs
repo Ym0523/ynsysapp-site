@@ -79,6 +79,7 @@ ${body}
 
 ${FOOTER}
 
+<script src="/assets/analytics.js" defer></script>
 <script src="/assets/site.js" defer></script>
 </body>
 </html>
