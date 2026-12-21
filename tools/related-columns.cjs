@@ -2,7 +2,7 @@
 const { articles } = require('./column-sections.cjs');
 const MAP = {
   'homepage': ['homepage-hiyou', 'google-business-profile'],
-  'line-yoyaku': ['line-yoyaku-hiyou'],
+  'line-yoyaku': ['koshiki-line-yoyaku', 'line-yoyaku-hiyou'],
   'pos': ['pos-erabikata'],
   'gyomu-system': ['excel-gyomu-system'],
   'ai-katsuyo': ['ai-katsuyo-hajimekata'],
