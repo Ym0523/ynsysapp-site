@@ -413,9 +413,10 @@ pages.push(page({
       { '@type': 'Offer', name: 'まとめ記帳', price: '3000', priceCurrency: 'JPY', description: '100仕訳まで。超える分は100仕訳ごとに3,000円。' },
       { '@type': 'Offer', name: '毎月の記帳（月50仕訳まで）', price: '3000', priceCurrency: 'JPY', description: '月額。' },
       { '@type': 'Offer', name: '毎月の記帳（月100仕訳まで）', price: '5000', priceCurrency: 'JPY', description: '月額。' } ] }), LP.faqLd(LP.kicho.faqs)],
+  visual: LP.kicho.hero, tags: LP.kicho.tags,
   body: `${LP.kicho.body}
 
-${CTA_BAND('「どのくらいの量か」からお気軽に', 'レシートの枚数や明細の行数をお知らせいただければ、料金をお伝えします。')}`,
+${LP.kicho.cta(CTA)}`,
 }));
 
 // ===== FAQ =====

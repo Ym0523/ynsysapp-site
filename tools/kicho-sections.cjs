@@ -1,9 +1,11 @@
 // /kicho-daiko/（記帳代行）の本文。build-pages.cjs から読み込む。
-// 2026-12-23 下書き。料金はユーザー決定（2026-12-23「入りやすく」）。変えるときは先に聞く。
+// 料金はユーザー決定（2026-12-23「入りやすく」）。変えるときは先に聞く。
+// 見た目は Canva 案 DAHeeB7qgXk（2026-12-23）に寄せた。写真4枚は Canva の generate-image で作った（AI生成のイメージ。お客様ではない）。
 // 税理士法52条の線：入力・整理・確認リストまで。税務の相談・判断・申告書の作成はしない。
 // 「節税」「申告まで」「経費にできます」など、税理士の仕事に踏み込む言葉は書かない。
 // 実績・お客様の事例はまだ無いので書かない。
-module.exports = ({ head, faq, flow }) => {
+module.exports = ({ head, faq }) => {
+  const ph = (n, w, h, alt, lazy = true) => `<img src="/assets/lp/${n}.webp" width="${w}" height="${h}" alt="${alt}"${lazy ? ' loading="lazy"' : ''}>`;
   const faqs = [
     ['税理士さんに頼むのと何が違いますか？', 'よだき屋は税理士ではないため、お引き受けするのは帳簿づけ（仕訳の入力と帳簿の作成）までです。税務のご相談、経費にできるかどうかの判断、確定申告書の作成は行いません。申告は、お客様ご自身か税理士の方にお願いすることになります。'],
     ['経費になるかどうか、教えてもらえますか？', '経費にできるかどうかや、家事按分の割合といった税務の判断は、税理士でないためお答えできません。判断が必要な取引は確認事項の一覧にしてお聞きし、お客様（または税理士の方）のお答えどおりに入力します。'],
@@ -21,64 +23,102 @@ module.exports = ({ head, faq, flow }) => {
     ['仕訳を作り、確認事項をお聞きする', '仕訳を作ったあと、仕事用か私用か分からないものなど、お客様に判断していただきたい取引を一覧にしてお送りします。'],
     ['お渡し', 'ご回答をもとに仕上げて、会計ソフトの取込用データ（またはExcelの帳簿）をお渡しします。7日以内なら修正にも対応します。'],
   ];
+  const incl = [
+    ['整', '資料の整理', '写真・PDF・CSVのばらばらな資料を整理し、領収書とカード明細の重なりも突き合わせます。'],
+    ['入', '仕訳の入力', '日付・相手先・金額・勘定科目をそろえた仕訳を作ります。すべて人が確認してからお渡しします。'],
+    ['問', '確認事項の一覧', '仕事用か私用か分からないものなど、お客様に判断していただきたい取引を、答えやすい一覧にしてお聞きします。'],
+    ['出', '会計ソフトの取込用データ', 'freee、マネーフォワード クラウド会計、弥生会計に取り込めるCSVでお渡しします。会計ソフトがなければExcelの帳簿でお渡しします。'],
+  ];
   return {
     faqs,
+    hero: `<div class="lp-visual kd-hero">${ph('kd-snap', 800, 1000, 'スマホで領収書を撮る手元（イメージ）', false)}</div>`,
+    tags: `<div class="kd-tags"><div class="kd-tag"><span>まとめ記帳</span><b>3,000円〜</b></div><div class="kd-tag"><span>毎月の記帳</span><b>月3,000円〜</b></div></div>
+    <p class="kd-online">全国オンライン対応</p>`,
     body: `<section>
   <div class="wrap">
-    ${head('こんなとき', 'こんなことはありませんか')}
-    <ul class="checks reveal">
-      <li>確定申告の前なのに、1年分のレシートがたまっている</li>
-      <li>会計ソフトを入れたが、入力が続かない</li>
-      <li>通帳とカードの明細を、帳簿と突き合わせる時間がない</li>
-      <li>税理士さんに渡す前に、帳簿を整えておきたい</li>
-      <li>毎月少しずつ帳簿を仕上げて、申告の前にあわてたくない</li>
-    </ul>
+    <div class="kd-split">
+      <div>
+        ${head('こんなとき', 'こんなことはありませんか')}
+        <ul class="ai-checks reveal">
+          <li>確定申告の前なのに、1年分のレシートがたまっている</li>
+          <li>会計ソフトを入れたが、入力が続かない</li>
+          <li>通帳とカードの明細を、帳簿と突き合わせる時間がない</li>
+          <li>税理士さんに渡す前に、帳簿を整えておきたい</li>
+          <li>毎月少しずつ帳簿を仕上げて、申告の前にあわてたくない</li>
+        </ul>
+      </div>
+      <div class="kd-ph reveal">${ph('kd-pile', 800, 1000, '机に積まれたレシート（イメージ）')}</div>
+    </div>
   </div>
 </section>
 
-<section style="background:var(--bg-soft)">
+<section class="kd-dark">
   <div class="wrap">
-    ${head('料金', '料金')}
-    <table class="price-table reveal">
-      <tr><th>まとめ記帳</th><td><b>3,000円〜</b><br>確定申告の前などに、たまった資料をまとめて入力します。100仕訳までの料金で、100仕訳を超える分は100仕訳ごとに3,000円です。</td></tr>
-      <tr><th>毎月の記帳</th><td><b>月額 3,000円〜</b><br>月50仕訳までです。月100仕訳までなら月額5,000円です。毎月の資料を送っていただき、月ごとに帳簿を仕上げます。</td></tr>
-    </table>
-    <p class="note">※ 仕訳の数の目安は、レシートや明細の1行が1仕訳です。お見積りの際に、資料を見て件数をお伝えします。<br>※ 毎月の記帳は、契約期間の縛りがなく、いつでもやめられます。</p>
+    <h2 class="reveal">送るだけで、帳簿ができあがるまで</h2>
+    <ol class="kd-steps3">
+      <li class="reveal">${ph('kd-snap', 800, 1000, '')}<div><span class="kd-num">1</span><h3>スマホで撮る</h3><p>領収書・通帳・明細を、写真やCSVで送っていただきます。</p></div></li>
+      <li class="reveal">${ph('kd-sorted', 800, 600, '')}<div><span class="kd-num">2</span><h3>仕訳になる</h3><p>仕訳を作り、分からない取引だけ確認事項としてお聞きします。</p></div></li>
+      <li class="reveal">${ph('kd-laptop', 800, 600, '')}<div><span class="kd-num">3</span><h3>会計ソフトに取り込む</h3><p>freee・マネーフォワード・弥生の取込用データでお渡しします。</p></div></li>
+    </ol>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    ${head('お渡しするもの', '料金に含まれるもの')}
-    <div class="feature-grid">
-      <div class="feature reveal"><h3>資料の整理</h3><p>写真・PDF・CSVのばらばらな資料を整理し、領収書とカード明細の重なりも突き合わせます。</p></div>
-      <div class="feature reveal"><h3>仕訳の入力</h3><p>日付・相手先・金額・勘定科目をそろえた仕訳を作ります。すべて人が確認してからお渡しします。</p></div>
-      <div class="feature reveal"><h3>確認事項の一覧</h3><p>仕事用か私用か分からないものなど、お客様に判断していただきたい取引を、答えやすい一覧にしてお聞きします。</p></div>
-      <div class="feature reveal"><h3>会計ソフトの取込用データ</h3><p>freee、マネーフォワード クラウド会計、弥生会計に取り込めるCSVでお渡しします。会計ソフトがなければExcelの帳簿でお渡しします。</p></div>
+    ${head('料金', '料金')}
+    <div class="kd-prices">
+      <div class="kd-price reveal"><h3>まとめ記帳</h3><div><b>3,000<small>円〜</small></b><p>100仕訳まで。<br>超える分は100仕訳ごとに3,000円</p><p class="kd-sub">確定申告の前などに、たまった資料をまとめて入力します。</p></div></div>
+      <div class="kd-price reveal"><h3>毎月の記帳</h3><div><b><small>月額</small>3,000<small>円〜</small></b><p>月50仕訳まで。<br>月100仕訳までなら月額5,000円</p><p class="kd-sub">毎月の資料を送っていただき、月ごとに帳簿を仕上げます。契約期間の縛りはありません。</p></div></div>
     </div>
+    <p class="kd-note reveal">仕訳の数の目安は、レシートや明細の1行が1仕訳です。お見積りの際に、資料を見て件数をお伝えします。</p>
   </div>
 </section>
 
 <section style="background:var(--bg-soft)">
   <div class="wrap">
-    ${head('お引き受けできないこと', '税理士ではないため、お引き受けできないこと')}
-    <div class="prose reveal">
-      <p>よだき屋は税理士ではありません。税理士法で、税理士でない者が行えないと決められている次のことは、お引き受けしていません。</p>
-    </div>
-    <ul class="checks reveal">
-      <li>「これは経費になりますか」などの、税務のご相談</li>
-      <li>家事按分の割合や減価償却の方法など、税務の判断</li>
-      <li>確定申告書・決算書の作成</li>
-      <li>税務署への提出と、税務署とのやり取り</li>
-    </ul>
-    <div class="prose reveal" style="margin-top:24px">
-      <p>判断が必要な取引は、お客様にお聞きして、そのお答えどおりに入力します。税理士の方がいらっしゃる場合は、その方の指示どおりに入力します。</p>
+    ${head('お渡しするもの', '料金に含まれるもの')}
+    <div class="kd-incl">
+${incl.map(([k, t, p]) => `      <div class="reveal"><span class="kd-kanji">${k}</span><h3>${t}</h3><p>${p}</p></div>`).join('\n')}
     </div>
   </div>
 </section>
 
-${flow('ご依頼の流れ', steps, '領収書・レシート（スマホの写真で大丈夫です）、通帳の写真、ネットバンキングやクレジットカードの明細（CSVまたはPDF）。お使いの会計ソフトがあれば、その名前も教えてください。')}
+<section>
+  <div class="wrap">
+    <h2 class="reveal kd-h2">税理士ではないため、<br>お引き受けできないこと</h2>
+    <div class="kd-cannot reveal">
+      <p>よだき屋は税理士ではありません。税理士法で、税理士でない者が行えないと決められている次のことは、お引き受けしていません。</p>
+      <ul>
+        <li>「これは経費になりますか」などの、税務のご相談</li>
+        <li>家事按分の割合や減価償却の方法など、税務の判断</li>
+        <li>確定申告書・決算書の作成</li>
+        <li>税務署への提出と、税務署とのやり取り</li>
+      </ul>
+      <p class="kd-ok">判断が必要な取引は、お客様にお聞きして、そのお答えどおりに入力します。税理士の方がいらっしゃる場合は、その方の指示どおりに入力します。</p>
+    </div>
+  </div>
+</section>
+
+<section id="kd-flow" style="background:var(--bg-soft)">
+  <div class="wrap">
+    ${head('進め方', 'ご依頼の流れ')}
+    <ol class="kd-steps4">
+${steps.map(([t, p], i) => `      <li class="reveal"><span>0${i + 1}</span><h3>${t}</h3><p>${p}</p></li>`).join('\n')}
+    </ol>
+    <div class="prep reveal"><b>ご用意いただくもの</b><p>領収書・レシート（スマホの写真で大丈夫です）、通帳の写真、ネットバンキングやクレジットカードの明細（CSVまたはPDF）。お使いの会計ソフトがあれば、その名前も教えてください。</p></div>
+  </div>
+</section>
 
 ${faq(faqs)}`,
+    cta: (buttons) => `<section class="kd-cta">
+  <div class="kd-cta-in">
+    <div class="kd-cta-text reveal">
+      <h2>「どのくらいの量か」から<br>お気軽に</h2>
+      <p>レシートの枚数や明細の行数をお知らせいただければ、料金をお伝えします。</p>
+      ${buttons}
+    </div>
+    <div class="kd-cta-ph">${ph('kd-laptop', 800, 600, 'パソコンで帳簿を確認する手元（イメージ）')}</div>
+  </div>
+</section>`,
   };
 };
