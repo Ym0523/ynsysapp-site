@@ -362,3 +362,6 @@ footer ul a:hover { text-decoration: underline; text-decoration-color: var(--acc
   .services > .service:not(.service-main) > * { grid-column: 1; }
   .services > .service:not(.service-main) > .service-illust { grid-row: auto; aspect-ratio: 16 / 10; margin-bottom: 18px; }
 }
+
+.col-related { margin-top: 56px; }
+.col-related h2 { font-size: 25px; color: var(--brand); margin: 0 0 18px; }

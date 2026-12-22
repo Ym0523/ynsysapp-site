@@ -459,6 +459,7 @@ ${a.body}
 ${a.faqs.map(([q, ans]) => `        <details><summary>${q}</summary><p>${ans}</p></details>`).join('\n')}
       </div>
     </div>
+${require('./related-columns.cjs').colLinks(a.slug)}
     <p class="col-more"><a href="${a.service.url}">${a.service.name}のページを見る →</a>　<a href="/column/">コラムの一覧へ →</a></p>
   </div>
 </section>

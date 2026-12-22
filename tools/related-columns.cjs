@@ -9,6 +9,27 @@ const MAP = {
   'claude-code': ['ai-katsuyo-hajimekata'],
   'mujin': ['mujin-nyutaiten'],
 };
+// コラムの最後に出す「あわせて読みたいコラム」
+const COL_MAP = {
+  'koshiki-line-yoyaku': ['line-yoyaku-hiyou', 'google-business-profile'],
+  'line-yoyaku-hiyou': ['koshiki-line-yoyaku', 'pos-erabikata'],
+  'homepage-hiyou': ['google-business-profile', 'koshiki-line-yoyaku'],
+  'google-business-profile': ['homepage-hiyou', 'koshiki-line-yoyaku'],
+  'pos-erabikata': ['line-yoyaku-hiyou', 'mujin-nyutaiten'],
+  'mujin-nyutaiten': ['pos-erabikata', 'excel-gyomu-system'],
+  'excel-gyomu-system': ['ai-katsuyo-hajimekata', 'pos-erabikata'],
+  'ai-katsuyo-hajimekata': ['excel-gyomu-system', 'homepage-hiyou'],
+};
+function colLinks(slug) {
+  const list = (COL_MAP[slug] || []).map(s => articles.find(a => a.slug === s)).filter(Boolean);
+  if (!list.length) return '';
+  return `    <div class="col-related">
+      <h2>あわせて読みたいコラム</h2>
+      <ul class="col-list">
+${list.map(a => `        <li><a href="/column/${a.slug}/"><b>${a.h1}</b><span>${a.description}</span></a></li>`).join('\n')}
+      </ul>
+    </div>`;
+}
 const MARK = '<!-- related-columns -->';
 function section(slug) {
   const list = (MAP[slug] || []).map(s => articles.find(a => a.slug === s)).filter(Boolean);
@@ -38,4 +59,4 @@ function inject(html, slug) {
   if (last < 0) throw new Error('cta-band not found: ' + slug);
   return html.slice(0, last) + sec.replace(/\n/g, nl) + html.slice(last);
 }
-module.exports = { inject, MAP };
+module.exports = { inject, MAP, colLinks };
