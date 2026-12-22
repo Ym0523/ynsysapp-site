@@ -402,17 +402,17 @@ ${CTA_BAND('「何から始めればよいか」からご相談ください', '�
 // ===== 記帳代行 =====
 pages.push(page({
   slug: 'kicho-daiko',
-  title: '記帳代行｜領収書・通帳から仕訳を作り会計ソフトの取込用データでお渡し 5,000円〜｜よだき屋',
-  description: '領収書の写真や通帳・カードの明細から仕訳を作り、freee・マネーフォワード・弥生の取込用データでお渡しする記帳代行です。確定申告前のまとめ記帳は100仕訳5,000円〜、毎月の記帳は月5,000円〜。全国からオンラインでお受けします。税務相談・申告書の作成は行いません。',
+  title: '記帳代行｜領収書・通帳から仕訳を作り会計ソフトの取込用データでお渡し 3,000円〜｜よだき屋',
+  description: '領収書の写真や通帳・カードの明細から仕訳を作り、freee・マネーフォワード・弥生の取込用データでお渡しする記帳代行です。確定申告前のまとめ記帳は100仕訳3,000円〜、毎月の記帳は月3,000円〜。全国からオンラインでお受けします。税務相談・申告書の作成は行いません。',
   crumb: '記帳代行',
   h1: '記帳代行',
   lead: '領収書の写真や通帳・カードの明細を送っていただければ、仕訳を作って、お使いの会計ソフトに取り込めるデータでお渡しします。確定申告前のまとめての記帳も、毎月の記帳もお受けします。',
   ld: [service('記帳代行', 'https://yodakiya.com/kicho-daiko/', '領収書・通帳・カード明細からの仕訳の入力と帳簿の作成。会計ソフトの取込用データで納品。税務相談・申告書の作成は含まない。', {
     areaServed: { '@type': 'Country', name: '日本' },
     offers: [
-      { '@type': 'Offer', name: 'まとめ記帳', price: '5000', priceCurrency: 'JPY', description: '100仕訳まで。超える分は100仕訳ごとに4,000円。' },
-      { '@type': 'Offer', name: '毎月の記帳（月50仕訳まで）', price: '5000', priceCurrency: 'JPY', description: '月額。' },
-      { '@type': 'Offer', name: '毎月の記帳（月100仕訳まで）', price: '8000', priceCurrency: 'JPY', description: '月額。' } ] }), LP.faqLd(LP.kicho.faqs)],
+      { '@type': 'Offer', name: 'まとめ記帳', price: '3000', priceCurrency: 'JPY', description: '100仕訳まで。超える分は100仕訳ごとに3,000円。' },
+      { '@type': 'Offer', name: '毎月の記帳（月50仕訳まで）', price: '3000', priceCurrency: 'JPY', description: '月額。' },
+      { '@type': 'Offer', name: '毎月の記帳（月100仕訳まで）', price: '5000', priceCurrency: 'JPY', description: '月額。' } ] }), LP.faqLd(LP.kicho.faqs)],
   body: `${LP.kicho.body}
 
 ${CTA_BAND('「どのくらいの量か」からお気軽に', 'レシートの枚数や明細の行数をお知らせいただければ、料金をお伝えします。')}`,
