@@ -244,4 +244,5 @@ const faqLd = (items) => ({ '@type': 'FAQPage', mainEntity: items.map(([q, a]) =
 const gyomu = require('./gyomu-sections.cjs')({ img, head, faq, flow }); // 業務システム
 const claude = require('./claude-sections.cjs')({ head, faq, flow }); // Claude Codeの導入支援
 const ai = require('./ai-sections.cjs')({ img, head, faq, flow }); // 社員のAI活用支援
-module.exports = { line, pos, gyomu, claude, ai, faqLd };
+const kicho = require('./kicho-sections.cjs')({ head, faq, flow }); // 記帳代行
+module.exports = { line, pos, gyomu, claude, ai, kicho, faqLd };
