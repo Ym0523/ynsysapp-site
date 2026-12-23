@@ -365,3 +365,8 @@ footer ul a:hover { text-decoration: underline; text-decoration-color: var(--acc
 
 .col-related { margin-top: 56px; }
 .col-related h2 { font-size: 25px; color: var(--brand); margin: 0 0 18px; }
+
+/* 記帳代行の横長カード（2026-12-24）。写真と並び方はほかのカードと同じで、横幅だけ2列ぶんに広げる */
+.services > .service-wide { grid-column: 1 / -1; }
+.service-wide .service-illust img { object-position: 50% 45%; }
+.service-wide .price-list { max-width: 420px; }
