@@ -22,6 +22,7 @@
     var href = a.getAttribute('href') || '';
     if (href.indexOf('lin.ee/') !== -1) {
       gtag('event', 'line_click', { link_url: href, page_path: location.pathname });
+      gtag('event', 'conversion', { send_to: 'AW-18659328819/jHJrCI7q6dUdELOGu8FF' }); // Google広告「LINEボタンクリック」
     } else if (href.indexOf('mailto:') === 0) {
       gtag('event', 'mail_click', { page_path: location.pathname });
     }
@@ -29,5 +30,6 @@
   // フォームの送信が成功したとき（index.html の送信処理が知らせる）
   window.addEventListener('yodakiya:contact-sent', function (ev) {
     gtag('event', 'generate_lead', { method: 'form', form_type: (ev.detail && ev.detail.type) || '' });
+    gtag('event', 'conversion', { send_to: 'AW-18659328819/gG8yCIvq6dUdELOGu8FF' }); // Google広告「HPフォーム送信」
   });
 })();
