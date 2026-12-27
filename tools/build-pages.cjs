@@ -1,4 +1,4 @@
-// サービスページ（/homepage/ /line-yoyaku/ /pos/ /gyomu-system/ /claude-code/ /ai-katsuyo/ /faq/）を生成する。
+// サービスページ（/homepage/ /line-yoyaku/ /pos/ /gyomu-system/ /claude-code/ /excel-shuri/ /ai-katsuyo/ /faq/）を生成する。
 // ヘッダーとフッターは public/index.html から切り出して使うので、トップを直したらこれを実行し直す。
 //   node tools/build-pages.cjs
 const fs = require('fs');
@@ -399,6 +399,25 @@ pages.push(page({
 ${CTA_BAND('「何から始めればよいか」からご相談ください', '現在の業務を伺い、AIで改善できそうなことをお伝えします。')}`,
 }));
 
+// ===== マクロ修理（Excel VBA・GAS・Access） =====
+pages.push(page({
+  slug: 'excel-shuri',
+  title: 'Excelマクロの修理・保守｜動かないVBA・GAS・Accessを直します 5,000円〜｜よだき屋',
+  description: '動かなくなったExcelのマクロ（VBA）、Googleスプレッドシートの自動化（GAS）、Accessを直します。作った人がいない、Officeを更新したら止まった、別のパソコンで動かない、といったご相談に。修理は1件5,000円〜、月額保守は月3,000円〜。全国からオンラインでお受けします。',
+  crumb: 'Excelマクロの修理・保守',
+  h1: '<span class="nb">Excelマクロの</span><span class="nb">修理・保守</span>',
+  lead: '動かなくなったExcelのマクロや、Googleスプレッドシートの自動化を直します。作った人がいなくても、中身を読んで原因を調べるところからお受けします。',
+  ld: [service('Excelマクロの修理・保守', 'https://yodakiya.com/excel-shuri/', 'Excelマクロ（VBA）・Googleスプレッドシート（GAS）・Accessの不具合の調査と修正、修正後の月額保守。', {
+    areaServed: { '@type': 'Country', name: '日本' },
+    offers: [
+      { '@type': 'Offer', name: '修理', price: '5000', priceCurrency: 'JPY', description: '1件。内容によりお見積り。' },
+      { '@type': 'Offer', name: '月額保守', price: '3000', priceCurrency: 'JPY', description: '月額。' } ] }), LP.faqLd(LP.excel.faqs)],
+  visual: LP.excel.hero, tags: LP.excel.tags,
+  body: `${LP.excel.body}
+
+${CTA_BAND('「エラーの写真を見てほしい」からで大丈夫です', '画面の写真を送っていただければ、おおよその金額をお伝えします。')}`,
+}));
+
 // ===== 記帳代行 =====
 pages.push(page({
   slug: 'kicho-daiko',
@@ -503,7 +522,7 @@ ${articles.map(a => `      <li><a href="/column/${a.slug}/"><span class="col-lis
 }));
 colSlugs.push('column');
 
-const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'claude-code', 'ai-katsuyo', 'kicho-daiko', 'faq', ...colSlugs];
+const slugs = ['homepage', 'line-yoyaku', 'pos', 'gyomu-system', 'claude-code', 'ai-katsuyo', 'excel-shuri', 'kicho-daiko', 'faq', ...colSlugs];
 pages.forEach((html, i) => {
   const dir = path.join(PUB, slugs[i]);
   fs.mkdirSync(dir, { recursive: true });
