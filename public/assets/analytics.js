@@ -8,6 +8,8 @@
   window.gtag = gtag;
   gtag('js', new Date());
   gtag('config', GA_ID);
+  // Google 広告の計測（広告から来た人が問い合わせたかを数える）。2026-12-27 追加
+  gtag('config', 'AW-18659328819');
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
