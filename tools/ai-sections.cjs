@@ -80,7 +80,7 @@ ${WS.map(([t, p], i) => `      <li><span class="no">${i + 1}</span><div class="c
   </div>
 </section>
 
-<section>
+<section id="price">
   <div class="wrap">
     ${head('料金', '料金の目安')}
     <div class="ai-price reveal">
