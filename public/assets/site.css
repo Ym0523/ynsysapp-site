@@ -370,3 +370,12 @@ footer ul a:hover { text-decoration: underline; text-decoration-color: var(--acc
 .services > .service-wide { grid-column: 1 / -1; }
 .service-wide .service-illust img { object-position: 50% 45%; }
 .service-wide .price-list { max-width: 420px; }
+
+/* LINE予約の初月無料キャンペーン（2026-12-27〜2027-03-31・先着30店） */
+.campaign-box { background: #fff7ec; border: 2px solid var(--accent); border-radius: 18px; padding: 22px 24px; margin: 0 0 22px; }
+.campaign-box .campaign-label { display: inline-block; background: var(--accent); color: #fff; font-weight: 900; font-size: 13px; border-radius: 999px; padding: 3px 12px; margin: 0 0 8px; }
+.campaign-box h3 { margin: 0 0 8px; font-size: 22px; color: var(--brand); }
+.campaign-box ul { margin: 10px 0 0; padding-left: 1.2em; }
+.campaign-box li { margin: 4px 0; }
+.lp-tags .lp-tag-cp { background: var(--accent); }
+.lp-tags .lp-tag-cp a, .lp-tags .lp-tag-cp b { color: #fff; }

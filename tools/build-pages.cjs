@@ -268,6 +268,17 @@ ${LP.line.oa}
   <div class="wrap">
     <div class="eyebrow reveal">料金</div>
     <h2 class="reveal">料金の目安</h2>
+    <div class="campaign-box reveal" id="campaign">
+      <p class="campaign-label">キャンペーン</p>
+      <h3>初月無料・初期設定無料</h3>
+      <p>2027年3月31日までにお申し込みいただいたお店、先着30店が対象です。</p>
+      <ul>
+        <li>初期設定（メニュー・料金・営業時間の登録、お店のLINE公式アカウントへの接続）が無料</li>
+        <li>LINE公式アカウントをお持ちでないお店は、作成と基本の設定（あいさつメッセージ・リッチメニュー）も無料</li>
+        <li>使い始めた月の月額が無料</li>
+      </ul>
+      <p class="note">※ 追加機能は、これまでどおり内容に合わせてお見積りします。先着30店に達した時点で終了します。</p>
+    </div>
     <table class="price-table reveal">
       <tr><th>初期費用</th><td><b>0円〜</b></td></tr>
       <tr><th>月額</th><td><b>3,000円〜</b><br>予約システム・サーバー・保守を含みます。</td></tr>

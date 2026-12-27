@@ -43,7 +43,7 @@ const line = {
         <div><span class="cap">お店</span>${phone('s-salon-store', 'お店が予約を確認する画面（デモ）', false)}</div>
       </div>
     </div>`,
-  tags: `<ul class="lp-tags"><li>初期 <b>0円〜</b></li><li>月額 <b>3,000円〜</b></li><li>契約期間の縛りなし</li><li><a href="#line-official">公式LINEの構築・設定・運用相談もできます</a></li></ul>`,
+  tags: `<ul class="lp-tags"><li class="lp-tag-cp"><a href="#campaign"><b>初月無料・初期設定無料</b>（3月末まで・先着30店）</a></li><li>初期 <b>0円〜</b></li><li>月額 <b>3,000円〜</b></li><li>契約期間の縛りなし</li><li><a href="#line-official">公式LINEの構築・設定・運用相談もできます</a></li></ul>`,
   before: `<section style="background:var(--bg-soft)">
   <div class="wrap">
     ${head('こんなとき', 'こんなことはありませんか')}
